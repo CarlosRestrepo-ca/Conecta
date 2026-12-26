@@ -39,37 +39,37 @@
 }
 
 #btnHome {
-  background-image: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20Inicio.png");
+  background-image: url("../../img/inicio.webp");
   background-repeat: no-repeat;
   background-position: center;
 }
 
 #btnNotifications {
-  background-image: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20Notificaci%C3%B3n.png");
+  background-image: url("../../img/notificacion.webp");
   background-repeat: no-repeat;
   background-position: center;
 }
 
 #btnUsers {
-  background-image: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20Personas%20-%20%20Usuarios.png");
+  background-image: url("../../img/personas.webp");
   background-repeat: no-repeat;
   background-position: center;
 }
 
 #btnProfile {
-  background-image: url("https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/icono%20-%20Perfil.png");
+  background-image: url("../../img/perfil.webp");
   background-repeat: no-repeat;
   background-position: center;
 }
 
 #btnMessages {
-  background-image: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20-%20Mensajes.png");
+  background-image: url("../../img/mensajes.webp");
   background-repeat: no-repeat;
   background-position: center;
 }
 
 #btnSettings {
-  background-image: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/Icono%20-%20Configuraci%C3%B3n.png");
+  background-image: url("../../img/configuracion.webp");
   background-repeat: no-repeat;
   background-position: center;
 }

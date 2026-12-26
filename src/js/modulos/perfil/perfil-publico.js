@@ -1,5 +1,5 @@
 // Perfil de otra persona con sus publicaciones.
-import { DEFAULT_INSTITUTIONAL_COVER } from "../../nucleo/imagenes.js";
+import { DEFAULT_AVATAR, DEFAULT_INSTITUTIONAL_COVER } from "../../nucleo/imagenes.js";
 import { elements } from "../../nucleo/elementos.js";
 import { appState, getCurrentUser } from "../../nucleo/estado.js";
 import { collection, db, doc, getDoc, getDocs, query, where } from "../../nucleo/supabase/index.js";
@@ -44,14 +44,13 @@ export async function showUserInfo(uid) {
   const userData = userDoc.data();
   const p = userData.profile || {};
   elements.userInfoSection.dataset.userId = uid;
-  const defaultProfilePhoto = "https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/acceso.png";
   if (elements.userInfoPic) {
     elements.userInfoPic.onerror = () => {
       elements.userInfoPic.onerror = null;
-      elements.userInfoPic.src = defaultProfilePhoto;
+      elements.userInfoPic.src = DEFAULT_AVATAR;
     };
 
-    elements.userInfoPic.src = p.photo || defaultProfilePhoto;
+    elements.userInfoPic.src = p.photo || DEFAULT_AVATAR;
   }
 
   if (elements.userInfoCover) {

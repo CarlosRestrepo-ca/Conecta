@@ -303,3 +303,7 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 | `sesion.js` | Mantiene la sesión actual y avisa cuando alguien entra o sale. |
 | `tiempo-real.js` | Avisa a las vistas cuando cambian los datos (onSnapshot). |
 | `valores.js` | Fechas y operaciones especiales: hora del servidor, incrementos y listas. |
+
+## Imágenes
+
+El logo, los iconos y los fondos están en `src/img`. Para cambiar uno, reemplaza el archivo y conserva su nombre. Las fotos de los usuarios no van aquí: se guardan en Cloudinary.

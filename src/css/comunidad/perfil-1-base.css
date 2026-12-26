@@ -35,8 +35,7 @@
   position: fixed;
   z-index: -1;
   inset: 0;
-  background: url("https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/Logo_Oficial_Unicartagena.png") center /
-    min(76vw, 560px) auto no-repeat;
+  background: url("../../img/unicartagena.webp") center / min(76vw, 560px) auto no-repeat;
   opacity: 0.055;
   pointer-events: none;
 }

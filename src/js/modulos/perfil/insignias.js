@@ -1,6 +1,6 @@
 // Nombre visible e insignia de cuenta verificada.
 
-const verifiedIconUrl = "https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/verificar%20(1).png";
+const verifiedIconUrl = "./img/verificar.webp";
 const verifiedNames = new Set(["Carlos Restrepo", "La oya activo"]);
 export const verificationNotice = document.createElement("div");
 let verificationNoticeTimer;

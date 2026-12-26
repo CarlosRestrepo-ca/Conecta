@@ -29,7 +29,7 @@
   position: absolute;
   z-index: 0;
   inset: 0;
-  background-image: url("https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/Logo_Oficial_Unicartagena.png");
+  background-image: url("../../img/unicartagena.webp");
   background-position: center 48%;
   background-size: min(72vw, 560px) auto;
   background-repeat: no-repeat;

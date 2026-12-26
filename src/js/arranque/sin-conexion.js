@@ -13,10 +13,10 @@
   const STORE_CACHE = "cache";
   const STORE_QUEUE = "queue";
   const PRELOAD_IMAGES = [
-    "https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/Logo_Oficial_Unicartagena.png",
-    "https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/Estudiantes%20conectados.png",
-    "https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/LOgo%20-%20PNG.png",
-    "https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/cone.png",
+    "./img/unicartagena.webp",
+    "./img/estudiantes.webp",
+    "./img/logo.webp",
+    "./img/cone.webp",
   ];
   const TEXT = {
     es: {

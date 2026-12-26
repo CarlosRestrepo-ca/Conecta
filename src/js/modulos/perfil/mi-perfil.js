@@ -1,5 +1,5 @@
 // Formulario para editar el perfil propio.
-import { DEFAULT_INSTITUTIONAL_COVER } from "../../nucleo/imagenes.js";
+import { DEFAULT_AVATAR } from "../../nucleo/imagenes.js";
 import { elements } from "../../nucleo/elementos.js";
 import { getCurrentUser } from "../../nucleo/estado.js";
 import { uploadFile } from "../../nucleo/archivos.js";
@@ -20,8 +20,7 @@ export async function loadProfile() {
   elements.civilStatus.value = profile.civilStatus || "";
   elements.birthPlace.value = profile.birthPlace || "";
 
-  elements.profilePreview.src =
-    profile.photo || "https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/acceso.png";
+  elements.profilePreview.src = profile.photo || DEFAULT_AVATAR;
   elements.profileCareer.value = profile.career || "";
   elements.profileSemester.value = profile.semester || "";
 }
@@ -57,7 +56,7 @@ export function iniciarMiPerfil() {
         career, // GUARDA carrera
         semester, // GUARDA semestre
         photo: photoUrl || userData.profile?.photo || "",
-        cover: userData.profile?.cover || DEFAULT_INSTITUTIONAL_COVER,
+        cover: userData.profile?.cover || "",
       };
 
       await updateDoc(userRef, { profile: updatedProfile });
@@ -65,8 +64,7 @@ export function iniciarMiPerfil() {
       alert("Perfil actualizado.");
 
       // Actualiza la vista previa en el formulario
-      elements.profilePreview.src =
-        updatedProfile.photo || "https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/acceso.png";
+      elements.profilePreview.src = updatedProfile.photo || DEFAULT_AVATAR;
       elements.profileName.value = updatedProfile.name || "";
       elements.birthDate.value = updatedProfile.birthDate || "";
       elements.civilStatus.value = updatedProfile.civilStatus || "";

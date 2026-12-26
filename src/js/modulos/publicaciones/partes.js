@@ -146,9 +146,9 @@ export function createPostDate(postData) {
 
   // Mapea privacidad a icono
   const privacyIcons = {
-    public: "https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/publico.png",
-    friends: "https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/amigos.png",
-    private: "https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/solo%20yo.png",
+    public: "./img/publico.webp",
+    friends: "./img/amigos.webp",
+    private: "./img/solo-yo.webp",
   };
   const privacy = postData.privacy || "public";
   const privacyIconUrl = privacyIcons[privacy] || privacyIcons.public;

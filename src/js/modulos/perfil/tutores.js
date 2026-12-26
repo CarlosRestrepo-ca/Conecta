@@ -14,7 +14,7 @@ import {
   where,
 } from "../../nucleo/supabase/index.js";
 
-const DEFAULT_AVATAR = "https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/acceso.png";
+const DEFAULT_AVATAR = "./img/acceso.webp";
 const MAX_RESULTS = 12;
 const norm = (value) =>
   String(value || "")
@@ -38,7 +38,7 @@ function el(tag, className = "", text) {
 }
 
 // Insignia de tutor verificado: imagen oficial, interactiva (clic, toque o teclado).
-const TUTOR_BADGE_URL = "https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/verificar%20(1).png";
+const TUTOR_BADGE_URL = "./img/verificar.webp";
 const TUTOR_ASSISTANCE_URL =
   "https://wa.me/573145033938?text=Hola,%20quiero%20solicitar%20la%20verificaci%C3%B3n%20de%20mi%20cuenta%20de%20tutor";
 function createTutorBadge() {

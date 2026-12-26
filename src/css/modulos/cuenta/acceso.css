@@ -149,8 +149,7 @@
   width: 34px;
   height: 34px;
   flex: 0 0 34px;
-  background: url("https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/%C3%83%C2%8Dcono%20Oficialde%20Conecta%20-%20PNG.png")
-    center / contain no-repeat;
+  background: url("../../../img/icono-oficial.webp") center / contain no-repeat;
 }
 .auth-3d-face h1,
 .auth-3d-face h2,
@@ -562,8 +561,7 @@
   aspect-ratio: auto;
   border: 0;
   border-radius: 0;
-  background: url("https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/Logo_Oficial_Unicartagena.png") 0 0 /
-    200px 112px repeat;
+  background: url("../../../img/unicartagena.webp") 0 0 / 200px 112px repeat;
   box-shadow: none;
   opacity: 0.12;
   animation: authLogoDrift 55s linear infinite;

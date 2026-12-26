@@ -32,7 +32,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-image: url(https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/Logo_Oficial_Unicartagena.png);
+  background-image: url(../../../img/unicartagena.webp);
   background-repeat: no-repeat;
   background-position: center 84%;
   background-size: 85% auto;
@@ -59,8 +59,7 @@
   height: 400px;
   position: relative;
   top: -40px;
-  background: url(https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/LOgo%20-%20PNG.png) no-repeat center
-    center;
+  background: url(../../../img/logo.webp) no-repeat center center;
   background-size: contain;
   animation: logoMoveGlow 4s ease-in-out infinite;
   filter: drop-shadow(0 0 6px #2176ff);
@@ -151,43 +150,37 @@
 #btnHome {
   width: 100px;
   height: 60px;
-  background: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20Inicio.png") no-repeat center
-    center;
+  background: url("../../../img/inicio.webp") no-repeat center center;
   background-size: contain;
 }
 #btnNotifications {
   width: 100px;
   height: 60px;
-  background: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20Notificaci%C3%B3n.png")
-    no-repeat center center;
+  background: url("../../../img/notificacion.webp") no-repeat center center;
   background-size: contain;
 }
 #btnUsers {
   width: 80px;
   height: 60px;
-  background: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20Personas%20-%20%20Usuarios.png")
-    no-repeat center center;
+  background: url("../../../img/personas.webp") no-repeat center center;
   background-size: contain;
 }
 #btnProfile {
   width: 80px;
   height: 60px;
-  background: url("https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/icono%20-%20Perfil.png") no-repeat
-    center center;
+  background: url("../../../img/perfil.webp") no-repeat center center;
   background-size: contain;
 }
 #btnMessages {
   width: 80px;
   height: 60px;
-  background: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20-%20Mensajes.png") no-repeat
-    center center;
+  background: url("../../../img/mensajes.webp") no-repeat center center;
   background-size: contain;
 }
 #btnSettings {
   width: 80px;
   height: 60px;
-  background: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/Icono%20-%20Configuraci%C3%B3n.png")
-    no-repeat center center;
+  background: url("../../../img/configuracion.webp") no-repeat center center;
   background-size: contain;
 }
 

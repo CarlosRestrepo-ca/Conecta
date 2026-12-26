@@ -9,7 +9,7 @@ import {
   where,
 } from "../../nucleo/supabase/index.js";
 
-const DEFAULT_AVATAR = "https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/acceso.png";
+const DEFAULT_AVATAR = "./img/acceso.webp";
 const messagesSection = document.getElementById("messagesSection");
 const chatWindow = document.getElementById("chatWindow");
 let me = null;

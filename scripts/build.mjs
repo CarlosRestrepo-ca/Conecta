@@ -1,7 +1,7 @@
 // Compila CONECTA para publicarla: une y minimiza JS y CSS, inyecta la configuración y añade la política de seguridad (CSP).
 import { build, transform } from "esbuild";
 import { existsSync } from "node:fs";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
@@ -46,8 +46,11 @@ const styles = await build({
   minify: true,
   write: false,
   external: ["https://*"],
+  outdir: OUT,
+  loader: { ".webp": "file" },
+  assetNames: "img/[name]",
 });
-const cssFile = await emit("app", "css", styles.outputFiles[0].text);
+const cssFile = await emit("app", "css", styles.outputFiles.find((file) => file.path.endsWith(".css")).text);
 html = html.replace("./css/index.css", `./${cssFile}`);
 
 // JavaScript: js/main.js importa todos los módulos.
@@ -98,8 +101,8 @@ const csp = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://res.cloudinary.com https://uploads.onecompiler.io",
-  "media-src 'self' data: blob: https://res.cloudinary.com https://uploads.onecompiler.io",
+  "img-src 'self' data: blob: https://res.cloudinary.com",
+  "media-src 'self' data: blob: https://res.cloudinary.com",
   `connect-src 'self' ${origin} ${socket} https://api.cloudinary.com`,
   "font-src 'self' data:",
   "object-src 'none'",
@@ -127,10 +130,13 @@ await writeFile(`${OUT}404.html`, html);
 
 await cp(`${SRC}manifest.json`, `${OUT}manifest.json`);
 await cp(`${SRC}icon.svg`, `${OUT}icon.svg`);
+await cp(`${SRC}img`, `${OUT}img`, { recursive: true });
+files.push(...(await readdir(`${SRC}img`)).map((name) => `./img/${name}`));
 const shell = ["./", "./index.html", "./manifest.json", "./icon.svg", ...files];
 let sw = await readFile(`${SRC}sw.js`, "utf8");
+if (!/const CACHE_NAME = "[^"]*";/.test(sw)) throw new Error("No se encontró CACHE_NAME en sw.js.");
 sw = sw
-  .replace(/const CACHE_NAME = '[^']*';/, `const CACHE_NAME = 'conecta-cache-${hash(html + files.join())}';`)
+  .replace(/const CACHE_NAME = "[^"]*";/, `const CACHE_NAME = 'conecta-cache-${hash(html + files.join())}';`)
   .replace(/const APP_SHELL = \[[^\]]*\];/, `const APP_SHELL = ${JSON.stringify(shell)};`);
 await writeFile(`${OUT}sw.js`, (await transform(sw, { minify: true })).code);
 

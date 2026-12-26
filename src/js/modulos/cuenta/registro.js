@@ -1,5 +1,4 @@
 // Formulario para crear una cuenta.
-import { DEFAULT_INSTITUTIONAL_COVER } from "../../nucleo/imagenes.js";
 import { elements } from "../../nucleo/elementos.js";
 import { setCurrentUser } from "../../nucleo/estado.js";
 import {
@@ -56,7 +55,7 @@ export function iniciarRegistro() {
         profile: {
           name: "",
           photo: "",
-          cover: DEFAULT_INSTITUTIONAL_COVER,
+          cover: "",
           birthDate: "",
           civilStatus: "",
           birthPlace: "",

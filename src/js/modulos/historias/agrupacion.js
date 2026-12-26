@@ -203,8 +203,7 @@ export function iniciarAgrupacion() {
     addStoryButton.setAttribute("aria-expanded", "false");
     if (storyComposer) addStoryButton.setAttribute("aria-controls", storyComposer.id);
     const addStoryIcon = document.createElement("img");
-    addStoryIcon.src =
-      "https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/%C3%83%C2%8Dcono%20de%20agg%20historia_.png";
+    addStoryIcon.src = "./img/agregar-historia.webp";
     addStoryIcon.alt = "";
     addStoryIcon.addEventListener(
       "error",
