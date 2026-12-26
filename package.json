@@ -1,0 +1,16 @@
+{
+  "name": "conecta",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Red social académica para la Universidad de Cartagena",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check-secrets.mjs",
+    "preview": "npx --yes serve@14 dist"
+  },
+  "dependencies": { "@supabase/supabase-js": "2.121.0" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}
