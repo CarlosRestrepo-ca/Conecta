@@ -1,0 +1,4 @@
+{
+  "liveServer.settings.root": "/src",
+  "files.exclude": { "node_modules": true, "dist": true }
+}
