@@ -1,0 +1,295 @@
+/* Compositor de publicaciones moderno para escritorio. */
+@media (min-width: 721px) {
+  #postSection {
+    padding-top: clamp(16px, 2.5vh, 28px);
+    padding-bottom: 4px;
+  }
+
+  #postForm {
+    display: grid !important;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 14px !important;
+    row-gap: 12px !important;
+    width: min(100%, 900px);
+    min-height: 0 !important;
+    padding: 18px 20px !important;
+    margin: 0 auto 20px !important;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(33, 118, 255, 0.18);
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(33, 118, 255, 0.14);
+  }
+
+  #postForm > div {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  #postInput {
+    display: block;
+    min-height: 76px !important;
+    margin: 0 !important;
+    padding: 28px 16px 12px !important;
+    border: 1px solid #d7e2f2;
+    border-radius: 14px !important;
+    background: #f8fbff;
+    font-size: 16px !important;
+    line-height: 1.45;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
+  }
+
+  #postInput:focus {
+    background: #fff;
+    border-color: #2176ff;
+    box-shadow: 0 0 0 4px rgba(33, 118, 255, 0.12);
+  }
+
+  #postPrivacy {
+    top: 8px !important;
+    left: 10px !important;
+    min-height: 22px;
+    padding: 2px 10px !important;
+    border-color: transparent !important;
+    background: transparent !important;
+    color: #5d6b82;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #postImageBtn {
+    grid-column: 1;
+    grid-row: 2;
+    position: static !important;
+    width: 52px !important;
+    height: 48px !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    border-radius: 12px !important;
+    background: #edf5ff !important;
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease;
+  }
+
+  #postImageBtn:hover {
+    background: #dcecff !important;
+    transform: translateY(-2px);
+  }
+
+  #postImageBtn img {
+    max-width: 42px !important;
+    max-height: 42px !important;
+  }
+
+  #postSubmitBtn {
+    grid-column: 3;
+    grid-row: 2;
+    width: auto !important;
+    min-width: 126px !important;
+    height: 48px;
+    margin: 0 !important;
+    padding: 0 22px !important;
+    border-radius: 12px !important;
+    font-size: 15px !important;
+    letter-spacing: 0.1px;
+    box-shadow: 0 6px 14px rgba(33, 118, 255, 0.22);
+  }
+
+  #postImagePreviewContainer {
+    width: min(100%, 900px);
+    margin: 0 auto 18px;
+    padding: 12px 12px 58px !important;
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(33, 118, 255, 0.22) !important;
+    box-shadow: 0 10px 26px rgba(33, 118, 255, 0.12);
+  }
+
+  #postImagePreview {
+    width: 100%;
+    max-height: min(52vh, 520px) !important;
+    border-radius: 10px;
+  }
+
+  #uploadPostImageBtn {
+    bottom: 10px !important;
+    min-width: 132px !important;
+    height: 38px;
+    padding: 8px 18px !important;
+  }
+}
+
+/* En portátiles se reduce el compositor sin perder la jerarquía visual. */
+@media (min-width: 721px) and (max-height: 720px) {
+  #postForm {
+    padding: 14px 18px !important;
+    row-gap: 9px !important;
+    margin-bottom: 12px !important;
+  }
+
+  #postInput {
+    min-height: 62px !important;
+  }
+}
+
+/* En tema oscuro, el compositor conserva contraste y legibilidad. */
+[data-theme="dark"] #postForm {
+  background: rgba(30, 43, 68, 0.94);
+  border-color: rgba(120, 174, 255, 0.24);
+}
+
+[data-theme="dark"] #postInput {
+  background: #202d46;
+  border-color: #40577e;
+  color: #f3f7ff;
+}
+
+[data-theme="dark"] #postInput:focus {
+  background: #263754;
+}
+
+[data-theme="dark"] #postImageBtn {
+  background: #263f68 !important;
+}
+
+[data-theme="dark"] #postImageBtn:hover {
+  background: #315486 !important;
+}
+
+[data-theme="dark"] #postPrivacy {
+  color: #d4e4ff;
+}
+
+/* Compositor móvil: estructura compacta y clara */
+@media (max-width: 720px) {
+  #postSection {
+    padding: 8px 8px 0 !important;
+  }
+
+  /* Las publicaciones ocupan exactamente el mismo ancho que el compositor. */
+  #postsContainer {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  #postsContainer .post {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    text-align: left;
+  }
+
+  #postForm {
+    display: grid !important;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 8px !important;
+    padding: 10px !important;
+    margin: 0 auto 12px !important;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(33, 118, 255, 0.18);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(33, 118, 255, 0.12);
+  }
+
+  #postForm > div {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  #postInput {
+    min-height: 58px !important;
+    margin: 0 !important;
+    padding: 24px 10px 8px !important;
+    font-size: 14px !important;
+    border-radius: 12px !important;
+    line-height: 1.35;
+  }
+
+  #postPrivacy {
+    top: 5px !important;
+    left: 7px !important;
+    min-height: 18px;
+    padding: 1px 5px !important;
+    font-size: 10px !important;
+    border-color: transparent !important;
+    background: transparent !important;
+  }
+
+  #postImageBtn {
+    grid-column: 1;
+    grid-row: 2;
+    position: static !important;
+    width: 44px !important;
+    height: 42px !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    border-radius: 10px !important;
+    background: #edf5ff !important;
+  }
+
+  #postImageBtn img {
+    max-width: 36px !important;
+    max-height: 36px !important;
+  }
+
+  #postSubmitBtn {
+    grid-column: 3;
+    grid-row: 2;
+    width: auto !important;
+    min-width: 82px !important;
+    height: 42px;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
+  }
+
+  /* Autor, fecha y menú permanecen en una sola línea */
+  .post > div:first-child {
+    min-width: 0;
+    padding-right: 34px;
+  }
+
+  .post .post-author {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.35;
+  }
+
+  .post > div:first-child > button {
+    left: auto !important;
+    right: 0 !important;
+    top: 50% !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .post {
+    overflow: hidden;
+  }
+
+  #profileUserPosts {
+    padding-bottom: 20px;
+  }
+}
+
+[data-theme="dark"] #postForm {
+  background: rgba(30, 43, 68, 0.96);
+}

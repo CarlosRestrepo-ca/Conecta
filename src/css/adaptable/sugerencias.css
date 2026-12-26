@@ -1,0 +1,81 @@
+.suggestions-heading {
+  padding-bottom: 10px;
+}
+.suggestions-eyebrow {
+  color: #2176ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.suggestions-heading h2 {
+  margin: 5px 0;
+  font-size: 20px;
+  color: #17233c;
+}
+.suggestions-heading p {
+  margin: 0;
+  color: #71809a;
+  font-size: 13px;
+}
+.suggestions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: min(62dvh, 620px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.suggestion-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e4ebf5;
+  border-radius: 14px;
+  box-shadow: 0 5px 16px rgba(33, 118, 255, 0.08);
+}
+.suggestion-card > img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.suggestion-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.suggestion-name {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  color: #17233c;
+  font-size: 14px;
+  text-align: left;
+}
+.suggestion-info small {
+  color: #8190a8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggestion-add {
+  min-width: 70px !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 8px 10px !important;
+  font-size: 12px !important;
+  border-radius: 9px !important;
+}
+.suggestions-empty {
+  color: #71809a;
+  font-size: 13px;
+}

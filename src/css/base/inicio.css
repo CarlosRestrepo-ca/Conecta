@@ -1,0 +1,98 @@
+/* Inicio con desplazamiento integrado: el compositor y las publicaciones avanzan juntos. */
+#app {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#homeSection,
+#postsContainer {
+  overflow: visible;
+  height: auto;
+  max-height: none;
+}
+
+#postImagePreviewContainer {
+  max-height: none !important;
+  padding-bottom: 58px !important;
+}
+
+#postImagePreview {
+  max-height: min(58vh, 520px) !important;
+}
+
+/* La privacidad debe permanecer pequeña y junto a la fecha, no como imagen del post. */
+.post .post-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.post .post-date img {
+  display: inline-block;
+  width: 15px !important;
+  height: 15px !important;
+  max-width: 15px !important;
+  max-height: 15px !important;
+  object-fit: contain;
+  margin: 0 !important;
+  vertical-align: middle;
+}
+
+@media (max-width: 720px) {
+  #postSection {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    padding: 8px 8px 4px !important;
+    margin-inline: auto;
+  }
+
+  #postForm,
+  #postsContainer {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  #postForm {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+
+  #postsContainer {
+    padding-inline: 0;
+  }
+
+  #postsContainer .post {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  #postInput {
+    min-width: 0;
+    width: 100%;
+  }
+
+  #uploadPostImageBtn {
+    position: absolute !important;
+    width: auto !important;
+    max-width: calc(100% - 24px);
+    bottom: 10px !important;
+  }
+
+  /* Mantener el tamaño de las publicaciones y centrarlas en móviles. */
+  #postsContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #postsContainer .post {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    align-self: center;
+  }
+}

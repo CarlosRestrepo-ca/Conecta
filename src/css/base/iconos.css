@@ -1,0 +1,75 @@
+/* En modo oscuro: eliminar borde y aumentar tamaño íconos */
+[data-theme="dark"] .navBtn {
+  width: 64px !important; /* Igual tamaño que modo claro */
+  height: 64px !important;
+  border: none !important; /* eliminar borde */
+  box-shadow: none !important; /* eliminar sombra */
+  background-size: 135% !important;
+}
+
+/* Oculta la barra de desplazamiento sin desactivar el desplazamiento del contenido. */
+/* Regla para navegadores basados en WebKit, como Chrome, Safari y Edge. */
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  background: transparent;
+}
+
+/* Regla equivalente para Firefox y navegadores compatibles. */
+* {
+  scrollbar-width: none; /* Oculta scrollbar */
+  -ms-overflow-style: none; /* IE 10+ */
+}
+
+#postSubmitBtn {
+  background: #2176ff;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 13px;
+  user-select: none;
+  transition: background 0.3s ease;
+}
+
+#postSubmitBtn:hover {
+  background: #0f59d4;
+}
+
+#btnHome {
+  background-image: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20Inicio.png");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+#btnNotifications {
+  background-image: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20Notificaci%C3%B3n.png");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+#btnUsers {
+  background-image: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20Personas%20-%20%20Usuarios.png");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+#btnProfile {
+  background-image: url("https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/icono%20-%20Perfil.png");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+#btnMessages {
+  background-image: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/icono%20-%20Mensajes.png");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+#btnSettings {
+  background-image: url("https://uploads.onecompiler.io/44amdv2fa/44amdvnzz/Icono%20-%20Configuraci%C3%B3n.png");
+  background-repeat: no-repeat;
+  background-position: center;
+}

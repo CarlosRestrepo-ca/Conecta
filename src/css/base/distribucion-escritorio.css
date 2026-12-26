@@ -1,0 +1,67 @@
+/* Escritorio intermedio: conserva proporciones cómodas sin crear columnas estrechas. */
+@media (min-width: 721px) and (max-width: 999px) {
+  #postSection,
+  #homeSection,
+  #usersSection,
+  #notificationsSection,
+  #messagesSection {
+    width: min(100% - 32px, 900px);
+  }
+
+  #postForm {
+    padding-inline: 14px !important;
+  }
+
+  #postsContainer {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+}
+
+/* Ajustes para pantallas bajas o portátiles en orientación horizontal. */
+@media (min-width: 1000px) and (max-height: 720px) {
+  :root {
+    --app-header-height: 76px;
+  }
+
+  header {
+    height: var(--app-header-height);
+    min-height: var(--app-header-height);
+  }
+
+  .navBtn,
+  #settingsContainer {
+    height: 48px !important;
+  }
+
+  #postSection {
+    padding-top: 12px;
+  }
+
+  #postForm {
+    min-height: 54px;
+  }
+
+  #messagesSection {
+    min-height: calc(100dvh - var(--app-header-height) - 28px);
+    height: calc(100dvh - var(--app-header-height) - 28px);
+  }
+}
+
+/* Evita que contenido largo genere espacios o desborde el viewport. */
+@media (min-width: 601px) {
+  #authSection {
+    align-self: center;
+    margin-top: clamp(24px, 8vh, 96px);
+  }
+
+  #profileSection,
+  #userInfoSection {
+    overflow-y: auto;
+  }
+
+  .post img,
+  .post video {
+    max-height: min(58vh, 620px);
+  }
+}

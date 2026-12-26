@@ -1,0 +1,71 @@
+.audio-player-container {
+  display: inline-block;
+  border-radius: 12px;
+  padding: 4px 8px;
+  box-shadow:
+    0 0 8px rgba(33, 118, 255, 0.7),
+    inset 0 0 12px rgba(100, 181, 246, 0.8);
+  background: linear-gradient(135deg, #2176ff, #64b5f6);
+  animation: glowColors 3s ease-in-out infinite alternate;
+  user-select: none;
+  max-width: 60%;
+  overflow: hidden;
+}
+
+.audio-player {
+  width: 100%;
+  border-radius: 12px;
+  outline: none;
+  background: transparent;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.5));
+}
+
+/* Animación suave para el glow */
+@keyframes glowColors {
+  0% {
+    box-shadow:
+      0 0 8px rgba(33, 118, 255, 0.8),
+      inset 0 0 12px rgba(100, 181, 246, 1);
+    background: linear-gradient(135deg, #2176ff, #64b5f6);
+  }
+  50% {
+    box-shadow:
+      0 0 14px rgba(101, 181, 246, 1),
+      inset 0 0 20px rgba(33, 118, 255, 1);
+    background: linear-gradient(135deg, #64b5f6, #2176ff);
+  }
+  100% {
+    box-shadow:
+      0 0 8px rgba(33, 118, 255, 0.7),
+      inset 0 0 12px rgba(100, 181, 246, 0.8);
+    background: linear-gradient(135deg, #2176ff, #64b5f6);
+  }
+}
+
+#postImageBtn {
+  position: relative;
+  top: -6px; /* ajusta el valor para subir más o menos */
+}
+
+/* Forzar controles visibles y evitar ocultación en mensajes de voz */
+.message audio {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  outline: none !important;
+  width: 100% !important;
+  max-width: 300px;
+  border-radius: 12px;
+  background: transparent !important;
+  user-select: none;
+}
+
+/* Contenedor del audio para evitar overflow ocultando controles */
+.audio-player-container {
+  overflow: visible !important;
+  max-width: 60%;
+  margin: 6px 0;
+  user-select: none;
+  position: relative;
+}

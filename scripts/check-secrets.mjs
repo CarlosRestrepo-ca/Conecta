@@ -12,14 +12,26 @@ const RULES = [
   ["dirección del proyecto", /https:\/\/[a-z]{20}\.supabase\.co/],
   ["preset de Cloudinary", /cloudinaryPreset:\s*"(?!tu-)[^"]+"/],
 ];
-const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" }).split("\0").filter(Boolean);
+const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
+  encoding: "utf8",
+})
+  .split("\0")
+  .filter(Boolean);
 let found = 0;
 for (const file of files) {
   if (/(^|\/)(package-lock\.json|LICENSE)$/.test(file)) continue;
   let text;
-  try { text = readFileSync(file, "utf8"); } catch { continue; }
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    continue;
+  }
   text.split("\n").forEach((line, index) => {
-    for (const [name, rule] of RULES) if (rule.test(line)) { found++; console.error(`${file}:${index + 1} contiene una ${name}`); }
+    for (const [name, rule] of RULES)
+      if (rule.test(line)) {
+        found++;
+        console.error(`${file}:${index + 1} contiene una ${name}`);
+      }
   });
 }
 if (found) process.exit(1);

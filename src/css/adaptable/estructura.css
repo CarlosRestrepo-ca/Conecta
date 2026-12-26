@@ -1,0 +1,60 @@
+/*
+ * Ajustes de presentación adicionales: distribución adaptable, paneles, historias,
+ * cumpleaños, grupos, galerías y experiencia de mensajería en móvil/escritorio.
+ */
+/* El documento controla el scroll vertical principal. */
+html,
+body {
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 100%;
+}
+
+#app {
+  min-height: 100dvh;
+  height: auto;
+  overflow: visible;
+}
+
+header {
+  position: static;
+  flex-shrink: 0;
+}
+
+#homeSection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+#postsContainer {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.post {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  overflow: hidden;
+}
+.post img,
+.post video {
+  width: 100%;
+  max-width: 100% !important;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+#friendSuggestions,
+#homeSidebar {
+  display: none;
+}

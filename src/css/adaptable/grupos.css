@@ -1,0 +1,330 @@
+/* Grupos universitarios: formulario y tarjetas modernas (claro y oscuro). */
+#groupForm {
+  display: grid;
+  gap: 14px;
+  padding: clamp(18px, 3vw, 26px);
+  margin: 0 0 22px;
+  border: 1px solid rgba(33, 118, 255, 0.14);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #ffffff, #f4f8ff);
+  box-shadow: 0 14px 36px rgba(32, 78, 145, 0.1);
+}
+#groupForm label {
+  display: grid;
+  gap: 6px;
+  color: #52627d;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#groupForm input,
+#groupForm select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #d7e3f2;
+  border-radius: 14px;
+  background: #fbfdff;
+  color: #17233c;
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: normal;
+  appearance: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+#groupForm select {
+  background-image:
+    linear-gradient(45deg, transparent 50%, #2176ff 50%),
+    linear-gradient(135deg, #2176ff 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 52%,
+    calc(100% - 12px) 52%;
+  background-size:
+    6px 6px,
+    6px 6px;
+  background-repeat: no-repeat;
+}
+#groupForm input:focus,
+#groupForm select:focus {
+  outline: none;
+  border-color: #2176ff;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(33, 118, 255, 0.13);
+}
+#groupForm button[type="submit"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #2176ff, #6558e8);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 10px 22px rgba(54, 103, 226, 0.25);
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    filter 0.2s;
+}
+#groupForm button[type="submit"]::before {
+  content: "＋";
+  font-size: 18px;
+  line-height: 1;
+}
+#groupForm button[type="submit"]:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px rgba(54, 103, 226, 0.32);
+  filter: brightness(1.05);
+}
+#groupForm button[type="submit"]:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+#groupForm button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.messages-group-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px !important;
+  border: 1px solid #e0e9f5;
+  border-radius: 20px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 8px 22px rgba(33, 118, 255, 0.08);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.messages-group-card:hover,
+.messages-group-card:focus-within {
+  transform: translateY(-3px);
+  border-color: rgba(33, 118, 255, 0.3);
+  box-shadow: 0 16px 34px rgba(33, 118, 255, 0.16);
+}
+.messages-group-card .messages-group-heading strong {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #17233c;
+}
+.messages-group-card > p {
+  display: none;
+}
+.group-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.group-chip,
+.group-tutor-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.group-chip-career {
+  background: #e3efff;
+  color: #1f5fd1;
+}
+.group-chip-semester {
+  background: #efe9ff;
+  color: #6239c9;
+}
+.group-chip-members {
+  background: #e5f8ef;
+  color: #15803d;
+}
+.group-tutor-chip {
+  background: linear-gradient(135deg, #fff4d6, #ffe6a8);
+  color: #8a5a00;
+  box-shadow: inset 0 0 0 1px #f2c64d;
+}
+.messages-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.messages-group-actions button {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s,
+    background 0.18s,
+    color 0.18s;
+}
+.messages-group-actions button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.messages-group-actions button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.messages-group-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.messages-group-actions .group-open-btn {
+  flex: 1 1 140px;
+  background: linear-gradient(110deg, #2176ff, #6558e8);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(54, 103, 226, 0.22);
+}
+.messages-group-actions .group-open-btn:hover:not(:disabled) {
+  box-shadow: 0 12px 22px rgba(54, 103, 226, 0.3);
+}
+.messages-group-actions .group-leave-btn {
+  background: #fff5f6;
+  color: #bd3952;
+  box-shadow: inset 0 0 0 1px #f3c5ce;
+}
+.messages-group-actions .group-leave-btn:hover:not(:disabled) {
+  background: #ffe8ec;
+}
+.messages-group-actions .group-join-btn {
+  background: #eaf2ff;
+  color: #1f5fd1;
+  box-shadow: inset 0 0 0 1px #bfd6fb;
+}
+.messages-group-actions .group-join-btn:hover:not(:disabled) {
+  background: #dbe9ff;
+}
+.group-menu-toggle {
+  width: 34px;
+  min-height: 30px;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 10px;
+  background: #edf5ff;
+  color: #2176ff;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+.group-menu-toggle:hover {
+  background: #dbeaff;
+}
+
+/* Grupos: el panel tiene altura propia y se desplaza sin ocultar formulario ni tarjetas. */
+#messagesGroupsPanel {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+  align-self: stretch;
+}
+
+#messagesGroupsPanel > summary {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: inherit;
+}
+
+#messagesGroupsPanel #groupsList {
+  max-height: none;
+  overflow: visible;
+}
+
+@media (max-width: 720px) {
+  #messagesGroupsPanel {
+    max-height: min(46dvh, 420px);
+  }
+}
+
+[data-theme="dark"] #groupForm {
+  background: linear-gradient(145deg, #1c2d49, #17263e);
+  border-color: #3d587d;
+}
+[data-theme="dark"] #groupForm label {
+  color: #b8c9e5;
+}
+[data-theme="dark"] #groupForm input,
+[data-theme="dark"] #groupForm select {
+  background: #14233b;
+  border-color: #405a80;
+  color: #f2f6ff;
+}
+[data-theme="dark"] .messages-group-card {
+  background: rgba(32, 50, 82, 0.9) !important;
+  border-color: #3a5880;
+}
+[data-theme="dark"] .messages-group-card .messages-group-heading strong {
+  color: #f2f6ff;
+}
+[data-theme="dark"] .group-chip-career {
+  background: #1f3a66;
+  color: #a8cbff;
+}
+[data-theme="dark"] .group-chip-semester {
+  background: #33295a;
+  color: #d0c2ff;
+}
+[data-theme="dark"] .group-chip-members {
+  background: #163d2c;
+  color: #9fe6c1;
+}
+[data-theme="dark"] .group-tutor-chip {
+  background: #4a3a14;
+  color: #ffe3a1;
+  box-shadow: inset 0 0 0 1px #8a6a22;
+}
+[data-theme="dark"] .messages-group-actions .group-leave-btn {
+  background: #3a2530;
+  color: #ffb6c4;
+  box-shadow: inset 0 0 0 1px #6b3446;
+}
+[data-theme="dark"] .messages-group-actions .group-join-btn {
+  background: #223b61;
+  color: #b9d5ff;
+  box-shadow: inset 0 0 0 1px #3f6399;
+}
+[data-theme="dark"] .group-menu-toggle {
+  background: #263f68;
+  color: #9cc5ff;
+}
+
+@media (max-width: 600px) {
+  .messages-group-card {
+    padding: 14px !important;
+    border-radius: 16px !important;
+  }
+  .messages-group-actions .group-open-btn {
+    flex-basis: 100%;
+  }
+  #groupForm {
+    padding: 16px;
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .messages-group-card,
+  .messages-group-actions button,
+  #groupForm button[type="submit"] {
+    transition: none;
+  }
+}

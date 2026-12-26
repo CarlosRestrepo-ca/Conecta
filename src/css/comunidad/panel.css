@@ -1,0 +1,291 @@
+/* Apariencia de vida universitaria: eventos, moderación, historias, encuestas,
+   grupos y conversaciones colectivas, con variantes para tema oscuro y móvil. */
+/* Acceso a las funciones de comunidad universitaria desde la navegación. */
+.campus-feature-nav {
+  flex: 0 1 64px;
+  min-width: 44px;
+  height: 46px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.campus-features {
+  position: relative;
+  z-index: 30;
+  width: min(100% - 24px, 1120px);
+  margin: 18px auto;
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid rgba(33, 118, 255, 0.2);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #f9fcff, #eaf4ff);
+  color: #20304a;
+  box-shadow: 0 16px 42px rgba(25, 68, 128, 0.16);
+}
+
+.campus-features-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.campus-features-header span {
+  color: #2176ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.campus-features-header h2 {
+  margin: 4px 0 0;
+  font-size: clamp(21px, 4vw, 30px);
+}
+.campus-features-header > button {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 24px;
+}
+.campus-features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.campus-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #dce8f8;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+}
+.campus-card h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+.campus-card p {
+  line-height: 1.45;
+}
+.campus-card form {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.campus-card input,
+.campus-card select,
+.campus-card textarea {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border-radius: 10px;
+}
+.campus-member-suggestions {
+  display: grid;
+  gap: 5px;
+  max-height: 180px;
+  overflow: auto;
+}
+.campus-member-suggestions:empty {
+  display: none;
+}
+.campus-member-suggestions button {
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #dce8f8;
+  border-radius: 9px;
+  background: #f7faff;
+  color: #20304a;
+  text-align: left;
+}
+.campus-card textarea {
+  min-height: 68px;
+  resize: vertical;
+}
+.campus-card button {
+  width: auto;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+.campus-card label {
+  display: block;
+  margin: 8px 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.campus-card label input {
+  margin-top: 5px;
+}
+.campus-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.campus-list-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 11px;
+  border: 1px solid #e2ebf7;
+  border-radius: 12px;
+  background: #f7faff;
+  overflow-wrap: anywhere;
+}
+.campus-list-item p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.campus-list-item small {
+  color: #71809a;
+}
+.campus-list-item button {
+  align-self: flex-start;
+}
+.campus-empty {
+  margin: 4px 0;
+  color: #71809a;
+  font-size: 13px;
+}
+.campus-security-note {
+  margin: 14px 2px 0;
+  color: #5c6d86;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.danger-action {
+  background: #bf3340 !important;
+}
+.post-poll {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid rgba(33, 118, 255, 0.22);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.52);
+}
+.post-poll h4 {
+  margin: 0;
+  font-size: 15px;
+}
+.post-poll-option {
+  width: 100%;
+  margin: 0;
+  padding: 9px 12px;
+  text-align: left;
+  border: 1px solid #cbdcf5;
+  border-radius: 9px;
+  background: #edf5ff;
+  color: #20304a;
+}
+.post-poll-option:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+.typing-indicator {
+  min-height: 1.2em;
+  color: #2176ff;
+  font-size: 12px;
+}
+[data-theme="dark"] .campus-features {
+  background: linear-gradient(145deg, #182a48, #203759);
+  color: #f2f6ff;
+}
+[data-theme="dark"] .campus-card {
+  background: #203759;
+  border-color: #40577e;
+}
+[data-theme="dark"] .campus-member-suggestions button {
+  background: #182a48;
+  border-color: #40577e;
+  color: #f2f6ff;
+}
+[data-theme="dark"] .campus-list-item {
+  background: #182a48;
+  border-color: #40577e;
+}
+[data-theme="dark"] .campus-list-item small,
+.campus-empty,
+[data-theme="dark"] .campus-security-note {
+  color: #b9c9e4;
+}
+[data-theme="dark"] .post-poll {
+  background: #203759;
+  border-color: #40577e;
+}
+[data-theme="dark"] .post-poll-option {
+  color: #f2f6ff;
+  background: #182a48;
+  border-color: #40577e;
+}
+@media (max-width: 720px) {
+  .campus-feature-nav {
+    flex: 0 0 46px;
+    min-width: 40px;
+    height: 48px;
+    padding: 0;
+  }
+  .campus-features {
+    width: calc(100% - 16px);
+    margin: 10px auto;
+    border-radius: 16px;
+  }
+  .campus-features-grid {
+    grid-template-columns: 1fr;
+  }
+  .campus-card {
+    padding: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campus-features *,
+  .campus-feature-nav {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
+
+.profile-story-composer {
+  width: min(100%, 560px);
+  margin: 0 0 22px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 16px;
+  background: rgba(8, 50, 120, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.profile-story-composer h4 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+.profile-story-composer form {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.profile-story-composer textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+.profile-story-composer label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.profile-story-composer input[type="file"] {
+  padding: 8px;
+  font-size: 14px;
+}
+.profile-story-composer small {
+  line-height: 1.4;
+}
+.profile-story-composer button {
+  margin: 0;
+}

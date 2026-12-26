@@ -1,0 +1,146 @@
+/* Ventanas de usuarios, mensajes y perfiles: paneles compactos tipo aplicación. */
+#closeUsersBtn {
+  display: none !important;
+}
+
+#closeChatBtn {
+  display: block !important;
+  position: absolute !important;
+  top: max(14px, env(safe-area-inset-top)) !important;
+  right: max(14px, env(safe-area-inset-right)) !important;
+  z-index: 10 !important;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  background: rgba(33, 118, 255, 0.12) !important;
+  color: #2176ff !important;
+  font-size: 24px !important;
+}
+
+#usersSection,
+#messagesSection {
+  position: relative;
+  width: min(calc(100% - 32px), 1120px) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: calc(100dvh - 150px) !important;
+  margin: 18px auto 28px !important;
+  padding: 24px !important;
+  overflow-y: auto !important;
+  border: 1px solid rgba(33, 118, 255, 0.16);
+  border-radius: 26px !important;
+  background:
+    radial-gradient(circle at 100% 0, rgba(116, 215, 255, 0.28), transparent 28%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(237, 245, 255, 0.96)) !important;
+  box-shadow: 0 22px 60px rgba(32, 78, 145, 0.16);
+  backdrop-filter: blur(18px);
+}
+
+#usersSection::before,
+#messagesSection::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.35), transparent 42%);
+}
+
+#searchUser {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 620px) !important;
+  margin: 0 auto 18px !important;
+  min-height: 48px;
+  padding: 12px 16px !important;
+  border: 1px solid #d9e5f4 !important;
+  border-radius: 15px !important;
+  background: rgba(248, 251, 255, 0.92) !important;
+  box-shadow: 0 8px 20px rgba(33, 118, 255, 0.07);
+}
+
+#users {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 760px) !important;
+  margin-inline: auto !important;
+  gap: 10px !important;
+}
+
+#users li {
+  min-height: 58px;
+  padding: 9px 12px !important;
+  border: 1px solid #e0e9f5 !important;
+  border-radius: 15px !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  box-shadow: 0 6px 16px rgba(33, 118, 255, 0.06);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+#users li:hover {
+  transform: translateY(-2px);
+  border-color: rgba(33, 118, 255, 0.3) !important;
+  box-shadow: 0 12px 24px rgba(33, 118, 255, 0.12);
+}
+
+#users li .chatButton,
+#users li .friendBtn,
+#users li .acceptFriendBtn {
+  width: auto !important;
+  min-width: 92px !important;
+  height: 34px !important;
+  padding: 7px 11px !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+}
+
+#messagesSection {
+  display: flex;
+  flex-direction: row;
+  gap: 14px;
+}
+
+#usersInMessages {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 270px;
+  height: auto !important;
+  min-height: 360px;
+  padding: 12px !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid #e1eaf6 !important;
+}
+
+#usersInMessages button {
+  min-height: 48px;
+  padding: 10px 12px !important;
+  border: 1px solid transparent;
+  border-radius: 13px !important;
+  background: transparent !important;
+  font-size: 13px;
+}
+
+#usersInMessages button:hover,
+#usersInMessages button:focus {
+  border-color: rgba(33, 118, 255, 0.18);
+  background: #eaf2ff !important;
+  transform: translateX(3px);
+}
+
+#chatWindow {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto !important;
+  height: auto !important;
+  min-height: 360px;
+  margin: 0 !important;
+  border-radius: 18px !important;
+  overflow: hidden;
+}

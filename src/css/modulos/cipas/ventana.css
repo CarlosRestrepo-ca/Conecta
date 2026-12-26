@@ -1,0 +1,198 @@
+/* Ventana de "Grupos de CIPAS" dentro de la app, bajo el encabezado de CONECTA. */
+.cipas-window {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: 70dvh;
+  background: linear-gradient(180deg, #f4f9ff 0%, #e6f2ff 100%);
+  color: #183452;
+  font-family: inherit;
+  animation: cipasWindowIn 0.25s ease both;
+}
+.cipas-window.hidden {
+  display: none !important;
+}
+
+/* Mientras la ventana está abierta, solo se muestran el encabezado y la ventana. */
+body.cipas-window-open #app > :not(header):not(.cipas-window) {
+  display: none !important;
+}
+
+.cipas-window-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid #d8e7f7;
+  box-shadow: 0 4px 14px rgba(33, 118, 255, 0.08);
+}
+.cipas-window-back {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid #c7dced;
+  border-radius: 999px;
+  background: #eaf5ff;
+  color: #1769d2;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cipas-window-back:hover {
+  background: #d9ecff;
+}
+.cipas-window-title {
+  margin: 0;
+  color: #173b63;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.cipas-window-content {
+  flex: 1 1 auto;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.cipas-window-content .cipas-body {
+  max-width: 720px;
+  margin: 0 auto;
+  margin-top: 0;
+}
+
+/* Tema oscuro */
+[data-theme="dark"] .cipas-window {
+  background: linear-gradient(180deg, #0b1626 0%, #0d1b2e 100%);
+  color: #e6f1ff;
+}
+[data-theme="dark"] .cipas-window-header {
+  background: rgba(13, 27, 46, 0.95);
+  border-color: rgba(90, 160, 255, 0.22);
+}
+[data-theme="dark"] .cipas-window-back {
+  background: #16304f;
+  border-color: rgba(90, 160, 255, 0.3);
+  color: #bfe3ff;
+}
+[data-theme="dark"] .cipas-window-title {
+  color: #e6f1ff;
+}
+
+@keyframes cipasWindowIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cipas-window {
+    animation: none;
+  }
+}
+/* Celular: la ventana ocupa el alto restante bajo el encabezado y el chat llega al borde inferior.
+   Se usan selectores con #cipasWindow para ganar prioridad sobre cipas.css (que carga después). */
+@media (max-width: 600px) {
+  #cipasWindow.cipas-window {
+    height: calc(100dvh - var(--cipas-header-h, var(--app-header-height, 116px)));
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    animation: none;
+  }
+
+  /* Se quita "‹ Volver" del encabezado; el título queda compacto. */
+  #cipasWindow .cipas-window-header {
+    padding: 8px 12px;
+  }
+  #cipasWindow .cipas-window-back {
+    display: none !important;
+  }
+  #cipasWindow .cipas-window-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  #cipasWindow .cipas-window-content {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    padding: 8px;
+    overflow: hidden;
+  }
+
+  #cipasWindow .cipas-window-content > .cipas-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 10px;
+    border-radius: 14px;
+  }
+
+  /* Con un chat abierto, se ocultan la explicación y la lista para dar espacio a los mensajes. */
+  #cipasWindow .cipas-body:has(#cipaChatView:not([hidden])) > .cipas-intro {
+    display: none;
+  }
+  #cipasWindow .cipas-body:has(#cipaChatView:not([hidden])) > #cipasListView {
+    display: none !important;
+  }
+
+  #cipasWindow #cipaChatView {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+  }
+
+  #cipasWindow .cipaui-chat-header {
+    padding: 0 2px;
+  }
+  #cipasWindow .cipaui-chat-header strong {
+    font-size: 14px;
+  }
+
+  #cipasWindow #cipaChatMessages {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+  }
+
+  #cipasWindow .cipaui-msg {
+    max-width: 88%;
+  }
+
+  /* La barra de envío queda fija al fondo, con espacio para la barra del sistema. */
+  #cipasWindow .cipaui-chat-form {
+    flex: 0 0 auto;
+    gap: 6px;
+    padding-bottom: max(2px, env(safe-area-inset-bottom));
+  }
+  #cipasWindow .cipaui-chat-form input {
+    min-height: 42px;
+    font-size: 16px;
+  }
+  #cipasWindow .cipaui-chat-form button {
+    min-height: 42px;
+  }
+
+  #cipasWindow .cipas-status {
+    margin: 0 0 4px;
+  }
+}

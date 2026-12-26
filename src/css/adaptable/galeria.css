@@ -1,0 +1,152 @@
+/* En celular se separa visualmente cada publicación de los bordes de pantalla. */
+@media (max-width: 720px) {
+  #postsContainer .post,
+  #profileUserPosts .post {
+    width: calc(100% - 16px) !important;
+    max-width: calc(100% - 16px) !important;
+    margin-inline: auto !important;
+    border-inline: 1px solid var(--surface-border, rgba(33, 118, 255, 0.18)) !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* Galerías de publicaciones y vista previa de varias fotos. */
+.post-image-grid,
+.post-image-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(33, 118, 255, 0.08);
+}
+.post-image-trigger {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #eaf2ff;
+  cursor: zoom-in;
+  aspect-ratio: 1;
+}
+.post-image-trigger img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  transition: transform 0.25s ease;
+}
+.post-image-trigger:hover img {
+  transform: scale(1.035);
+}
+.post-image-grid.single-image {
+  grid-template-columns: minmax(0, 1fr);
+}
+.post-image-grid.single-image .post-image-trigger {
+  aspect-ratio: auto;
+}
+.post-image-grid.single-image .post-image-trigger img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 560px !important;
+  object-fit: contain !important;
+}
+.post-image-preview-grid {
+  max-height: 320px;
+  overflow-y: auto;
+}
+.post-image-preview-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.post-image-preview-grid.single-preview img {
+  max-height: 280px;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+.post-media-selection-label {
+  margin: 8px 0 0;
+  color: #52627d;
+  font-size: 13px;
+  text-align: center;
+}
+
+.image-lightbox.hidden {
+  display: none !important;
+}
+.image-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 24000;
+  display: flex;
+  justify-content: center;
+  padding: max(56px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: rgba(5, 12, 27, 0.94);
+  overscroll-behavior: contain;
+}
+.image-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+}
+.image-lightbox-gallery {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1000px);
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+}
+.image-lightbox-gallery img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #111827;
+}
+.image-lightbox-close {
+  position: absolute;
+  z-index: 2;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 42px !important;
+  height: 42px;
+  padding: 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
+  font-size: 28px !important;
+  line-height: 1;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .image-lightbox {
+    padding-inline: 6px;
+  }
+  .image-lightbox-gallery {
+    gap: 8px;
+  }
+  .image-lightbox-gallery img {
+    border-radius: 4px;
+  }
+}
+[data-theme="dark"] .post-media-selection-label {
+  color: #dbe8ff;
+}

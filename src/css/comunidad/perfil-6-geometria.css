@@ -1,0 +1,97 @@
+/* Estado y geometría definitivos de las vistas de perfil. */
+#profileSection.hidden,
+#userInfoSection.hidden {
+  display: none !important;
+}
+
+#profileSection:not(.hidden),
+#userInfoSection:not(.hidden) {
+  position: fixed !important;
+  inset: 0 !important;
+  transform: none !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#profileSection:not(.hidden) > h3,
+#profileSection:not(.hidden) > #profileForm,
+#userInfoSection:not(.hidden) > img#userInfoPic,
+#userInfoSection:not(.hidden) > h2#userInfoName,
+#userInfoSection:not(.hidden) > .user-info-cards,
+#userInfoSection:not(.hidden) > h3,
+#userInfoSection:not(.hidden) > #profileUserPosts {
+  flex: 0 0 auto;
+  align-self: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+#profileSection:not(.hidden) > #profileForm {
+  width: min(100%, 820px) !important;
+  max-width: 820px !important;
+}
+
+#userInfoSection:not(.hidden) > .user-info-cards,
+#userInfoSection:not(.hidden) > #profileUserPosts,
+#userInfoSection:not(.hidden) > h3 {
+  width: min(100%, 900px) !important;
+  max-width: 900px !important;
+}
+
+#userInfoSection:not(.hidden) > .user-info-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+#userInfoSection:not(.hidden) > #profileUserPosts {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0;
+}
+
+#userInfoSection:not(.hidden) #profileUserPosts .post {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#closeProfileBtn,
+#closeUserInfoBtn {
+  position: fixed !important;
+  top: max(14px, env(safe-area-inset-top)) !important;
+  right: max(14px, env(safe-area-inset-right)) !important;
+  z-index: 5 !important;
+}
+
+@media (max-width: 720px) {
+  #profileSection:not(.hidden) {
+    padding-right: max(12px, env(safe-area-inset-right)) !important;
+    padding-left: max(12px, env(safe-area-inset-left)) !important;
+  }
+
+  #profileSection:not(.hidden) > #profileForm {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #userInfoSection:not(.hidden) > .user-info-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  #userInfoSection:not(.hidden) > .user-info-cards {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
