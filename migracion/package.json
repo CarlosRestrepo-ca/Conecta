@@ -1,0 +1,17 @@
+{
+  "name": "conecta-migracion",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "ensayo": "node migrar.mjs --ensayo",
+    "mi-cuenta": "node migrar.mjs --cuenta",
+    "todo": "node migrar.mjs --todo"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "firebase-admin": "14.7.0"
+  }
+}

@@ -9,3 +9,4 @@ src/config.js
 *.key
 *service-account*.json
 .DS_Store
+migracion/claves/

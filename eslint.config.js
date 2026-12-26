@@ -12,5 +12,5 @@ export default [
     },
   },
   { files: ["src/sw.js"], languageOptions: { globals: { ...globals.serviceworker } } },
-  { files: ["scripts/**", "*.config.js"], languageOptions: { globals: { ...globals.node } } },
+  { files: ["scripts/**", "migracion/**", "*.config.js"], languageOptions: { globals: { ...globals.node } } },
 ];
