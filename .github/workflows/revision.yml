@@ -8,7 +8,7 @@ jobs:
   codigo:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --ignore-scripts
@@ -32,7 +32,7 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: prueba, PGDATABASE: postgres }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           psql -q -v ON_ERROR_STOP=1 -f supabase/tests/entorno.sql
           for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -f "$f"; done
