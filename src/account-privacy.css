@@ -1,0 +1,224 @@
+/* Rediseño del modal "Privacidad de la cuenta" (Configuración). */
+
+@keyframes acpPanelIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes acpCardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes acpFlash {
+  0% { box-shadow: 0 0 0 0 rgba(33, 118, 255, 0.45); }
+  100% { box-shadow: 0 0 0 12px rgba(33, 118, 255, 0); }
+}
+@keyframes acpSpin {
+  to { transform: rotate(360deg); }
+}
+
+.settings-detail-panel:has(.acp-root) {
+  animation: acpPanelIn 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.acp-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #1e293b;
+  font-family: inherit;
+}
+
+.acp-intro {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #eaf2ff, #f5f9ff);
+  border: 1px solid rgba(33, 118, 255, 0.14);
+}
+.acp-intro p { margin: 0; font-weight: 600; font-size: 15px; }
+.acp-intro small { display: block; margin-top: 2px; color: #64748b; font-size: 12.5px; }
+.acp-shield {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: #2176ff;
+  box-shadow: 0 8px 18px rgba(33, 118, 255, 0.28);
+}
+
+.acp-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.acp-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  animation: acpCardIn 0.4s ease both;
+  animation-delay: var(--acp-delay, 0ms);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.acp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+  border-color: rgba(33, 118, 255, 0.35);
+}
+.acp-card.is-changed { animation: acpFlash 0.6s ease-out; }
+
+.acp-card-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: #eaf2ff;
+}
+.acp-card-body { flex: 1 1 auto; min-width: 0; }
+.acp-card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.acp-card-desc { margin: 0 0 12px; font-size: 13px; line-height: 1.4; color: #64748b; }
+.acp-hint {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #2176ff;
+  font-weight: 600;
+}
+
+.acp-select-wrap { position: relative; }
+.acp-select-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  padding: 11px 40px 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.acp-select-wrap select:hover { border-color: #2176ff; background: #fff; }
+.acp-select-wrap select:focus-visible {
+  outline: none;
+  border-color: #2176ff;
+  box-shadow: 0 0 0 4px rgba(33, 118, 255, 0.18);
+}
+.acp-chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #2176ff;
+  border-bottom: 2px solid #2176ff;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+  transition: transform 0.25s ease;
+}
+.acp-select-wrap:focus-within .acp-chevron { transform: translateY(-30%) rotate(225deg); }
+
+.acp-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+.acp-status {
+  margin: 0;
+  min-height: 0;
+  font-size: 13px;
+  color: #15803d;
+  font-weight: 600;
+}
+.acp-status:empty { display: none; }
+.acp-status.is-error { color: #dc2626; }
+
+.acp-save {
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 14px;
+  background: #2176ff;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(33, 118, 255, 0.3);
+  transition: transform 0.15s ease, background 0.3s ease, box-shadow 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.acp-save:hover:not(:disabled) { transform: translateY(-1px); }
+.acp-save:active:not(:disabled) { transform: scale(0.98); }
+.acp-save:focus-visible { outline: 3px solid rgba(33, 118, 255, 0.4); outline-offset: 3px; }
+.acp-save:disabled { cursor: progress; }
+.acp-save.is-saving::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: acpSpin 0.7s linear infinite;
+}
+.acp-save.is-saved {
+  background: #16a34a;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.3);
+}
+
+/* Modo oscuro */
+[data-theme="dark"] .acp-root { color: #e2e8f0; }
+[data-theme="dark"] .acp-intro {
+  background: linear-gradient(135deg, rgba(33, 118, 255, 0.18), rgba(30, 41, 59, 0.6));
+  border-color: rgba(96, 165, 250, 0.22);
+}
+[data-theme="dark"] .acp-intro small,
+[data-theme="dark"] .acp-card-desc { color: #94a3b8; }
+[data-theme="dark"] .acp-card {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+[data-theme="dark"] .acp-card-icon { background: rgba(33, 118, 255, 0.18); }
+[data-theme="dark"] .acp-select-wrap select {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+[data-theme="dark"] .acp-select-wrap select:hover { background: #111c33; }
+[data-theme="dark"] .acp-status { color: #4ade80; }
+[data-theme="dark"] .acp-status.is-error { color: #f87171; }
+
+/* Móvil */
+@media (max-width: 600px) {
+  .acp-intro { padding: 14px; }
+  .acp-card { padding: 14px; gap: 12px; }
+  .acp-card-icon { width: 36px; height: 36px; font-size: 16px; }
+  .acp-save { padding: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acp-card,
+  .acp-card.is-changed,
+  .acp-chevron,
+  .settings-detail-panel:has(.acp-root) { animation: none; transition: none; }
+  .acp-save.is-saving::before { animation-duration: 2s; }
+}
