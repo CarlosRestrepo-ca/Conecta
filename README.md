@@ -8,11 +8,14 @@ Red social académica para la comunidad de la Universidad de Cartagena: publicac
 
 | Carpeta | Contenido |
 | --- | --- |
-| `src/` | Código de la aplicación |
+| `src/js/` | Código, con una carpeta por funcionalidad |
+| `src/css/` | Estilos |
 | `supabase/migrations/` | Tablas, permisos y protecciones de la base de datos |
 | `supabase/tests/` | Pruebas de permisos |
-| `scripts/` | Compilación y búsqueda de claves expuestas |
+| `scripts/` | Compilación y comprobaciones |
 | `docs/` | Guía del código e informe académico |
+
+Para saber dónde está cada cosa y cómo añadir funciones, lee la [guía del código](docs/GUIA_DEL_CODIGO.md).
 
 ## Probarla en tu computador
 

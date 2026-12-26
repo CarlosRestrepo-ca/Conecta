@@ -1,0 +1,82 @@
+/* Estilos del área de acceso y registro de cuentas. */
+#authSection {
+  padding: 15px;
+  overflow-y: auto;
+  flex-grow: 1;
+  user-select: text;
+  -webkit-overflow-scrolling: touch;
+}
+
+form {
+  margin-bottom: 20px;
+}
+
+input,
+select,
+button,
+textarea {
+  display: block;
+  margin-top: 6px;
+  padding: 10px;
+  font-size: 16px;
+  width: 100%;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+  font-family: inherit;
+  resize: vertical;
+}
+
+textarea {
+  min-height: 60px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #2176ff;
+  outline: none;
+}
+
+button {
+  background: #75aaff;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.3s ease;
+  user-select: none;
+}
+
+button:hover {
+  background: #0f59d4;
+}
+
+.closeSectionBtn {
+  background: white;
+  border: 1.5px solid #666;
+  font-size: 18px;
+  color: #666;
+  cursor: pointer;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  user-select: none;
+  border-radius: 4px;
+  width: 28px;
+  height: 28px;
+  line-height: 24px;
+  padding: 0;
+  font-weight: bolder;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+  text-align: center;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+}
+
+.closeSectionBtn:hover {
+  background: #eee;
+  color: #333;
+}

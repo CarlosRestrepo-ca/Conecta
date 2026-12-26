@@ -1,0 +1,436 @@
+/* Mensajes: experiencia a pantalla completa, con contactos y chat claramente separados. */
+#messagesSection {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) !important;
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: linear-gradient(145deg, #f7fbff 0%, #e8f1ff 100%) !important;
+}
+
+#messagesSection::after {
+  content: "";
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 28px;
+  z-index: 2;
+  color: #17233c;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  pointer-events: none;
+}
+
+#usersInMessages {
+  flex: 0 0 min(330px, 32vw) !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 58px 12px 12px !important;
+  overflow-y: auto !important;
+  border: 1px solid rgba(33, 118, 255, 0.14) !important;
+  border-radius: 22px !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  box-shadow: 0 16px 38px rgba(35, 79, 145, 0.12);
+}
+
+#usersInMessages button {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  min-height: 68px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 10px 14px 10px 42px !important;
+  border: 1px solid transparent !important;
+  border-radius: 15px !important;
+  background: transparent !important;
+  color: #17233c !important;
+  text-align: left !important;
+  line-height: 1.2;
+}
+
+#usersInMessages button:hover,
+#usersInMessages button:focus-visible {
+  background: #edf5ff !important;
+  border-color: rgba(33, 118, 255, 0.16) !important;
+  transform: none !important;
+}
+
+.conversation-preview {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  overflow: hidden;
+  color: #71809a;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.25;
+  opacity: 0.72;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#chatWindow {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border: 1px solid rgba(33, 118, 255, 0.14) !important;
+  border-radius: 22px !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 16px 38px rgba(35, 79, 145, 0.12);
+}
+
+#chatWithName {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  margin: 0 !important;
+  padding: 14px 20px !important;
+  color: #17233c !important;
+}
+
+.chat-header-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 62px;
+  border-bottom: 1px solid #e5edf8;
+}
+
+.chat-options-container {
+  position: relative;
+  margin-right: 12px;
+}
+.chat-options-button {
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: #edf5ff !important;
+  color: #2176ff !important;
+  font-size: 18px !important;
+  font-weight: 800;
+  cursor: pointer;
+}
+.chat-options-button:hover {
+  background: #dceaff !important;
+}
+.chat-options-menu {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  z-index: 30;
+  width: 250px;
+  padding: 7px;
+  border: 1px solid #dce7f7;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 35px rgba(20, 60, 120, 0.2);
+}
+.chat-options-menu button {
+  display: block;
+  width: 100% !important;
+  min-height: 42px !important;
+  padding: 10px 12px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #24344f !important;
+  text-align: left !important;
+  cursor: pointer;
+}
+.chat-options-menu button:hover {
+  background: #edf5ff !important;
+}
+[data-theme="dark"] .chat-options-menu {
+  background: #203759;
+  border-color: #40577e;
+}
+[data-theme="dark"] .chat-options-menu button {
+  color: #f2f6ff !important;
+}
+[data-theme="dark"] .chat-options-button {
+  background: #263f68 !important;
+  color: #9cc5ff !important;
+}
+
+#chatMessages {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: radial-gradient(circle at top, #f9fcff, #edf3fb) !important;
+}
+
+#chatForm {
+  padding: 12px 14px max(12px, env(safe-area-inset-bottom)) !important;
+  border-top: 1px solid #e5edf8;
+}
+
+[data-theme="dark"] #messagesSection {
+  background: linear-gradient(145deg, #101b31, #172b4a) !important;
+}
+[data-theme="dark"] #messagesSection::after,
+[data-theme="dark"] #usersInMessages button,
+[data-theme="dark"] #chatWithName {
+  color: #f2f6ff !important;
+}
+[data-theme="dark"] #usersInMessages,
+[data-theme="dark"] #chatWindow {
+  background: rgba(24, 42, 72, 0.94) !important;
+  border-color: #38557d !important;
+}
+[data-theme="dark"] #usersInMessages button:hover,
+[data-theme="dark"] #usersInMessages button:focus-visible {
+  background: #263f68 !important;
+}
+[data-theme="dark"] .conversation-preview {
+  color: #b9c9e4;
+}
+
+/* Mensajes dentro de la aplicación: conserva el encabezado y separa lista/chat. */
+#messagesSection {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 1 !important;
+  width: min(100%, 1240px) !important;
+  height: calc(100dvh - var(--app-header-height) - 32px) !important;
+  min-height: 460px !important;
+  max-height: none !important;
+  margin: 16px auto !important;
+  padding: 14px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(33, 118, 255, 0.16) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(237, 245, 255, 0.96)) !important;
+  box-shadow: 0 18px 48px rgba(32, 78, 145, 0.16) !important;
+}
+
+#usersInMessages {
+  flex: 0 0 min(320px, 30%) !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#chatWindow {
+  flex: 1 1 0 !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* El encabezado de navegación queda visible; no se crea una pantalla superpuesta. */
+header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 900 !important;
+}
+
+[data-theme="dark"] #messagesSection {
+  background: linear-gradient(145deg, #172945, #102039) !important;
+}
+
+/* Nunca mostrar el panel de mensajes dentro de Inicio ni cuando está oculto. */
+#messagesSection.hidden {
+  display: none !important;
+}
+
+.mobile-chat-back-button {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  #messagesSection {
+    flex-direction: column !important;
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) !important;
+    height: calc(100dvh - var(--app-header-height, 116px) - 16px) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden !important;
+  }
+
+  #messagesSection::after {
+    left: 22px;
+    font-size: 18px;
+  }
+
+  #usersInMessages {
+    flex: 0 0 min(190px, 28dvh) !important;
+    width: 100% !important;
+    padding: 50px 8px 8px !important;
+    border-radius: 18px !important;
+  }
+
+  #usersInMessages button {
+    min-height: 62px !important;
+  }
+
+  #chatWindow {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    border-radius: 18px !important;
+  }
+
+  #chatWithName {
+    min-height: 54px;
+    padding-inline: 16px !important;
+  }
+  #chatForm {
+    gap: 5px;
+  }
+  #chatInput {
+    font-size: 15px !important;
+  }
+
+  /* Con un chat abierto en celular: oculta "Grupos" y compacta la cabecera (volver + nombre + opciones en una fila). */
+  #messagesSection:has(#chatWindow:not([hidden])) #messagesGroupsPanel {
+    display: none !important;
+  }
+
+  #chatWindow .chat-header-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px;
+    min-height: 0 !important;
+    padding: 6px 10px !important;
+    min-width: 0;
+  }
+  #chatWindow .chat-header-bar > .mobile-chat-back-button {
+    flex: 0 0 auto;
+    margin: 0 !important;
+    min-height: 32px;
+    padding: 5px 10px;
+    white-space: nowrap;
+  }
+  #chatWindow .chat-header-bar #chatWithName {
+    flex: 1 1 auto !important;
+    display: block !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    font-size: 15px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #chatWindow .chat-header-bar .chat-options-container {
+    flex: 0 0 auto;
+    margin-right: 0;
+  }
+
+  /* Mensajes móvil: todo el panel cabe bajo el encabezado sin recortes. */
+  #messagesSection {
+    width: 100% !important;
+    height: calc(100dvh - var(--app-header-height) - 16px) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 8px 0 !important;
+    padding: 10px !important;
+    overflow: hidden !important;
+    border-radius: 16px !important;
+  }
+
+  /* Cuando solo se muestra la lista, usa todo el espacio disponible. */
+  #messagesSection:not(.messages-chat-open) #usersInMessages,
+  #messagesSection:has(#chatWindow[hidden]) #usersInMessages {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+
+  #messagesSection:not(.messages-chat-open) #chatWindow,
+  #messagesSection:has(#chatWindow[hidden]) #chatWindow {
+    display: none !important;
+  }
+
+  /* Con un chat abierto, el chat ocupa toda la ventana móvil. */
+  #messagesSection:has(#chatWindow:not([hidden])) {
+    flex-direction: column !important;
+  }
+
+  /* Al abrir una conversación, en celular se oculta la lista para dar espacio al chat. */
+  #messagesSection:has(#chatWindow:not([hidden])) #usersInMessages {
+    display: none !important;
+  }
+
+  #messagesSection:has(#chatWindow:not([hidden])) #chatWindow {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  .mobile-chat-back-button {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 36px;
+    margin: 8px 12px 0;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: #edf5ff;
+    color: #2176ff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  [data-theme="dark"] .mobile-chat-back-button {
+    background: #263f68;
+    color: #b9d5ff;
+  }
+
+  #messagesSection:has(#chatWindow:not([hidden])) #chatWindow {
+    flex: 1 1 70% !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  #chatMessages {
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+
+  #usersInMessages button {
+    flex: 0 0 auto !important;
+    min-height: 58px !important;
+  }
+}

@@ -1,0 +1,334 @@
+/* Administración de grupos y colores identificadores para cada participante del chat grupal. */
+/* Tarjetas para consultar grupos y administrar membresías y su chat. */
+.messages-group-card {
+  width: 100%;
+  box-sizing: border-box;
+}
+.messages-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.messages-group-heading > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.messages-group-heading .group-menu-toggle {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 34px;
+  min-height: 28px;
+  margin: 0;
+  padding: 2px 5px;
+  border: 1px solid #d5e2f5;
+  border-radius: 8px;
+  background: #fff;
+  color: #53647e;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+.messages-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+.messages-group-actions button,
+.group-management-menu > button {
+  width: auto;
+  min-height: 28px;
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+.group-management-menu {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #dce7f7;
+  border-radius: 10px;
+  background: #fff;
+  box-sizing: border-box;
+}
+.group-management-menu.hidden {
+  display: none !important;
+}
+.group-management-menu input {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid #dce7f7;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+.group-member-suggestions {
+  display: grid;
+  gap: 4px;
+  max-height: 130px;
+  overflow: auto;
+}
+.group-member-suggestions button {
+  width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid #e2ebf7;
+  border-radius: 7px;
+  background: #f7faff;
+  color: #24344f;
+  text-align: left;
+  font-size: 11px;
+}
+.group-member-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #e2ebf7;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.group-member-result > span {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+.group-member-result > small {
+  flex: 1 1 100%;
+}
+.group-member-result > button {
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.group-chat-panel {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+}
+.group-chat-panel.hidden {
+  display: none !important;
+}
+.group-chat-header {
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: #eaf2ff;
+  color: #20304a;
+  font-size: 12px;
+}
+.group-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 110px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid #e2ebf7;
+  border-radius: 10px;
+  background: #fff;
+  overscroll-behavior: contain;
+}
+.group-chat-message {
+  align-self: flex-start;
+  max-width: 88%;
+  padding: 6px 9px;
+  border-radius: 10px 10px 10px 3px;
+  background: #f0f4fa;
+  overflow-wrap: anywhere;
+}
+.group-chat-message.is-own {
+  align-self: flex-end;
+  border-radius: 10px 10px 3px 10px;
+  background: #e7f1ff;
+}
+.group-chat-author {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.group-chat-message-text {
+  color: #26354d;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+.group-chat-image {
+  display: block;
+  width: auto;
+  max-width: min(100%, 360px);
+  max-height: 360px;
+  margin-top: 6px;
+  border-radius: 12px;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+.group-chat-audio {
+  display: block;
+  width: min(300px, 100%);
+  max-width: 100%;
+  margin-top: 6px;
+}
+.group-chat-attachment-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+}
+.group-chat-attachment-preview:empty {
+  display: none;
+}
+.group-chat-image-preview {
+  max-width: min(100%, 220px);
+  max-height: 140px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+.group-chat-audio-preview {
+  width: min(300px, 100%);
+  max-width: 100%;
+}
+.group-chat-media-status {
+  flex: 1 1 100%;
+  color: #71809a;
+  font-size: 11px;
+}
+.group-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+}
+.group-chat-form input.group-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid #d5e2f5;
+  border-radius: 18px;
+  box-sizing: border-box;
+  font-size: 13px;
+}
+.group-chat-form button,
+.group-chat-attach {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 18px;
+  font-size: 12px;
+}
+.group-chat-attach {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 36px;
+  border: 1px solid #d5e2f5;
+  background: #edf5ff;
+  color: #2176ff;
+  cursor: pointer;
+  font-size: 18px;
+}
+.group-chat-image-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  opacity: 0;
+  cursor: pointer;
+}
+.group-chat-record {
+  white-space: nowrap;
+}
+.group-chat-clear-image,
+.group-chat-clear-audio {
+  min-height: 28px !important;
+  padding: 4px 8px !important;
+  border-radius: 8px !important;
+  background: #eef4ff !important;
+  color: #36547d !important;
+  font-size: 11px !important;
+}
+[data-theme="dark"] .messages-group-heading .group-menu-toggle,
+[data-theme="dark"] .group-management-menu,
+[data-theme="dark"] .group-management-menu input,
+[data-theme="dark"] .group-member-suggestions button,
+[data-theme="dark"] .group-member-result,
+[data-theme="dark"] .group-chat-messages {
+  background: #182a48;
+  border-color: #40577e;
+  color: #f2f6ff;
+}
+[data-theme="dark"] .group-chat-header {
+  background: #203759;
+  color: #f2f6ff;
+}
+[data-theme="dark"] .group-chat-message,
+[data-theme="dark"] .group-chat-message.is-own {
+  background: #243d61;
+}
+[data-theme="dark"] .group-chat-message-text {
+  color: #f2f6ff;
+}
+[data-theme="dark"] .group-chat-form input {
+  background: #182a48;
+  border-color: #40577e;
+  color: #f2f6ff;
+}
+[data-theme="dark"] .group-chat-media-status {
+  color: #b9c9e4;
+}
+[data-theme="dark"] .group-chat-attach,
+[data-theme="dark"] .group-chat-clear-image,
+[data-theme="dark"] .group-chat-clear-audio {
+  background: #263f68 !important;
+  border-color: #40577e;
+  color: #d8e7ff !important;
+}
+@media (max-width: 720px) {
+  .messages-group-actions {
+    gap: 5px;
+  }
+  .messages-group-actions button,
+  .group-management-menu > button {
+    min-height: 38px;
+    font-size: 12px;
+  }
+  .group-management-menu {
+    max-width: 100%;
+  }
+  .group-member-suggestions {
+    max-height: min(36dvh, 260px);
+  }
+  .group-member-result {
+    align-items: stretch;
+  }
+  .group-member-result > span {
+    flex-basis: 100%;
+  }
+  .group-member-result > button {
+    flex: 1 1 100%;
+    min-height: 38px;
+  }
+  .group-chat-messages {
+    max-height: min(34dvh, 260px);
+  }
+}

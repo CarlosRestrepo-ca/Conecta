@@ -1,0 +1,287 @@
+/* Bloque institucional de la pantalla de carga: logo Unicartagena, frase, #SoyUdeceista y figuras decorativas.
+   Selectores #splashOverlay > ... para superar la animación splashRise de splash-academic.css. */
+
+@keyframes ucFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Escritorio: bloque a la izquierda, estudiante a la derecha ---------- */
+#splashOverlay > .uc-brand {
+  position: absolute;
+  left: clamp(16px, 4vw, 64px);
+  top: 50%;
+  translate: 0 -50%;
+  width: min(26vw, 320px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  z-index: 3;
+  color: #ffffff;
+  text-align: left;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  animation: ucFade 0.9s ease 0.2s both;
+}
+
+.uc-logo {
+  display: block;
+  width: min(180vw, 200px);
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  background: transparent;
+  filter: drop-shadow(0 4px 10px rgba(4, 20, 60, 0.35));
+}
+
+.uc-logo-fallback {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.uc-tagline {
+  margin: 0;
+  font-size: clamp(15px, 1.25vw, 18px);
+  font-weight: 600;
+  line-height: 1.35;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(4, 20, 60, 0.35);
+}
+
+.uc-hashtag {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* ---------- Figuras decorativas (baja opacidad) ---------- */
+#splashOverlay > .uc-bg-deco {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  color: #ffffff;
+  animation: ucFade 1.2s ease both;
+}
+
+.uc-dots {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  opacity: 0.2;
+  background-image: radial-gradient(circle, #ffffff 1.6px, transparent 2px);
+  background-size: 14px 14px;
+}
+
+.uc-dots-top {
+  top: 8%;
+  right: 6%;
+}
+.uc-dots-bottom {
+  bottom: 10%;
+  left: 4%;
+}
+
+.uc-spiral {
+  position: absolute;
+  opacity: 0.18;
+}
+
+.uc-spiral-a {
+  width: 120px;
+  height: 120px;
+  top: 14%;
+  left: 38%;
+}
+.uc-spiral-b {
+  width: 180px;
+  height: 110px;
+  bottom: 6%;
+  left: 22%;
+  opacity: 0.14;
+}
+
+.uc-diamond {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #ffffff;
+  opacity: 0.22;
+  transform: rotate(45deg);
+}
+
+.uc-diamond-a {
+  top: 30%;
+  left: 12%;
+}
+.uc-diamond-b {
+  top: 62%;
+  right: 40%;
+  width: 10px;
+  height: 10px;
+}
+
+/* ---------- Celulares: bloque arriba, centrado y apilado ---------- */
+@media (max-width: 600px) {
+  #splashOverlay > .uc-brand {
+    position: relative;
+    left: auto;
+    top: auto;
+    translate: none;
+    width: min(86vw, 340px);
+    margin: 0 auto;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    animation: ucFade 0.9s ease 0.1s both;
+  }
+
+  .uc-logo {
+    width: min(34vw, 130px);
+  }
+
+  .uc-tagline {
+    font-size: 14px;
+  }
+
+  .uc-hashtag {
+    font-size: 12px;
+    padding: 5px 12px;
+  }
+
+  .uc-dots {
+    width: 90px;
+    height: 90px;
+  }
+  .uc-spiral-b {
+    display: none;
+  }
+  .uc-spiral-a {
+    width: 80px;
+    height: 80px;
+    top: 4%;
+    left: 62%;
+  }
+}
+
+/* ---------- Escritorio amplio: más aire entre bloque y estudiante ---------- */
+@media (min-width: 900px) {
+  #splashOverlay > .uc-brand {
+    width: min(32vw, 460px);
+    gap: 20px;
+  }
+
+  .uc-logo {
+    width: min(22vw, 320px);
+  }
+
+  .uc-logo-fallback {
+    font-size: 24px;
+  }
+
+  .uc-tagline {
+    font-size: clamp(18px, 1.6vw, 24px);
+    line-height: 1.3;
+  }
+
+  .uc-hashtag {
+    font-size: 15px;
+    padding: 7px 16px;
+  }
+}
+
+/* ---------- Figuras decorativas flotantes (movimiento suave y lento) ---------- */
+@keyframes ucDotsFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(12px, -16px, 0) rotate(6deg);
+  }
+}
+
+@keyframes ucSpiralFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-14px, 12px, 0) rotate(10deg);
+  }
+}
+
+@keyframes ucSpiralFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(16px, -10px, 0) rotate(-8deg);
+  }
+}
+
+@keyframes ucDiamondFloat {
+  0%,
+  100% {
+    transform: rotate(45deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(60deg) translate3d(10px, -14px, 0);
+  }
+}
+
+.uc-dots {
+  animation: ucDotsFloat 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.uc-dots-bottom {
+  animation-duration: 11s;
+  animation-delay: -4s;
+}
+
+.uc-spiral-a {
+  animation: ucSpiralFloatA 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.uc-spiral-b {
+  animation: ucSpiralFloatB 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.uc-diamond {
+  animation: ucDiamondFloat 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.uc-diamond-b {
+  animation-duration: 8.5s;
+  animation-delay: -3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uc-dots,
+  .uc-spiral,
+  .uc-diamond,
+  #splashOverlay > .uc-brand,
+  #splashOverlay > .uc-bg-deco {
+    animation: none !important;
+  }
+}

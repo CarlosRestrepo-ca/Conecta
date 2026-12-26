@@ -1,0 +1,162 @@
+/* Las conversaciones de grupo se integran en la lista de chats y ocupan el panel al abrirse. */
+/* Conversaciones grupales integradas visualmente en la lista de chats. */
+.group-conversation-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 58px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #e1eaf6;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #24344f;
+  text-align: left;
+  cursor: pointer;
+}
+#usersInMessages .group-conversation-item {
+  min-height: 58px !important;
+  padding: 10px 12px !important;
+  border: 1px solid #e1eaf6 !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  color: #24344f !important;
+}
+.group-conversation-item strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group-conversation-item small {
+  color: #71809a;
+  font-size: 11px;
+}
+#usersInMessages .group-conversation-item:hover,
+#usersInMessages .group-conversation-item:focus-visible {
+  background: #eaf2ff !important;
+}
+#messagesSection.group-chat-open {
+  position: relative !important;
+}
+#messagesSection.group-chat-open .messages-groups-panel,
+#messagesSection.group-chat-open #usersInMessages,
+#messagesSection.group-chat-open #chatWindow {
+  display: none !important;
+}
+#messagesSection.group-chat-open > .group-chat-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex !important;
+  flex-direction: column;
+  gap: 0;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(33, 118, 255, 0.14);
+  border-radius: 16px;
+  background: #fff;
+}
+#messagesSection.group-chat-open .group-chat-header {
+  display: flex;
+  flex: 0 0 58px;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #e2ebf7;
+  border-radius: 0;
+  background: #fff;
+  color: #20304a;
+  font-size: 15px;
+}
+.group-chat-back {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  width: 38px !important;
+  height: 38px;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 50%;
+  background: #edf5ff;
+  color: #2176ff;
+  font-size: 28px;
+  line-height: 1;
+}
+#messagesSection.group-chat-open .group-chat-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#messagesSection.group-chat-open .group-chat-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  padding: 14px;
+  border: 0;
+  border-radius: 0;
+  background: #f7faff;
+}
+#messagesSection.group-chat-open .group-chat-form {
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid #e2ebf7;
+  background: #fff;
+}
+#messagesSection.group-chat-open .group-chat-form input {
+  min-height: 42px;
+  font-size: 15px;
+}
+#messagesSection.group-chat-open .group-chat-form button {
+  min-height: 42px;
+}
+[data-theme="dark"] #usersInMessages .group-conversation-item {
+  background: #182a48 !important;
+  border-color: #40577e !important;
+  color: #f2f6ff !important;
+}
+[data-theme="dark"] .group-conversation-item small {
+  color: #b9c9e4;
+}
+[data-theme="dark"] #messagesSection.group-chat-open > .group-chat-panel,
+[data-theme="dark"] #messagesSection.group-chat-open .group-chat-header,
+[data-theme="dark"] #messagesSection.group-chat-open .group-chat-form {
+  background: #182a48;
+  border-color: #40577e;
+  color: #f2f6ff;
+}
+[data-theme="dark"] #messagesSection.group-chat-open .group-chat-messages {
+  background: #101b31;
+}
+[data-theme="dark"] .group-chat-back {
+  background: #263f68;
+  color: #b9d5ff;
+}
+@media (max-width: 720px) {
+  #messagesSection.group-chat-open > .group-chat-panel {
+    border-radius: 12px;
+  }
+  #messagesSection.group-chat-open .group-chat-header {
+    flex-basis: 54px;
+    min-height: 54px;
+  }
+  #messagesSection.group-chat-open .group-chat-messages {
+    padding: 10px;
+  }
+}
+
+/* Oculta el encabezado redundante dentro de la sección de mensajes. */
+#messagesSection h2 {
+  display: none !important;
+}

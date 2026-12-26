@@ -1,0 +1,164 @@
+/* El editor se abre como una ventana centrada, no como una pantalla completa. */
+#profileSection {
+  position: fixed !important;
+  inset: 50% auto auto 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(760px, calc(100vw - 32px)) !important;
+  height: min(820px, calc(100dvh - 32px)) !important;
+  min-height: 0 !important;
+  max-height: calc(100dvh - 32px) !important;
+  padding: 30px clamp(18px, 4vw, 38px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 30px !important;
+  box-shadow: 0 28px 90px rgba(16, 50, 110, 0.32) !important;
+  z-index: 11000 !important;
+}
+
+#profileSection > h3 {
+  margin: 0 0 20px !important;
+  font-size: clamp(1.65rem, 4vw, 2.5rem) !important;
+}
+
+#profileForm {
+  width: 100% !important;
+  max-width: 680px !important;
+  padding: clamp(16px, 3vw, 28px) !important;
+  border-radius: 22px !important;
+}
+
+/* Datos del perfil: tarjetas más pequeñas, legibles y consistentes. */
+#userInfoSection {
+  position: fixed !important;
+  inset: 50% auto auto 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(900px, calc(100vw - 32px)) !important;
+  height: min(880px, calc(100dvh - 32px)) !important;
+  max-height: calc(100dvh - 32px) !important;
+  padding: 34px clamp(18px, 4vw, 42px) !important;
+  border-radius: 30px !important;
+  box-shadow: 0 28px 90px rgba(16, 50, 110, 0.32) !important;
+}
+
+#userInfoSection img#userInfoPic {
+  width: 108px !important;
+  height: 108px !important;
+  margin-bottom: 12px !important;
+  border-width: 5px !important;
+}
+
+#userInfoSection h2#userInfoName {
+  margin-bottom: 4px !important;
+  font-size: clamp(1.55rem, 4vw, 2.5rem) !important;
+}
+
+#userInfoSection h2#userInfoName::after {
+  margin-top: 5px;
+  font-size: 0.64rem;
+}
+
+#userInfoSection .user-info-cards {
+  width: min(100%, 700px) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 16px 0 24px !important;
+}
+
+#userInfoSection .user-info-cards > div {
+  min-height: 72px !important;
+  padding: 12px 13px !important;
+  border-radius: 13px !important;
+}
+
+#userInfoSection .user-info-cards h3 {
+  margin-bottom: 5px !important;
+  font-size: 0.62rem !important;
+}
+
+#userInfoSection .user-info-cards p {
+  margin: 0 !important;
+  font-size: 0.86rem !important;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+#userInfoSection > h3 {
+  width: min(100%, 700px) !important;
+  margin-bottom: 10px !important;
+  font-size: 1.15rem !important;
+}
+
+#profileUserPosts {
+  width: min(100%, 700px) !important;
+}
+
+[data-theme="dark"] #usersSection,
+[data-theme="dark"] #messagesSection {
+  background: linear-gradient(145deg, #172945, #102039) !important;
+  border-color: #38557d;
+}
+
+[data-theme="dark"] #users li,
+[data-theme="dark"] #usersInMessages {
+  background: rgba(32, 50, 82, 0.9) !important;
+  border-color: #3a5880 !important;
+}
+
+[data-theme="dark"] #searchUser {
+  background: #172a49 !important;
+  border-color: #3d5a83 !important;
+  color: #f4f8ff;
+}
+
+@media (max-width: 720px) {
+  #usersSection,
+  #messagesSection {
+    width: calc(100% - 16px) !important;
+    margin-top: 10px !important;
+    padding: 14px !important;
+    border-radius: 20px !important;
+  }
+
+  #messagesSection {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 128px) !important;
+  }
+
+  #usersInMessages {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: 190px;
+  }
+
+  #chatWindow {
+    min-height: 430px;
+  }
+
+  #profileSection,
+  #userInfoSection {
+    width: calc(100vw - 20px) !important;
+    height: calc(100dvh - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    border-radius: 22px !important;
+    padding: 22px 14px !important;
+  }
+
+  #profileSection > h3 {
+    margin-top: 24px !important;
+  }
+
+  #userInfoSection .user-info-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  #userInfoSection img#userInfoPic {
+    width: 92px !important;
+    height: 92px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  #userInfoSection .user-info-cards {
+    grid-template-columns: 1fr !important;
+  }
+}

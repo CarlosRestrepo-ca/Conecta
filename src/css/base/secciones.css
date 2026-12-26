@@ -1,0 +1,112 @@
+/* Clases y reglas para mostrar u ocultar secciones de la aplicación. */
+.hidden {
+  display: none !important;
+}
+
+#authSection {
+  position: relative; /* para contener los textos animados behind */
+  background: white;
+  overflow: hidden; /* ocultar textos que salgan del área */
+}
+
+/* Contenedor para textos animados */
+#authBgTextContainer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* no interferir con interacción */
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* Cada texto animado */
+.authBgText {
+  position: absolute;
+  font-size: 48px;
+  font-weight: bold;
+  color: black;
+  opacity: 0.05;
+  user-select: none;
+  white-space: nowrap;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+/* Distintas animaciones para movimiento lento */
+@keyframes moveX1 {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(20px);
+  }
+}
+@keyframes moveX2 {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-15px);
+  }
+}
+@keyframes moveY1 {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(15px);
+  }
+}
+@keyframes moveY2 {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Ajusta la altura y el desplazamiento de las secciones de contenido. */
+#homeSection {
+  overflow-x: hidden; /* evita scroll horizontal */
+  overflow-y: auto; /* scroll vertical activo */
+  max-width: 100%; /* ancho completo posible */
+  width: 100%;
+  height: calc(100vh - 140px); /* altura para que se pueda hacer scroll */
+}
+
+#postsContainer {
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Lista de usuarios y controles para localizar personas. */
+#usersSection {
+  flex-grow: 1;
+  overflow-y: auto;
+  max-height: calc(100vh - 140px);
+  padding: 8px 16px;
+  box-sizing: border-box;
+  font-size: 14px;
+  position: relative;
+  user-select: text;
+  -webkit-overflow-scrolling: touch;
+}
+
+#users {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 0;
+  margin: 0;
+  list-style: none;
+  width: 100%;
+  box-sizing: border-box;
+}

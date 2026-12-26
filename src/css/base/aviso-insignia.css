@@ -1,0 +1,140 @@
+/* Aviso accesible y centrado para la insignia de verificación. */
+.verification-notice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(35, 41, 58, 0.38);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  animation: verification-overlay-in 180ms ease-out;
+}
+
+.verification-notice-overlay[hidden] {
+  display: none;
+}
+
+.verification-notice {
+  position: relative;
+  width: min(100%, 440px);
+  box-sizing: border-box;
+  padding: 34px 32px 28px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  background: linear-gradient(140deg, #fff 10%, #f4f8ff 52%, #fff5fa 100%);
+  box-shadow: 0 24px 70px rgba(30, 42, 76, 0.24);
+  color: #26324a;
+  text-align: center;
+  animation: verification-card-in 220ms ease-out;
+}
+
+.verification-notice::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: linear-gradient(90deg, #72d6c1, #8bb9ff, #c4a5f5, #ffc0d5, #ffe09b);
+  content: "";
+}
+
+.verification-notice-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 16px;
+  place-items: center;
+  border: 1px solid rgba(120, 161, 255, 0.24);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e3fff7, #e7edff 55%, #ffe8f1);
+  color: #5276d6;
+  font-size: 28px;
+  font-weight: 800;
+  box-shadow: 0 8px 22px rgba(112, 138, 220, 0.15);
+}
+
+.verification-notice h2 {
+  margin: 0 0 12px;
+  color: #26324a;
+  font-size: clamp(20px, 4vw, 24px);
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.verification-notice p {
+  margin: 0 auto 24px;
+  color: #59657b;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.verification-notice-close {
+  min-width: 120px;
+  padding: 11px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #6689ed, #926dd8);
+  box-shadow: 0 7px 18px rgba(105, 124, 220, 0.26);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.verification-notice-close:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(105, 124, 220, 0.34);
+}
+
+.verification-notice-close:focus-visible {
+  outline: 3px solid #344f9c;
+  outline-offset: 3px;
+}
+
+@keyframes verification-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes verification-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .verification-notice {
+    padding: 30px 22px 24px;
+    border-radius: 20px;
+  }
+
+  .verification-notice p {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verification-notice-overlay,
+  .verification-notice {
+    animation: none;
+  }
+
+  .verification-notice-close {
+    transition: none;
+  }
+}
+
+/* Estilos de reacciones trasladados a reactions.css para mantener este archivo modular. */

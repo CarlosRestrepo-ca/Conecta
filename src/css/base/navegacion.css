@@ -1,0 +1,59 @@
+/* Navegación horizontal situada debajo del título principal. */
+nav {
+  width: min(100%, 720px);
+  padding: 0 7px;
+  box-sizing: border-box;
+}
+
+/* Distribuye los botones de navegación de forma equilibrada en pantallas pequeñas. */
+#navButtonsWrapper {
+  width: 100vw;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+
+.navBtn {
+  flex-grow: 0;
+  flex-shrink: 0;
+  width: 64px !important;
+  height: 64px !important;
+  background-size: 135% !important;
+  background-position: 40% center;
+  cursor: pointer;
+  border: none;
+  background-color: transparent;
+}
+
+.navBtn:hover {
+  background-color: #2176ff33;
+}
+
+.navBtn.active {
+  background-color: #2176ff55;
+}
+
+[data-theme="dark"] .navBtn {
+  width: 64px !important;
+  height: 64px !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-size: 135% !important;
+}
+
+@media (max-width: 420px) {
+  #navButtonsWrapper {
+    justify-content: space-between;
+    gap: 4px;
+    padding: 0 4px;
+  }
+  .navBtn {
+    width: 64px !important;
+    height: 64px !important;
+    margin: 0;
+  }
+}

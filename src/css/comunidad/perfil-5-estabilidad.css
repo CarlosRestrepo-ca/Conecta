@@ -1,0 +1,185 @@
+/* Reglas finales de estabilidad para las dos vistas de perfil. */
+#profileSection,
+#userInfoSection {
+  position: fixed !important;
+  inset: 0 !important;
+  transform: none !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#profileSection::before,
+#userInfoSection::before {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(190px, 30vh, 270px) !important;
+  pointer-events: none;
+}
+
+#profileSection::after,
+#userInfoSection::after {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  background-image: url("https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/Logo_Oficial_Unicartagena.png") !important;
+  background-position: center !important;
+  background-size: min(70vw, 560px) auto !important;
+  background-repeat: no-repeat !important;
+  opacity: 0.055 !important;
+  pointer-events: none !important;
+}
+
+#profileSection > *,
+#userInfoSection > * {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+#profileSection > h3 {
+  width: min(100%, 820px) !important;
+  height: auto !important;
+  min-height: clamp(145px, 22vh, 190px);
+  margin: 0 auto !important;
+  padding: max(30px, env(safe-area-inset-top)) 60px 18px 4px !important;
+  box-sizing: border-box;
+  align-content: start;
+  text-align: left;
+}
+
+#profileForm {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  row-gap: 0;
+  width: min(100%, 820px) !important;
+  max-width: 820px !important;
+  margin: -38px auto 28px !important;
+  box-sizing: border-box;
+}
+
+#profileForm > label:has(#profileName),
+#profileForm > label:has(#profilePic),
+#profileForm > #profilePreview,
+#profileForm > button[type="submit"] {
+  grid-column: 1 / -1;
+}
+
+#profileForm > label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#profileForm input:not([type="file"]),
+#profileForm select,
+#profileForm input[type="file"] {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#profilePreview {
+  max-width: calc(100% - 32px);
+}
+
+#userInfoSection {
+  padding-top: max(95px, 13vh) !important;
+  padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+}
+
+#userInfoSection > img#userInfoPic {
+  flex: 0 0 auto;
+  margin: 12px auto 14px !important;
+}
+
+#userInfoSection > h2#userInfoName,
+#userInfoSection > .user-info-cards,
+#userInfoSection > h3,
+#userInfoSection > #profileUserPosts {
+  align-self: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+#userInfoSection > .user-info-cards,
+#userInfoSection > #profileUserPosts {
+  width: min(100%, 900px) !important;
+  max-width: 900px !important;
+  box-sizing: border-box;
+}
+
+#userInfoSection > h3 {
+  text-align: left;
+}
+
+#userInfoSection #profileUserPosts .post {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 720px) {
+  #profileSection,
+  #userInfoSection {
+    padding-right: max(12px, env(safe-area-inset-right)) !important;
+    padding-left: max(12px, env(safe-area-inset-left)) !important;
+  }
+
+  #profileSection > h3 {
+    min-height: 158px;
+    padding-right: 52px !important;
+  }
+
+  #profileForm {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+    margin-top: -32px !important;
+    padding: 72px 16px 20px !important;
+  }
+
+  #profileForm > label:has(#profileName),
+  #profileForm > label:has(#profilePic),
+  #profileForm > #profilePreview,
+  #profileForm > button[type="submit"] {
+    grid-column: 1;
+  }
+
+  #userInfoSection {
+    padding-top: 92px !important;
+  }
+
+  #userInfoSection .user-info-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  #userInfoSection .user-info-cards {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #userInfoSection > h3,
+  #userInfoSection > #profileUserPosts {
+    width: 100% !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #profileSection *,
+  #userInfoSection * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,67 @@
+/* Presentación vertical de la lista de usuarios y sus indicadores de conexión. */
+#users li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #ddd;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f9f9f9;
+  user-select: none;
+}
+
+#users li .username {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+  color: #333333;
+  cursor: pointer;
+  text-decoration: underline;
+  flex: 1 1 auto;
+  user-select: text;
+  padding-left: 12px;
+  position: relative;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#users li .online-indicator {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  background: #28a745;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-sizing: content-box;
+}
+
+/* Mantiene un tamaño coherente para los botones de cada usuario. */
+.chatButton,
+.friendBtn,
+.acceptFriendBtn {
+  background: #2176ff;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 14px;
+  user-select: none;
+  margin-left: 8px;
+  white-space: nowrap;
+  min-width: 105px;
+  text-align: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.chatButton:hover,
+.friendBtn:hover,
+.acceptFriendBtn:hover {
+  background: #0f59d4;
+}

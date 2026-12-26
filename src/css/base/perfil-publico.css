@@ -1,0 +1,133 @@
+/* Ventana con la información pública de una persona usuaria. */
+#userInfoSection {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #2176ff 0%, #64b5f6 100%);
+  color: white;
+  padding: 24px 32px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  z-index: 12000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#userInfoSection img#userInfoPic {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 4px solid white;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.7);
+  object-fit: cover;
+  margin-bottom: 24px;
+  user-select: none;
+}
+
+#userInfoSection h2#userInfoName {
+  font-size: 2.4rem;
+  margin-bottom: 16px;
+  text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.6);
+  user-select: text;
+}
+
+#userInfoSection p {
+  font-size: 1.2rem;
+  margin: 6px 0;
+  user-select: text;
+}
+
+#userInfoSection button#closeUserInfoBtn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #2176ff;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 40px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+  z-index: 13000;
+}
+
+#userInfoSection button#closeUserInfoBtn:hover {
+  background-color: #2176ff;
+  color: white;
+}
+
+@media (max-width: 480px) {
+  #userInfoSection {
+    padding: 16px 16px;
+  }
+  #userInfoSection img#userInfoPic {
+    width: 140px;
+    height: 140px;
+    margin-bottom: 16px;
+  }
+  #userInfoSection h2#userInfoName {
+    font-size: 1.8rem;
+  }
+  #userInfoSection p {
+    font-size: 1rem;
+  }
+}
+
+/* Botones uniformes en vista escritorio en sección usuarios */
+#users li .chatButton,
+#users li .friendBtn,
+#users li .acceptFriendBtn {
+  width: 100px;
+  height: 38px;
+  padding: 8px 16px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+#userInfoSection #userInfoPic {
+  display: block;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  margin: 0 auto 15px auto;
+  object-fit: cover;
+}
+#closeUserInfoBtn {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: white;
+  border: 2px solid #666;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  color: #666;
+  user-select: none;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-weight: bold;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+#closeUserInfoBtn {
+  color: black !important;
+  border-color: black !important;
+}
+#closeUserInfoBtn:hover {
+  background: #eee;
+  color: black !important;
+}

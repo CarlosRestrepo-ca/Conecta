@@ -1,0 +1,101 @@
+/* Corrección definitiva del scroll de la aplicación. */
+html,
+body {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto;
+}
+
+#app {
+  height: auto !important;
+  min-height: 100dvh;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+header {
+  position: static !important;
+}
+
+#homeSection,
+#postsContainer {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Mantener la proporción natural de cada imagen o video publicado. */
+#postsContainer .post {
+  height: auto !important;
+  min-height: 0;
+}
+
+.post > img,
+.post > video {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain;
+}
+
+/* El logo oficial mantiene la transparencia del PNG y no recibe fondos ni sombras. */
+#logoConecta,
+.official-refresh-logo {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  mix-blend-mode: normal !important;
+  opacity: 1 !important;
+  object-fit: contain !important;
+  filter: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* Logo más compacto e íconos de navegación más visibles. */
+#logoConecta {
+  max-width: 50px !important;
+  height: 50px !important;
+}
+
+.navBtn {
+  background-size: 118% !important;
+}
+
+@media (min-width: 1000px) {
+  #logoConecta {
+    width: 50px !important;
+    max-width: 50px !important;
+    height: 50px !important;
+  }
+
+  .navBtn,
+  #settingsContainer {
+    flex-basis: 70px;
+    width: 70px !important;
+    height: 64px !important;
+    max-width: 70px;
+  }
+
+  #settingsContainer .navBtn {
+    width: 70px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  #logoConecta {
+    max-width: 40px !important;
+    height: 40px !important;
+  }
+
+  .navBtn,
+  #settingsContainer {
+    height: 60px !important;
+    max-width: 66px;
+  }
+}

@@ -1,0 +1,29 @@
+/* Centrado consistente de las vistas propia y pública del perfil. */
+#profileSection,
+#userInfoSection {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  box-sizing: border-box;
+}
+
+#profileSection > h3,
+#profileSection > #profileForm,
+#userInfoSection > img#userInfoPic,
+#userInfoSection > h2#userInfoName,
+#userInfoSection > .user-info-cards,
+#userInfoSection > h3,
+#userInfoSection > #profileUserPosts {
+  align-self: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+#profileSection > #profileForm {
+  width: min(100%, 820px) !important;
+}
+
+#userInfoSection > .user-info-cards,
+#userInfoSection > #profileUserPosts {
+  width: min(100%, 900px) !important;
+}

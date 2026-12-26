@@ -1,0 +1,288 @@
+/* Pulido final de las vistas de perfil, manteniendo intactos sus controles y datos. */
+#profileSection,
+#userInfoSection {
+  --profile-blue: #2176ff;
+  --profile-ink: #1c2b42;
+  --profile-muted: #71809a;
+  background: #f3f6fb !important;
+  background-image: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 255, 255, 0.94),
+    rgba(243, 246, 251, 0.84) 72%
+  ) !important;
+  color: var(--profile-ink) !important;
+  isolation: isolate;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#profileSection::before,
+#userInfoSection::before {
+  height: clamp(220px, 31vh, 290px);
+  background:
+    radial-gradient(ellipse at 82% 5%, rgba(255, 255, 255, 0.25), transparent 38%),
+    linear-gradient(118deg, #123f89 0%, #2176ff 54%, #68b9eb 100%);
+}
+
+#profileSection::after,
+#userInfoSection::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-image: url("https://uploads.onecompiler.io/448k9pkeq/448kbzjkm/Logo_Oficial_Unicartagena.png");
+  background-position: center 48%;
+  background-size: min(72vw, 560px) auto;
+  background-repeat: no-repeat;
+  opacity: 0.065;
+}
+
+#profileSection > *,
+#userInfoSection > * {
+  z-index: 1;
+}
+
+#profileSection h3 {
+  flex: 0 0 auto;
+  height: clamp(132px, 20vh, 170px);
+  margin: 28px auto 0 !important;
+  padding: 18px 72px 0 4px;
+  box-sizing: border-box;
+  align-content: start;
+  color: #fff;
+  font-size: clamp(27px, 4.5vw, 38px) !important;
+  line-height: 1.12;
+  text-shadow: 0 2px 18px rgba(7, 31, 75, 0.24) !important;
+}
+#profileSection h3::after {
+  margin-top: 9px;
+  font-size: clamp(12px, 1.7vw, 14px);
+  line-height: 1.45;
+}
+
+#profileForm {
+  position: relative;
+  flex: 0 0 auto;
+  margin-top: -52px !important;
+  padding: 82px clamp(18px, 4vw, 38px) 30px !important;
+  border: 1px solid rgba(218, 228, 242, 0.95);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 20px 60px rgba(26, 58, 105, 0.15);
+}
+#profilePreview {
+  position: absolute;
+  top: -66px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 124px !important;
+  height: 124px !important;
+  margin: 0 !important;
+  border: 6px solid #fff !important;
+  box-shadow: 0 8px 26px rgba(12, 42, 91, 0.24) !important;
+}
+#profileForm label {
+  margin-bottom: 17px !important;
+  color: #53647c;
+  font-size: 12px !important;
+  line-height: 1.4;
+}
+#profileForm label::before {
+  width: 25px;
+  color: var(--profile-blue);
+  font-size: 16px;
+}
+#profileForm label:has(#profilePic)::before {
+  content: "📷";
+}
+#profileForm input:not([type="file"]),
+#profileForm select {
+  min-height: 48px;
+  border-color: #dce5f0 !important;
+  border-radius: 13px !important;
+  background: #f7f9fd !important;
+}
+#profileForm input[type="file"] {
+  min-height: 46px;
+  border: 1px dashed #a9bfdc !important;
+  border-radius: 12px !important;
+  background: #f7faff !important;
+  cursor: pointer;
+}
+#profileForm button[type="submit"] {
+  min-height: 50px;
+  margin-top: 8px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #287eff, #1556c5) !important;
+  box-shadow: 0 8px 20px rgba(33, 118, 255, 0.22);
+  letter-spacing: 0.01em;
+}
+#profileForm button[type="submit"]:focus-visible,
+#closeProfileBtn:focus-visible,
+#closeUserInfoBtn:focus-visible {
+  outline: 3px solid rgba(33, 118, 255, 0.42);
+  outline-offset: 3px;
+}
+
+#userInfoSection {
+  padding-top: clamp(154px, 20vh, 190px) !important;
+}
+#userInfoSection > img#userInfoPic {
+  width: 146px !important;
+  height: 146px !important;
+  margin: 22px auto 14px !important;
+  border: 7px solid #fff !important;
+  box-shadow: 0 9px 28px rgba(15, 48, 97, 0.24) !important;
+}
+#userInfoSection h2#userInfoName {
+  margin-bottom: 4px !important;
+  color: #17243a;
+  line-height: 1.15;
+}
+#userInfoSection .user-info-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px !important;
+  margin-top: 23px !important;
+}
+#userInfoSection .user-info-cards > div {
+  position: relative;
+  padding: 17px 18px 17px 48px !important;
+  border-radius: 17px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 8px 25px rgba(28, 60, 105, 0.075) !important;
+}
+#userInfoSection .user-info-cards > div::before {
+  position: absolute;
+  top: 17px;
+  left: 17px;
+  color: #2176ff;
+  font-size: 17px;
+  line-height: 1;
+}
+#userInfoSection .user-info-cards > div:nth-child(1)::before {
+  content: "@";
+}
+#userInfoSection .user-info-cards > div:nth-child(2)::before {
+  content: "▦";
+}
+#userInfoSection .user-info-cards > div:nth-child(3)::before {
+  content: "♡";
+}
+#userInfoSection .user-info-cards > div:nth-child(4)::before {
+  content: "✉";
+}
+#userInfoSection .user-info-cards > div:nth-child(5)::before {
+  content: "⌂";
+}
+#userInfoSection .user-info-cards > div:nth-child(6)::before {
+  content: "▤";
+}
+#userInfoSection .user-info-cards > div:nth-child(7)::before {
+  content: "⌖";
+}
+#userInfoSection .user-info-cards > div:hover {
+  transform: translateY(-2px);
+  border-color: #d0e1fb;
+  box-shadow: 0 13px 30px rgba(28, 60, 105, 0.12) !important;
+}
+#userInfoSection > h3 {
+  padding-top: 18px;
+  border-top: 1px solid rgba(116, 139, 172, 0.22);
+}
+#userInfoSection #profileUserPosts .post {
+  border-radius: 17px;
+  box-shadow: 0 8px 24px rgba(28, 60, 105, 0.08);
+}
+
+[data-theme="dark"] #profileSection,
+[data-theme="dark"] #userInfoSection {
+  background: #111d31 !important;
+  background-image: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(31, 49, 77, 0.94),
+    rgba(17, 29, 49, 0.9) 72%
+  ) !important;
+  color: #edf4ff !important;
+}
+[data-theme="dark"] #profileForm {
+  background: rgba(24, 42, 72, 0.98);
+  border-color: #344d70;
+}
+[data-theme="dark"] #profileForm label {
+  color: #c4d2e7;
+}
+[data-theme="dark"] #profileForm input:not([type="file"]),
+[data-theme="dark"] #profileForm select,
+[data-theme="dark"] #profileForm input[type="file"] {
+  background: #172a49 !important;
+  border-color: #40577e !important;
+  color: #edf4ff !important;
+}
+[data-theme="dark"] #userInfoSection h2#userInfoName,
+[data-theme="dark"] #userInfoSection > h3 {
+  color: #edf4ff;
+}
+[data-theme="dark"] #userInfoSection .user-info-cards > div {
+  background: rgba(24, 42, 72, 0.97) !important;
+  border-color: #344d70;
+}
+[data-theme="dark"] #userInfoSection .user-info-cards > div:hover {
+  border-color: #5475a5;
+}
+
+@media (max-width: 600px) {
+  #profileSection,
+  #userInfoSection {
+    padding-inline: 12px !important;
+  }
+  #profileSection h3 {
+    height: 142px;
+    margin-top: 27px !important;
+    padding: 22px 56px 0 2px;
+  }
+  #profileForm {
+    margin-top: -42px !important;
+    padding: 76px 16px 21px !important;
+    border-radius: 21px;
+  }
+  #profilePreview {
+    top: -61px;
+    width: 112px !important;
+    height: 112px !important;
+  }
+  #profileForm label {
+    margin-bottom: 13px !important;
+  }
+  #profileForm label:has(#profilePic) {
+    margin-bottom: 13px !important;
+  }
+  #userInfoSection {
+    padding-top: 145px !important;
+  }
+  #userInfoSection > img#userInfoPic {
+    width: 122px !important;
+    height: 122px !important;
+    margin-top: 28px !important;
+  }
+  #userInfoSection .user-info-cards {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100% !important;
+    gap: 9px !important;
+  }
+  #userInfoSection .user-info-cards > div {
+    padding: 14px 15px 14px 44px !important;
+  }
+  #userInfoSection .user-info-cards > div::before {
+    top: 15px;
+    left: 15px;
+  }
+  #userInfoSection #profileUserPosts {
+    width: 100% !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #profileSection *,
+  #userInfoSection * {
+    transition: none !important;
+  }
+}

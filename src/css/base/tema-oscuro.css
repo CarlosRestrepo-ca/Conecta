@@ -1,0 +1,103 @@
+/* Colores y contrastes para el tema oscuro. */
+[data-theme="dark"] {
+  background: #121212;
+  color: #ddd;
+}
+[data-theme="dark"] #app {
+  background: #222;
+  color: #ccc;
+  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+}
+[data-theme="dark"] header {
+  background: #0b3c91;
+  color: #eee;
+}
+[data-theme="dark"] .navBtn {
+  background: #164ea1;
+  color: #eee;
+}
+[data-theme="dark"] .navBtn:hover {
+  background: #0b3c91;
+}
+[data-theme="dark"] .navBtn.active {
+  background: #063573;
+}
+[data-theme="dark"] #authSection {
+  background: #222;
+  color: #ddd;
+}
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] button,
+[data-theme="dark"] textarea {
+  background: #333;
+  color: #ddd;
+  border: 1px solid #555;
+}
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+  border-color: #4a90e2;
+}
+[data-theme="dark"] button {
+  background: #06489c;
+}
+[data-theme="dark"] button:hover {
+  background: #082e67;
+}
+[data-theme="dark"] #postsContainer .post {
+  background: #2a3a60;
+}
+[data-theme="dark"] #notificationsSection {
+  background: #222;
+  color: #ccc;
+}
+[data-theme="dark"] #notificationsList li {
+  background: #264079;
+  color: #eee;
+}
+[data-theme="dark"] #notificationsList li:not(.viewed) {
+  background-color: #1f3255;
+}
+[data-theme="dark"] #chatMessages {
+  background: #1c1f26;
+  color: #ccc;
+}
+[data-theme="dark"] .message.sent {
+  background-color: #3a65d8;
+}
+[data-theme="dark"] .message.received {
+  background-color: #2b2f36;
+  color: #ccc;
+  border-color: #444;
+}
+[data-theme="dark"] #profileSection {
+  background: #222;
+  color: #ccc;
+}
+[data-theme="dark"] #profileForm input,
+[data-theme="dark"] #profileForm select {
+  background: #333;
+  color: #ccc;
+  border-color: #555;
+}
+[data-theme="dark"] #usersSection {
+  background: #222;
+  color: #ccc;
+}
+[data-theme="dark"] #users li {
+  background: #2a2f39;
+  border-color: #444;
+  color: #ccc;
+}
+[data-theme="dark"] .chatButton,
+[data-theme="dark"] .friendBtn,
+[data-theme="dark"] .acceptFriendBtn {
+  background: #164ea1;
+  color: #eee;
+}
+[data-theme="dark"] .chatButton:hover,
+[data-theme="dark"] .friendBtn:hover,
+[data-theme="dark"] .acceptFriendBtn:hover {
+  background: #0b3c91;
+}

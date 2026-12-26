@@ -1,0 +1,277 @@
+/* Perfil: experiencia visual moderna para edición y vista pública. */
+#profileSection,
+#userInfoSection {
+  isolation: isolate;
+  overflow-x: hidden !important;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.95), transparent 26%),
+    radial-gradient(circle at 88% 18%, rgba(115, 211, 255, 0.42), transparent 30%),
+    linear-gradient(135deg, #eaf7ff 0%, #d6eaff 48%, #b8d4ff 100%) !important;
+  color: #17233c !important;
+}
+
+#profileSection::before,
+#userInfoSection::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, 0.3), transparent 65%);
+  opacity: 0.8;
+}
+
+#profileSection > h3,
+#userInfoSection > h2#userInfoName {
+  color: #17233c !important;
+  text-shadow: none !important;
+  letter-spacing: -0.04em;
+}
+
+#profileSection > h3 {
+  margin: 18px 0 24px !important;
+  font-size: clamp(2rem, 5vw, 3.15rem) !important;
+  font-weight: 850 !important;
+}
+
+#profileForm {
+  width: min(100%, 760px) !important;
+  padding: clamp(20px, 4vw, 36px) !important;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 28px;
+  box-shadow:
+    0 24px 70px rgba(35, 79, 145, 0.18),
+    inset 0 1px rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(18px);
+}
+
+#profileForm label {
+  color: #52627d;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+#profileForm input,
+#profileForm select {
+  margin-top: 9px !important;
+  min-height: 50px;
+  padding: 13px 15px !important;
+  background: rgba(248, 251, 255, 0.96) !important;
+  border: 1px solid #d7e3f2 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  color: #17233c !important;
+  font-size: 1rem !important;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+#profileForm input:focus,
+#profileForm select:focus {
+  border-color: #2176ff !important;
+  box-shadow: 0 0 0 4px rgba(33, 118, 255, 0.13) !important;
+  transform: translateY(-1px);
+}
+
+#profilePreview {
+  display: block;
+  width: 144px !important;
+  height: 144px !important;
+  margin: 0 auto 24px !important;
+  border: 6px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    0 12px 30px rgba(33, 118, 255, 0.22),
+    0 0 0 8px rgba(33, 118, 255, 0.08) !important;
+}
+
+#profileForm button[type="submit"] {
+  min-height: 52px;
+  margin-top: 8px;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #2176ff, #5a9bff) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 20px rgba(33, 118, 255, 0.25) !important;
+  font-size: 1rem !important;
+  letter-spacing: 0.02em;
+}
+
+#profileForm button[type="submit"]:hover {
+  background: linear-gradient(135deg, #125ddd, #3d83f2) !important;
+  transform: translateY(-2px);
+}
+
+#closeProfileBtn,
+#closeUserInfoBtn {
+  top: 22px !important;
+  right: 22px !important;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(33, 118, 255, 0.15) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  color: #52627d !important;
+  box-shadow: 0 8px 20px rgba(35, 79, 145, 0.14) !important;
+  font-size: 25px !important;
+  line-height: 44px !important;
+  backdrop-filter: blur(12px);
+}
+
+#closeProfileBtn:hover,
+#closeUserInfoBtn:hover {
+  background: #2176ff !important;
+  color: #fff !important;
+  transform: rotate(4deg) scale(1.04);
+}
+
+#userInfoSection {
+  padding-top: clamp(74px, 10vh, 110px) !important;
+}
+
+#userInfoSection img#userInfoPic {
+  width: clamp(132px, 18vw, 190px) !important;
+  height: clamp(132px, 18vw, 190px) !important;
+  margin-bottom: 20px !important;
+  border: 7px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow:
+    0 18px 40px rgba(33, 118, 255, 0.25),
+    0 0 0 10px rgba(255, 255, 255, 0.28) !important;
+}
+
+#userInfoSection h2#userInfoName {
+  margin: 0 0 8px !important;
+  font-size: clamp(2rem, 5vw, 3.35rem) !important;
+  font-weight: 850;
+}
+
+#userInfoSection .user-info-cards {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
+  gap: 14px !important;
+  margin: 20px 0 34px !important;
+}
+
+#userInfoSection .user-info-cards > div {
+  min-height: 92px;
+  padding: 18px !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px !important;
+  box-shadow: 0 10px 25px rgba(35, 79, 145, 0.1) !important;
+  color: #17233c;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+#userInfoSection .user-info-cards > div:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 30px rgba(35, 79, 145, 0.16) !important;
+}
+
+#userInfoSection .user-info-cards h3 {
+  margin: 0 0 8px !important;
+  color: #71809a;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#userInfoSection .user-info-cards p {
+  color: #17233c;
+  font-size: 1rem !important;
+  font-weight: 750;
+}
+
+#userInfoSection > h3 {
+  align-self: center !important;
+  width: min(100%, 720px);
+  margin: 0 0 14px !important;
+  color: #17233c;
+  font-size: 1.45rem !important;
+}
+
+#profileUserPosts {
+  padding-bottom: 28px;
+}
+
+[data-theme="dark"] #profileSection,
+[data-theme="dark"] #userInfoSection {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(57, 91, 145, 0.55), transparent 28%),
+    linear-gradient(135deg, #101b31, #182b4b 55%, #1d3b67) !important;
+  color: #edf4ff !important;
+}
+
+[data-theme="dark"] #profileSection > h3,
+[data-theme="dark"] #userInfoSection > h2#userInfoName,
+[data-theme="dark"] #userInfoSection > h3,
+[data-theme="dark"] #userInfoSection .user-info-cards p {
+  color: #f4f8ff !important;
+}
+
+[data-theme="dark"] #profileForm,
+[data-theme="dark"] #userInfoSection .user-info-cards > div {
+  background: rgba(24, 42, 72, 0.82) !important;
+  border-color: rgba(132, 175, 235, 0.2);
+}
+
+[data-theme="dark"] #profileForm label,
+[data-theme="dark"] #userInfoSection .user-info-cards h3,
+[data-theme="dark"] #userInfoSection h2#userInfoName::after {
+  color: #b8cae8;
+}
+
+[data-theme="dark"] #profileForm input,
+[data-theme="dark"] #profileForm select {
+  background: #172a49 !important;
+  border-color: #3d5a83 !important;
+  color: #f4f8ff !important;
+}
+
+@media (min-width: 721px) {
+  #profileForm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+  }
+  #profileForm label:first-child,
+  #profileForm label:nth-child(2),
+  #profileForm #profilePreview,
+  #profileForm button[type="submit"] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  #profileSection,
+  #userInfoSection {
+    padding-inline: 14px !important;
+  }
+  #closeProfileBtn,
+  #closeUserInfoBtn {
+    top: 14px !important;
+    right: 14px !important;
+  }
+  #profileSection > h3 {
+    margin-top: 44px !important;
+  }
+  #profileForm {
+    border-radius: 22px;
+    padding: 20px 16px !important;
+  }
+  #profileForm label {
+    margin-bottom: 15px !important;
+  }
+  #userInfoSection {
+    padding-top: 78px !important;
+  }
+  #userInfoSection .user-info-cards {
+    grid-template-columns: 1fr !important;
+  }
+}

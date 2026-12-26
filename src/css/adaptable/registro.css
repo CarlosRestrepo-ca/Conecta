@@ -1,0 +1,12 @@
+/* El registro mantiene las mismas proporciones que el panel de inicio de sesión. */
+#registerFullScreen {
+  width: min(100%, 560px) !important;
+  padding: clamp(20px, 5vw, 48px) !important;
+  border-radius: 18px !important;
+  box-sizing: border-box !important;
+}
+
+#registerForm {
+  width: 100%;
+  max-width: 100%;
+}

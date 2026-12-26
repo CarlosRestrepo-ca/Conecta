@@ -1,0 +1,72 @@
+/* Responsive layout: evita formularios comprimidos y desbordamientos. */
+#postForm > div {
+  min-width: 0;
+}
+
+#postInput,
+#chatInput,
+#searchUser {
+  max-width: 100%;
+}
+
+.post img,
+.post video {
+  width: min(100%, 500px);
+  height: auto;
+}
+
+@media (max-width: 720px) {
+  #navButtonsWrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+
+  #postForm {
+    padding-inline: 8px !important;
+  }
+
+  #postForm > div {
+    flex: 1 1 auto;
+    max-width: none !important;
+  }
+
+  #postInput {
+    margin-left: 0 !important;
+  }
+
+  #postSubmitBtn {
+    min-width: 76px !important;
+    margin-left: 0 !important;
+  }
+
+  #messagesSection {
+    margin-inline: 4px;
+    width: calc(100% - 8px);
+  }
+
+  #chatWindow {
+    width: 100%;
+  }
+
+  .notifications-header {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .notifications-header h2 {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

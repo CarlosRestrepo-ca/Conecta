@@ -1,0 +1,205 @@
+/* Panel de mensajes con lista de conversaciones y chat dentro de la aplicación. */
+#messagesSection {
+  flex-grow: 1;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #f0f2f5;
+  border-radius: 12px;
+  margin: 8px 12px 16px 12px;
+  user-select: text;
+  -webkit-overflow-scrolling: touch;
+
+  height: calc(100vh - 70px);
+  max-height: none;
+}
+#usersInMessages button {
+  background-color: rgba(33, 118, 255, 0.2); /* azul con baja opacidad */
+  color: #333333; /* texto gris oscuro */
+  position: relative; /* para indicadores online */
+  padding-left: 28px; /* espacio para círculo online */
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+#usersInMessages button:hover {
+  background-color: rgba(33, 118, 255, 0.4); /* efecto hover más visible */
+}
+#usersInMessages {
+  overflow-y: auto;
+  flex-grow: 1;
+  border-bottom: 1px solid #ccc;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: white;
+  border-radius: 12px 12px 0 0;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+/* Ventana de conversación individual. */
+#chatWindow {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 8px 0;
+  position: relative;
+  background: #fff;
+  box-shadow: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  width: 91vw;
+  height: 100vh;
+  max-height: 100vh;
+  border-radius: 0;
+}
+
+#chatWindow[hidden] {
+  display: none;
+}
+
+#chatWithName {
+  font-weight: 700;
+  padding-bottom: 8px;
+  user-select: none;
+  font-size: 20px;
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 8px;
+}
+
+/* Área desplazable que contiene los mensajes de la conversación. */
+#chatMessages {
+  flex-grow: 1;
+  background: #e5ddd5;
+  border-radius: 16px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  overflow-y: auto;
+  font-size: 14px;
+  word-wrap: break-word;
+  display: flex;
+  flex-direction: column;
+  scroll-behavior: smooth;
+  user-select: text;
+  box-shadow: inset 0 0 8px #ccc;
+  max-height: 50vh;
+}
+
+/* Aspecto común de cada mensaje recibido o enviado. */
+.message {
+  max-width: 91%;
+  padding: 7px 12px;
+  margin-bottom: 8px;
+  border-radius: 20px;
+  word-wrap: break-word;
+  user-select: text;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-block;
+  clear: both;
+  position: relative;
+}
+
+/* Los mensajes enviados se alinean a la derecha, al estilo de una aplicación de mensajería. */
+.message.sent {
+  background-color: #0084ff;
+  color: white;
+  float: right;
+  border-bottom-right-radius: 2px;
+  text-align: right;
+  transition: box-shadow 0.3s ease;
+  animation: fadeIn 0.3s ease forwards;
+  box-shadow: 1px 1px 8px rgba(0, 132, 255, 0.6);
+}
+
+/* Los mensajes recibidos se alinean a la izquierda. */
+.message.received {
+  background-color: #fff;
+  color: #333;
+  float: left;
+  border-bottom-left-radius: 2px;
+  text-align: left;
+  border: 1px solid #ddd;
+  animation: fadeIn 0.3s ease forwards;
+  box-shadow: 1px 1px 8px rgba(204, 204, 204, 0.6);
+}
+
+/* Resalta los mensajes enviados que ya fueron leídos. */
+.message.sent.read {
+  box-shadow: 0 0 10px 3px #ffff88;
+}
+
+/* Imagen dentro del mensaje */
+.message img {
+  max-width: 100%;
+  border-radius: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Texto auxiliar con la hora o el estado de lectura del mensaje. */
+.message .read-timestamp {
+  font-size: 11px;
+  opacity: 0.5;
+  margin-top: 4px;
+  user-select: none;
+}
+
+/* Formulario para redactar y enviar mensajes. */
+#chatForm {
+  display: flex;
+  gap: 6px;
+  padding-top: 8px;
+  flex-shrink: 0;
+  background: #f0f2f5;
+  align-items: center;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+}
+
+#chatInput {
+  flex-grow: 1;
+  font-size: 16px;
+  padding: 10px 15px;
+  border-radius: 25px;
+  border: 1px solid #999;
+  min-width: 140px;
+  box-sizing: border-box;
+}
+
+#chatForm button[type="submit"] {
+  padding: 10px 18px;
+  border-radius: 25px;
+  background: #2176ff;
+  border: none;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  user-select: none;
+  flex-shrink: 0;
+}
+#chatForm button[type="submit"]:hover {
+  background: #0f59d4;
+}
+
+/* Etiqueta accesible que activa el selector de imágenes del chat. */
+.chatImageLabel {
+  font-size: 22px;
+  cursor: pointer;
+  user-select: none;
+  padding: 0 8px 0 4px;
+  color: #2176ff;
+  transition: color 0.3s ease;
+  flex-shrink: 0;
+}
+.chatImageLabel:hover {
+  color: #0f59d4;
+}

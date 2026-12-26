@@ -1,0 +1,202 @@
+/* Visor superpuesto de historias con controles de navegación y progreso. */
+.story-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 30000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.96);
+  color: white;
+}
+.story-viewer.hidden {
+  display: none !important;
+}
+.story-viewer-open {
+  overflow: hidden;
+}
+.story-viewer-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 560px);
+  height: 100%;
+  max-height: 100dvh;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+.story-viewer-progress {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  height: 3px;
+  flex: 0 0 3px;
+}
+.story-progress-segment {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.story-progress-segment.is-complete {
+  background: white;
+}
+.story-progress-segment.is-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: white;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: storyProgress var(--story-duration, 30000ms) linear forwards;
+}
+@keyframes storyProgress {
+  to {
+    transform: scaleX(1);
+  }
+}
+.story-viewer-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+}
+.story-viewer-header > div {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.story-viewer-header strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.story-viewer-header small {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+}
+.story-viewer-header button {
+  width: auto;
+  margin: 0;
+  padding: 7px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  font-size: 12px;
+}
+.story-viewer-header .story-viewer-delete {
+  background: #b92e3b;
+  border-color: #b92e3b;
+}
+.story-viewer-header .story-viewer-delete:not(.hidden) {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: 62px;
+  z-index: 3;
+  width: auto;
+  max-width: calc(100vw - 124px);
+  min-height: 0;
+  margin: 0;
+  padding: 4px 7px;
+  border-radius: 8px;
+  font-size: 10px;
+  line-height: 1.2;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+.story-viewer-media {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.story-viewer-media img,
+.story-viewer-media video {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.story-viewer-media video {
+  width: 100%;
+  max-height: 100%;
+}
+.story-viewer-text {
+  max-height: 24%;
+  overflow: auto;
+  margin: 10px 0;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 4vw, 22px);
+}
+.story-viewer-close,
+.story-viewer-nav {
+  position: fixed;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.48);
+  color: #fff;
+  cursor: pointer;
+}
+.story-viewer-close {
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  font-size: 28px;
+}
+.story-viewer-nav {
+  top: 50%;
+  width: 38px;
+  height: 58px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 36px;
+  transform: translateY(-50%);
+}
+.story-viewer-prev {
+  left: max(8px, calc((100vw - 640px) / 2));
+}
+.story-viewer-next {
+  right: max(8px, calc((100vw - 640px) / 2));
+}
+.story-viewer-viewers {
+  max-height: 28%;
+  overflow: auto;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.story-viewer-viewer-row {
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+}
+.story-viewer-viewers .campus-empty {
+  color: rgba(255, 255, 255, 0.75);
+}
+.campus-story-item img,
+.campus-story-item video {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  max-height: min(70vh, 640px);
+  border-radius: 12px;
+  object-fit: contain;
+  background: #101828;
+}
+[data-theme="dark"] .profile-story-composer {
+  background: rgba(10, 25, 48, 0.75);
+  border-color: #40577e;
+}

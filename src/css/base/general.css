@@ -1,0 +1,58 @@
+/*
+ * Estilos base de la aplicación: estructura, controles, publicaciones, usuarios,
+ * perfiles, notificaciones y chat. También define el tema oscuro y reglas adaptables.
+ */
+/* styles.css */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+  background: #add8e6; /* azul claro */
+  font-family: Arial, sans-serif;
+  /* Evita márgenes externos para aprovechar el espacio disponible en escritorio. */
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* En pantallas de escritorio, la aplicación ocupa todo el ancho y alto disponibles. */
+#app {
+  max-width: none;
+  width: 100vw;
+  height: 100vh;
+  background: #75aaff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  border-radius: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Encabezado con el título centrado y los botones de navegación debajo. */
+header {
+  background: #75aaff; /* azul vivo para header */
+  color: white;
+  user-select: none;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 15px 5px;
+}
+
+header h1 {
+  text-shadow: none !important;
+  transform: none !important;
+  color: white;
+  margin: 0;
+}

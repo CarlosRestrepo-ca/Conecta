@@ -1,0 +1,93 @@
+/* Orden de carga de los estilos.
+   El orden importa: si dos archivos cambian lo mismo, gana el que está más abajo. */
+
+/* Base de toda la aplicación */
+@import "./base/general.css";
+@import "./base/navegacion.css";
+@import "./base/formularios.css";
+@import "./base/secciones.css";
+@import "./base/publicaciones.css";
+@import "./base/comentarios.css";
+@import "./base/usuarios.css";
+@import "./base/perfil.css";
+@import "./base/notificaciones.css";
+@import "./base/mensajes.css";
+@import "./base/perfil-publico.css";
+@import "./base/contadores.css";
+@import "./base/tema-oscuro.css";
+@import "./base/moviles.css";
+@import "./base/iconos.css";
+@import "./base/audio.css";
+@import "./base/adaptable.css";
+@import "./base/distribucion.css";
+@import "./base/distribucion-escritorio.css";
+@import "./base/compositor.css";
+@import "./base/inicio.css";
+@import "./base/aviso-insignia.css";
+
+/* Funcionalidades */
+@import "./modulos/publicaciones/reacciones.css";
+
+/* Ajustes por tamaño de pantalla */
+@import "./adaptable/estructura.css";
+@import "./adaptable/cumpleanos.css";
+@import "./adaptable/sugerencias.css";
+@import "./adaptable/chat.css";
+@import "./adaptable/perfil.css";
+@import "./adaptable/scroll-y-logo.css";
+@import "./adaptable/manual-y-notificaciones.css";
+@import "./adaptable/paneles.css";
+@import "./adaptable/ventana-perfil.css";
+@import "./adaptable/registro.css";
+@import "./adaptable/mensajes.css";
+@import "./adaptable/conversaciones.css";
+@import "./adaptable/galeria.css";
+@import "./adaptable/historias.css";
+@import "./adaptable/grupos.css";
+
+/* Funcionalidades */
+@import "./modulos/buscador/buscador.css";
+
+/* Vida universitaria y perfiles */
+@import "./comunidad/panel.css";
+@import "./comunidad/bandeja-historias.css";
+@import "./comunidad/visor-historias.css";
+@import "./comunidad/grupos.css";
+@import "./comunidad/conversaciones-grupo.css";
+@import "./comunidad/perfil-1-base.css";
+@import "./comunidad/perfil-2-pulido.css";
+@import "./comunidad/perfil-3-ajustes.css";
+@import "./comunidad/perfil-4-centrado.css";
+@import "./comunidad/perfil-5-estabilidad.css";
+@import "./comunidad/perfil-6-geometria.css";
+
+/* Funcionalidades */
+@import "./modulos/encuestas/encuestas.css";
+@import "./modulos/perfil/usuarios-y-perfil.css";
+@import "./modulos/perfil/vista-previa.css";
+@import "./modulos/cuenta/acceso.css";
+@import "./modulos/mensajes/chat.css";
+@import "./modulos/mensajes/boton-en-linea.css";
+@import "./modulos/mensajes/personas-en-linea.css";
+@import "./modulos/comentarios/comentarios.css";
+@import "./modulos/grupos/mensajes-privados.css";
+@import "./modulos/ajustes/privacidad-cuenta.css";
+@import "./modulos/perfil/tutores.css";
+@import "./modulos/inicio/desplazamiento.css";
+@import "./modulos/inicio/carga-y-navegacion.css";
+@import "./modulos/ajustes/politicas.css";
+@import "./modulos/ajustes/ajustes.css";
+@import "./modulos/publicaciones/compositor-movil.css";
+@import "./modulos/historias/editor.css";
+@import "./modulos/ajustes/manual.css";
+@import "./modulos/cuenta/acceso-escritorio.css";
+@import "./modulos/inicio/carga-academica.css";
+@import "./modulos/inicio/carga-estudiantes.css";
+@import "./modulos/inicio/carga-unicartagena.css";
+@import "./modulos/inicio/carga-movil.css";
+@import "./modulos/historias/menu-editor.css";
+@import "./modulos/cuenta/terminos.css";
+@import "./modulos/cipas/ventana.css";
+@import "./modulos/cipas/cipas.css";
+@import "./modulos/cipas/accesos.css";
+@import "./modulos/cipas/chat.css";

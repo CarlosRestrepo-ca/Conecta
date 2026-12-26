@@ -1,0 +1,84 @@
+/* Ajustes de distribución para teléfonos y pantallas pequeñas. */
+@media (max-width: 480px) {
+  #app {
+    border-radius: 0;
+    height: 100vh;
+  }
+
+  header {
+    padding: 10px 8px 5px;
+  }
+
+  #chatWithName {
+    font-size: 16px;
+  }
+
+  #usersSection {
+    padding: 8px;
+  }
+
+  #profileSection {
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  input,
+  select,
+  button,
+  textarea {
+    font-size: 15px;
+  }
+
+  .navBtn {
+    padding: 0;
+    font-size: 0;
+    /* Flex grow adjusted above to fill width equally */
+  }
+
+  /* Adjustments for the messages section and chat */
+
+  #messagesSection {
+    height: calc(100vh - 70px);
+  }
+
+  #usersInMessages {
+    height: 100%;
+    max-height: none;
+  }
+
+  #chatWindow {
+    height: 100%;
+    max-height: none;
+  }
+
+  /* Make user list buttons full width inside #usersInMessages */
+  #usersInMessages button {
+    min-width: auto;
+    width: 100%;
+  }
+
+  /* Adjust buttons in user list to be equal sized and full width on mobile */
+  #users li .chatButton,
+  #users li .friendBtn,
+  #users li .acceptFriendBtn {
+    min-width: auto;
+    padding: 8px 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+    width: 100px;
+  }
+}
+
+/* Los botones de cierre permanecen disponibles para teclado y móvil. */
+.closeSectionBtn,
+.closeBtn {
+  display: block;
+}
+/* Asegura que los textos de publicaciones y usuarios se lean en el tema oscuro. */
+[data-theme="dark"] .post .post-author,
+[data-theme="dark"] .post .post-text,
+[data-theme="dark"] .username,
+[data-theme="dark"] .comment-author,
+[data-theme="dark"] .comment-text {
+  color: #fff !important;
+}

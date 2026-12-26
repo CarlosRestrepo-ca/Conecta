@@ -1,0 +1,296 @@
+/* Cumpleaños: visible únicamente en la experiencia de escritorio. */
+.birthday-widget,
+.birthday-modal {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .birthday-widget {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 183, 77, 0.35);
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(255, 244, 214, 0.9));
+    box-shadow: 0 12px 30px rgba(244, 155, 41, 0.16);
+    animation: birthdayFloat 4s ease-in-out infinite;
+  }
+  .birthday-widget::after {
+    content: "";
+    position: absolute;
+    inset: -55% 35% auto -20%;
+    height: 150px;
+    background: rgba(255, 255, 255, 0.55);
+    transform: rotate(-18deg);
+    pointer-events: none;
+  }
+  .birthday-widget-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #ffb347, #ff6f91);
+    box-shadow: 0 8px 18px rgba(255, 111, 145, 0.25);
+    font-size: 25px;
+    animation: birthdayPulse 2.2s ease-in-out infinite;
+  }
+  .birthday-widget-copy {
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .birthday-widget-copy h3 {
+    margin: 4px 0;
+    color: #3b2b35;
+    font-size: 15px;
+  }
+  .birthday-widget-copy p {
+    margin: 0;
+    color: #876978;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  #openBirthdayBtn {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 2px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #ff8a65, #ec407a);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 8px 16px rgba(236, 64, 122, 0.2);
+    transition:
+      transform 0.2s,
+      filter 0.2s;
+  }
+  #openBirthdayBtn:not(:disabled):hover {
+    transform: translateY(-2px);
+    filter: saturate(1.15) brightness(1.04);
+  }
+  #openBirthdayBtn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+@keyframes birthdayFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes birthdayPulse {
+  0%,
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+  50% {
+    transform: scale(1.1) rotate(3deg);
+  }
+}
+
+.birthday-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 22000 !important;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(11, 19, 45, 0.68);
+  backdrop-filter: blur(14px);
+}
+.birthday-modal:not(.hidden) {
+  display: flex;
+  animation: birthdayModalIn 0.35s ease both;
+}
+.birthday-modal-backdrop {
+  position: absolute;
+  inset: 0;
+}
+.birthday-letter-shell {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 100%);
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #fffaf3, #fff);
+  color: #382b3d;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.3);
+  animation: birthdayLetterIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.birthday-letter-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(255, 183, 77, 0.28), transparent 25%),
+    radial-gradient(circle at 92% 88%, rgba(236, 64, 122, 0.18), transparent 30%);
+}
+.birthday-letter-header,
+.birthday-letter-controls {
+  position: relative;
+  padding: 28px 34px;
+}
+.birthday-letter-header {
+  text-align: center;
+  background: linear-gradient(135deg, #ffb347, #ff7b9c);
+  color: #fff;
+}
+.birthday-letter-header span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+.birthday-letter-header h2 {
+  margin: 8px 0 4px;
+  font-size: clamp(2rem, 6vw, 3rem);
+  letter-spacing: -0.05em;
+}
+.birthday-letter-header p {
+  margin: 0;
+  font-weight: 700;
+}
+.birthday-letter-confetti {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  color: rgba(255, 255, 255, 0.8);
+  animation: confettiDrift 3s ease-in-out infinite;
+  pointer-events: none;
+}
+.birthday-close {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 14px;
+  width: 38px !important;
+  height: 38px;
+  padding: 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  border-radius: 12px !important;
+  background: rgba(80, 30, 70, 0.2) !important;
+  color: #fff !important;
+  font-size: 24px !important;
+}
+.birthday-letter-controls label {
+  display: block;
+  margin-bottom: 15px;
+  color: #715a6b;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+#birthdayGender,
+#birthdayMessage {
+  width: 100%;
+  margin-top: 7px;
+  border: 1px solid #eadbe4 !important;
+  border-radius: 13px !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #382b3d !important;
+}
+#birthdayMessage {
+  resize: vertical;
+  line-height: 1.5;
+}
+.birthday-from {
+  margin: 4px 0 18px;
+  color: #927b8a;
+  font-size: 13px;
+}
+.birthday-send {
+  width: 100%;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ec407a, #9c4dcc);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 10px 22px rgba(156, 76, 204, 0.25);
+}
+.birthday-readonly {
+  margin: 12px 0 0;
+  color: #927b8a;
+  font-size: 12px;
+  text-align: center;
+}
+.birthday-letter-shell[data-gender="man"] .birthday-letter-header {
+  background: linear-gradient(135deg, #172b59, #2773b8 55%, #53c8d8);
+}
+.birthday-letter-shell[data-gender="man"] {
+  background: linear-gradient(145deg, #f2f8ff, #fff);
+}
+@keyframes birthdayModalIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes birthdayLetterIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.94) rotate(-1deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+@keyframes confettiDrift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+[data-theme="dark"] .birthday-widget {
+  background: linear-gradient(135deg, #27324c, #423148);
+  border-color: #705273;
+}
+[data-theme="dark"] .birthday-widget-copy h3 {
+  color: #fff1f5;
+}
+[data-theme="dark"] .birthday-widget-copy p {
+  color: #d5b9c8;
+}
+[data-theme="dark"] .birthday-letter-shell {
+  background: #1d2944;
+  color: #f3efff;
+}
+[data-theme="dark"] .birthday-letter-controls label {
+  color: #d2c3db;
+}
+[data-theme="dark"] #birthdayGender,
+[data-theme="dark"] #birthdayMessage {
+  background: #263756 !important;
+  border-color: #50688d !important;
+  color: #f4f7ff !important;
+}
+@media (max-width: 600px) {
+  .birthday-letter-header,
+  .birthday-letter-controls {
+    padding-inline: 22px;
+  }
+}
