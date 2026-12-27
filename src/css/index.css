@@ -30,7 +30,6 @@
 
 /* Ajustes por tamaño de pantalla */
 @import "./adaptable/estructura.css";
-@import "./adaptable/cumpleanos.css";
 @import "./adaptable/sugerencias.css";
 @import "./adaptable/chat.css";
 @import "./adaptable/perfil.css";
@@ -99,3 +98,4 @@
 @import "./modulos/cipas/ventana-diseno.css";
 @import "./modulos/moderacion/reportes.css";
 @import "./modulos/perfil/editar-perfil.css";
+@import "./modulos/cumpleanos/cumpleanos.css";

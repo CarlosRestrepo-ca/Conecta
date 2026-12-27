@@ -17,6 +17,7 @@ import {
 } from "../../nucleo/supabase/index.js";
 import { openChat } from "../mensajes/chat.js";
 import { acceptFriendRequestFromNotif } from "../amigos/solicitudes.js";
+import { abrirFelicitacion } from "../cumpleanos/cartas.js";
 import { goToPost } from "../publicaciones/enlace-directo.js";
 import {
   loadNotificationsFromStorage,
@@ -132,6 +133,8 @@ export async function syncNotificationsWithDatabase() {
         postId: data.postId || null,
         groupId: data.groupId || null,
         messageId: data.messageId || null,
+        birthdayUid: data.birthdayUid || null,
+        letterId: data.letterId || null,
         viewed: Boolean(data.read),
       });
     });
@@ -320,6 +323,15 @@ export function renderNotifications() {
           // Abre el chat grupal y resalta el mensaje privado (solo llega al tutor destinatario).
           activateTab("messages");
           window.openCampusGroupFromNotification?.(n.groupId, n.messageId);
+          break;
+        case "birthday":
+          // Abre la felicitación para quien va a cumplir años.
+          activateTab("home");
+          abrirFelicitacion(n.birthdayUid);
+          break;
+        case "birthday_letter":
+          activateTab("home");
+          if (n.letterId) location.hash = `birthday-letter=${n.letterId}`;
           break;
         case "like":
         case "comment":

@@ -181,8 +181,9 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 
 | Archivo | Para qué sirve |
 | --- | --- |
-| `cartas.js` | Cartas de felicitación y su enlace para compartir. |
-| `proximos.js` | Tarjeta con los próximos cumpleaños de amistades. |
+| `cartas.js` | Cartas de felicitación: elegir diseño, escribir, enviar y abrir la carta recibida. |
+| `ilustraciones.js` | Dibujos de las cartas: jardín para mujer y noche de gala para hombre. |
+| `proximos.js` | Lista de las personas que cumplen años en los próximos tres días. |
 
 ### Encuestas · `js/modulos/encuestas/`
 

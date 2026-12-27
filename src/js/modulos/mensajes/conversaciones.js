@@ -56,9 +56,7 @@ export async function refreshConversationPreviews() {
       const lastMessage = messagesSnap.docs[0]?.data();
       const preview = document.createElement("span");
       preview.className = "conversation-preview";
-      preview.textContent = lastMessage
-        ? `${lastMessage.sender === sessionUser.uid ? "Tú: " : ""}${lastMessage.message || (lastMessage.image ? "📷 Imagen" : "Mensaje")}`
-        : "Sin mensajes aún";
+      preview.textContent = getConversationPreview(lastMessage);
       button.appendChild(preview);
     }
   } catch (error) {
@@ -83,8 +81,9 @@ async function getLastMessageData(friendId) {
 
 function getConversationPreview(message) {
   if (!message) return "Sin mensajes aún";
-  const content =
-    message.message || (message.image ? "📷 Imagen" : message.audio ? "🎤 Nota de voz" : "Mensaje");
+  // La dirección de una carta de cumpleaños no aporta nada en la vista previa.
+  const text = message.message?.replace(/\s*https?:\/\/\S*birthday-letter=\S*/g, "");
+  const content = text || (message.image ? "📷 Imagen" : message.audio ? "🎤 Nota de voz" : "Mensaje");
   return `${message.sender === getCurrentUser()?.uid ? "Tú: " : ""}${content}`;
 }
 

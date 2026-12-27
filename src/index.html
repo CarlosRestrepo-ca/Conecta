@@ -417,14 +417,15 @@
             <p class="suggestions-empty">Cargando sugerencias…</p>
           </div>
         </aside>
-        <section id="birthdayWidget" class="birthday-widget" aria-label="Próximos cumpleaños">
-          <div class="birthday-widget-icon" aria-hidden="true">🎂</div>
-          <div class="birthday-widget-copy">
-            <span class="suggestions-eyebrow">Tu círculo cercano</span>
-            <h3>Próximo cumpleaños</h3>
-            <p id="birthdayWidgetText">Buscando entre tus amigos…</p>
+        <section id="birthdayWidget" class="birthday-widget" aria-labelledby="birthdayWidgetTitle">
+          <div class="birthday-widget-head">
+            <svg class="birthday-widget-icon" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#e9b44c"/><path d="M9 38V27a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v11z" fill="#fff"/><path d="M9 28c3 5 6 5 7.5 0 1.5 5 6 5 7.5 0 1.5 5 6 5 7.5 0 1.5 5 5 5 7.5 0v-1a4 4 0 0 0-4-4H13a4 4 0 0 0-4 4z" fill="#d95f88"/><path d="M16 23v-7M24 23v-7M32 23v-7" stroke="#8a5a12" stroke-width="3" stroke-linecap="round"/><path d="M16 13c2-2 1-4 0-6-1 2-2 4 0 6M24 13c2-2 1-4 0-6-1 2-2 4 0 6M32 13c2-2 1-4 0-6-1 2-2 4 0 6" fill="#e2583a"/></svg>
+            <div>
+              <h3 id="birthdayWidgetTitle">Próximos cumpleaños</h3>
+              <p id="birthdayWidgetText" aria-live="polite">Buscando cumpleaños…</p>
+            </div>
           </div>
-                    <button id="openBirthdayBtn" type="button" disabled>Ver celebración</button>
+          <ul id="birthdayList"></ul>
         </section>
       </div>
     </div>
@@ -557,29 +558,41 @@
 
 
     <!-- Carta de cumpleaños: se abre desde el widget de cumpleaños o desde un enlace del chat. -->
-    <section id="birthdayModal" class="hidden birthday-modal" aria-label="Carta de cumpleaños" aria-modal="true">
+    <section id="birthdayModal" class="hidden birthday-modal" aria-label="Carta de cumpleaños">
       <div class="birthday-modal-backdrop" data-close-birthday="true"></div>
-      <div class="birthday-letter-shell" role="dialog" aria-labelledby="birthdayLetterTitle">
-        <button id="closeBirthdayBtn" class="birthday-close" type="button" aria-label="Cerrar carta">×</button>
-        <div class="birthday-letter-confetti" aria-hidden="true">✦ ✧ ✦ ✧ ✦</div>
-        <div class="birthday-letter-header">
-          <span id="birthdayLetterKicker">Una celebración especial</span>
-          <h2 id="birthdayLetterTitle">¡Feliz cumpleaños!</h2>
-          <p id="birthdayLetterTo"></p>
+      <div class="birthday-letter-shell" role="dialog" aria-modal="true" aria-label="Carta de cumpleaños" data-gender="">
+        <button id="closeBirthdayBtn" type="button" aria-label="Cerrar carta">×</button>
+        <div id="birthdayDesigns" class="bc-elegir">
+          <p>Elige el diseño de la carta</p>
+          <div class="bc-disenos" role="radiogroup" aria-label="Diseño de la carta">
+            <button type="button" role="radio" aria-checked="false" data-birthday-design="woman"><span>Para mujer</span></button>
+            <button type="button" role="radio" aria-checked="false" data-birthday-design="man"><span>Para hombre</span></button>
+          </div>
         </div>
-        <div class="birthday-letter-controls">
-          <label for="birthdayGender">Diseño de la carta
-            <select id="birthdayGender">
-              <option value="woman">Para mujer · Aurora floral</option>
-              <option value="man">Para hombre · Cielo nocturno</option>
-            </select>
-          </label>
+        <button id="birthdayEnvelope" class="bc-sobre" type="button" hidden>
+          <span class="bc-sobre-cuerpo" aria-hidden="true">
+            <span class="bc-dorso"></span><span class="bc-hoja"></span><span class="bc-frente"></span><span class="bc-solapa"></span>
+            <span class="bc-sello"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z" fill="#7a4c0c" opacity=".75"/></svg></span>
+          </span>
+          <strong id="birthdayEnvelopeTo"></strong>
+          <small>Toca el sobre para abrir tu carta</small>
+        </button>
+        <div id="birthdayCardFrame" class="bc-marco" hidden>
+          <article class="bc-carta">
+            <div id="birthdayScene" class="bc-escena"></div>
+            <div class="bc-texto">
+              <h2 id="birthdayLetterTitle">¡Feliz cumpleaños!</h2>
+              <p id="birthdayLetterTo" data-no-translate></p>
+              <p id="birthdayLetterText" data-no-translate></p>
+              <p id="birthdayLetterFrom"></p>
+            </div>
+          </article>
+        </div>
+        <div id="birthdayCompose" class="bc-redactar" hidden>
           <label for="birthdayMessage">Mensaje de felicitación
-            <textarea id="birthdayMessage" maxlength="500" rows="5" placeholder="Escribe un mensaje especial…"></textarea>
+            <textarea id="birthdayMessage" maxlength="500" rows="4" placeholder="Escribe un mensaje especial…"></textarea>
           </label>
-          <p id="birthdayLetterFrom" class="birthday-from"></p>
           <button id="sendBirthdayBtn" type="button" class="birthday-send">Enviar felicitación</button>
-          <p id="birthdayReadOnlyNote" class="birthday-readonly hidden">Esta carta es una celebración compartida y solo puede leerse.</p>
         </div>
       </div>
     </section>

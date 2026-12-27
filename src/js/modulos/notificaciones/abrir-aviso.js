@@ -3,6 +3,7 @@ import { highlightElement } from "../../nucleo/dom.js";
 import { auth, onAuthStateChanged } from "../../nucleo/supabase/index.js";
 import { getUserName } from "../../nucleo/usuarios.js";
 import { activateTab } from "../../interfaz/navegacion.js";
+import { abrirFelicitacion } from "../cumpleanos/cartas.js";
 import { openChat } from "../mensajes/chat.js";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -23,7 +24,7 @@ async function showPost(postId) {
 }
 
 async function openFromHash() {
-  const [, kind, id = ""] = /^#(post|chat|grupo|amigos|avisos)(?:_(.+))?$/.exec(location.hash) || [];
+  const [, kind, id = ""] = /^#(post|chat|grupo|cumple|amigos|avisos)(?:_(.+))?$/.exec(location.hash) || [];
   if (!kind) return;
   if (!auth.currentUser) {
     if (kind === "post") alert("Debes iniciar sesión o registrarte para ver esta publicación.");
@@ -32,6 +33,10 @@ async function openFromHash() {
   // Se limpia la dirección para que el mismo aviso pueda volver a abrirse.
   history.replaceState(null, "", location.pathname + location.search);
   if (kind === "post") await showPost(id);
+  if (kind === "cumple") {
+    activateTab("home");
+    await abrirFelicitacion(id);
+  }
   if (kind === "amigos") activateTab("users");
   if (kind === "avisos") activateTab("notifications");
   if (kind === "chat") {
