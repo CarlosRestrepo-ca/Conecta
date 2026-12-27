@@ -131,7 +131,8 @@
   line-height: 1.5;
   text-align: start !important;
 }
-#userInfoSection#userInfoSection [hidden][hidden] {
+#userInfoSection#userInfoSection [hidden][hidden],
+#userInfoSection#userInfoSection #userInfoActions#userInfoActions[hidden] {
   display: none !important;
 }
 #userInfoSection#userInfoSection #userInfoActions#userInfoActions {
