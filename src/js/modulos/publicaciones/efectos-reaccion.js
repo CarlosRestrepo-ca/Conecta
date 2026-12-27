@@ -24,27 +24,6 @@ function playReactionSound() {
 
 export function iniciarEfectosReaccion() {
   document.addEventListener(
-    "pointerdown",
-    (event) => {
-      const reactionButton = event.target.closest(".reaction-icon");
-      const post = reactionButton?.closest(".post");
-      if (!post) return;
-
-      requestAnimationFrame(() => {
-        const popup = post.querySelector(".reaction-popup:not(.hidden)");
-        if (!popup) return;
-        post.style.overflow = "visible";
-        const postRect = post.getBoundingClientRect();
-        const buttonRect = reactionButton.getBoundingClientRect();
-        popup.style.left = `${buttonRect.left - postRect.left}px`;
-        popup.style.top = `${buttonRect.bottom - postRect.top + 8}px`;
-        popup.style.right = "auto";
-        popup.style.bottom = "auto";
-      });
-    },
-    true,
-  );
-  document.addEventListener(
     "click",
     (event) => {
       const selectedReaction = event.target.closest(".reaction-popup button");

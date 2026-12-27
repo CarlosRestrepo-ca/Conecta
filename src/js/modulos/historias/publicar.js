@@ -45,7 +45,7 @@ export function iniciarPublicarHistoria() {
     const file = storyMediaInput.files?.[0];
     if (!file) {
       if (storyStatus)
-        storyStatus.textContent = "Puedes publicar texto, una foto o un video de hasta 30 segundos.";
+        storyStatus.textContent = "Una foto, un video de hasta 30 segundos o un texto con color.";
       return;
     }
     if (
@@ -119,9 +119,8 @@ export function iniciarPublicarHistoria() {
       });
       storyForm.reset();
       if (storyStatus)
-        storyStatus.textContent = "Puedes publicar texto, una foto o un video de hasta 30 segundos.";
+        storyStatus.textContent = "Una foto, un video de hasta 30 segundos o un texto con color.";
       await loadStories();
-      alert("Historia publicada. Estará disponible durante 24 horas.");
     } catch (error) {
       alert(`No se pudo publicar la historia: ${error.message}`);
     } finally {

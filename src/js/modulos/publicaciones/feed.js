@@ -78,6 +78,7 @@ export async function startPostsListener() {
                   updatePost(existingPost, postData);
                 } else {
                   renderPost(postId, postData);
+                  placeByDate(document.getElementById(`post_${postId}`));
                 }
               }
             } else {
@@ -95,21 +96,32 @@ export async function startPostsListener() {
   }
 }
 
+// Las publicaciones nuevas entran en su lugar (arriba) y no al final de la lista.
+function placeByDate(post) {
+  const time = (item) => item._postData?.timestamp?.toMillis?.() || 0;
+  const older = [...elements.postsContainer.querySelectorAll(":scope > .post")].find(
+    (item) => item !== post && time(item) < time(post),
+  );
+  if (older) older.before(post);
+}
+
 function updatePost(existingPost, postData) {
   if (!existingPost) return;
 
   const previousData = existingPost._postData;
   if (previousData) {
-    const unchangedExceptViews = [...new Set([...Object.keys(previousData), ...Object.keys(postData)])]
-      .filter((key) => key !== "videoViews")
+    // Vistas y reacciones se actualizan en su sitio: así no se pierde un comentario a medio escribir.
+    const sameContent = [...new Set([...Object.keys(previousData), ...Object.keys(postData)])]
+      .filter((key) => key !== "videoViews" && key !== "reactions")
       .every((key) => JSON.stringify(previousData[key]) === JSON.stringify(postData[key]));
-    if (unchangedExceptViews) {
+    if (sameContent) {
       existingPost._postData = postData;
+      existingPost.refreshReactions?.();
       const counter = existingPost.querySelector(".post-video-views");
       if (counter) {
         const views = Math.max(0, Number(postData.videoViews) || 0);
         counter.dataset.count = String(views);
-        counter.textContent = `👁 ${views} vistas`;
+        counter.textContent = `${views} vistas`;
         counter.setAttribute("aria-label", `Visualizaciones: ${views}`);
       }
       return;
@@ -117,8 +129,10 @@ function updatePost(existingPost, postData) {
   }
 
   const postId = existingPost.id.replace(/^post_/, "");
+  const next = existingPost.nextElementSibling;
   existingPost.remove();
   renderPost(postId, postData);
+  if (next?.isConnected) next.before(document.getElementById(`post_${postId}`));
 }
 
 export function stopPostsListener() {

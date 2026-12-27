@@ -21,7 +21,8 @@ export function iniciarMenuEditorHistorias() {
   const closeButton = document.createElement("button");
   closeButton.type = "button";
   closeButton.className = "story-menu-close";
-  closeButton.textContent = "×";
+  closeButton.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
   closeButton.title = "Cerrar";
   closeButton.setAttribute("aria-label", "Cerrar menú de historias");
   closeButton.addEventListener("click", () => closeMenu({ focusTrigger: true }));
@@ -49,6 +50,9 @@ export function iniciarMenuEditorHistorias() {
       const path = event.composedPath();
       const trigger = getTrigger();
       if (path.includes(panel) || (trigger && path.includes(trigger))) return;
+      // El toque fuera solo cierra la ventana; no activa lo que hay detrás.
+      event.preventDefault();
+      event.stopPropagation();
       closeMenu();
     },
     true,

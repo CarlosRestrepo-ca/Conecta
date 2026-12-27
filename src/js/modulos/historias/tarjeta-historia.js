@@ -1,4 +1,6 @@
 // Lee autor, fecha y contenido de cada tarjeta de historia y arma su miniatura.
+import { crearAvatar } from "../../nucleo/avatar.js";
+import { readStoryBackground } from "./fondo-texto.js";
 
 export function storyCardIdentities(card) {
   const identities = new Set();
@@ -52,7 +54,7 @@ export function storyCardIdentities(card) {
 export function storyCardHasContent(card) {
   const storyText =
     card.dataset.storyText ||
-    card.querySelector(".story-text, [data-story-text], .story-card-text")?.textContent;
+    card.querySelector(".story-text, [data-story-text], .story-card-text, .story-text-preview")?.textContent;
   const hasStoryText = Boolean(storyText?.trim());
   const storyMedia = [...card.querySelectorAll("img, video")].filter(
     (media) => !media.closest(".story-group-preview"),
@@ -211,9 +213,16 @@ export function updateStoryCardThumbnail(card, cards) {
     }
     preview.appendChild(media);
   } else {
-    const storyTextNode = latestCard.querySelector(".story-text, [data-story-text], .story-card-text");
+    const storyTextNode = latestCard.querySelector(
+      ".story-text, [data-story-text], .story-card-text, .story-text-preview",
+    );
     const text = storyTextNode?.textContent?.trim();
-    if (text) preview.textContent = text.slice(0, 100);
+    if (text) {
+      // Las historias de texto se ven con el color que eligió su autor.
+      const background = readStoryBackground(text);
+      preview.textContent = (background ? text.replace(background.marker, "") : text).trim().slice(0, 100);
+      preview.style.background = background?.color || "";
+    }
   }
   const authorName = storyCardAuthorName(latestCard) || cards.map(storyCardAuthorName).find(Boolean) || "";
   if (authorName) {
@@ -221,5 +230,11 @@ export function updateStoryCardThumbnail(card, cards) {
     nameLabel.className = "story-group-author-name";
     nameLabel.textContent = authorName;
     preview.appendChild(nameLabel);
+  }
+  const authorId = latestCard.querySelector(".story-thumbnail-author")?.dataset.profileUserId;
+  if (authorId) {
+    const avatar = crearAvatar(authorId, authorName);
+    avatar.classList.add("story-group-avatar");
+    preview.appendChild(avatar);
   }
 }

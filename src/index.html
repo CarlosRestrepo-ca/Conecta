@@ -261,90 +261,87 @@
       <div id="homeFeedColumn" role="region" aria-label="Contenido de inicio" tabindex="0">
       <section id="postSection" class="hidden">
       <section id="storiesTraySection" class="stories-tray-section" aria-label="Historias recientes">
-    <div class="stories-tray-heading"><h2>Historias</h2><span>Disponibles durante 24 horas</span></div>
+    <div class="stories-tray-heading"><h2>Historias</h2><span>Duran 24 horas</span></div>
     <div id="storiesTray" class="stories-tray" role="list" aria-live="polite"></div>
   </section>
 
   
 
-  <section class="profile-story-composer" aria-labelledby="profileStoryHeading">
-    <h4 id="profileStoryHeading" class="story-compact-heading">Comparte una historia</h4>
+  <section class="profile-story-composer hi" role="dialog" aria-modal="true" aria-labelledby="profileStoryHeading">
+    <div class="hi-cabecera">
+      <span class="hi-objeto" aria-hidden="true"><i></i><i></i></span>
+      <div>
+        <h4 id="profileStoryHeading">Crear historia</h4>
+        <p>Tus compañeros podrán verla durante 24 horas</p>
+      </div>
+    </div>
     <form id="storyForm">
-      <div class="story-entry-options" aria-label="Elige el tipo de historia">
+      <div class="story-entry-options" role="group" aria-label="Elige el tipo de historia">
         <label id="storyUploadZone" class="story-choice story-photo-choice" for="storyMediaInput" tabindex="0" title="Seleccionar foto o video para tu historia">
-          <img src="./img/agregar-historia.webp" alt="" loading="lazy" decoding="async">
-          <span>Añadir foto o video</span>
+          <span class="aj-icono" style="--c: #0f8f5f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.7"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 5 4"/></svg></span>
+          <span>Foto o video</span>
           <input id="storyMediaInput" type="file" accept="image/*,video/*" aria-label="Seleccionar foto o video para la historia">
         </label>
         <button id="openStoryTextBtn" class="story-choice story-text-choice" type="button" aria-expanded="false" aria-controls="storyTextPanel">
-          <span class="story-text-choice-icon" aria-hidden="true">T</span>
-          <span>Historia de texto</span>
+          <span class="aj-icono" style="--c: #7a3fd1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg></span>
+          <span>Texto</span>
         </button>
-      </div>
-      <div id="storyTextPanel" class="story-text-panel hidden">
-        <label class="story-text-label" for="storyText">Tu mensaje</label>
-        <textarea id="storyText" maxlength="500" rows="2" placeholder="¿Qué quieres contar hoy?" aria-describedby="storyCharacterCount storyMediaStatus"></textarea>
-        <div class="story-editor-meta"><span>Disponible durante 24 horas</span><span id="storyCharacterCount" aria-live="polite">0/500</span></div>
-        <fieldset class="story-background-picker">
-          <legend>Fondo de la historia</legend>
-          <div class="story-background-options" role="group" aria-label="Selecciona el color de fondo">
-            <button type="button" class="story-background-swatch is-selected" data-story-background="#2176ff" style="--swatch-color:#2176ff" aria-label="Azul" aria-pressed="true"></button>
-            <button type="button" class="story-background-swatch" data-story-background="#7c3aed" style="--swatch-color:#7c3aed" aria-label="Violeta" aria-pressed="false"></button>
-            <button type="button" class="story-background-swatch" data-story-background="#e11d48" style="--swatch-color:#e11d48" aria-label="Rosa" aria-pressed="false"></button>
-            <button type="button" class="story-background-swatch" data-story-background="#ea580c" style="--swatch-color:#ea580c" aria-label="Naranja" aria-pressed="false"></button>
-            <button type="button" class="story-background-swatch" data-story-background="#059669" style="--swatch-color:#059669" aria-label="Verde" aria-pressed="false"></button>
-            <label class="story-custom-color" title="Elegir otro color">＋<input id="storyBackgroundColor" type="color" value="#2176ff" aria-label="Elegir color personalizado"></label>
-          </div>
-        </fieldset>
       </div>
       <div id="storyMediaPreview" class="story-media-preview hidden" aria-live="polite">
         <div id="storyMediaPreviewContent" class="story-media-preview-content"></div>
         <button id="clearStoryMediaBtn" class="story-media-clear" type="button" aria-label="Quitar archivo seleccionado">Quitar archivo</button>
       </div>
-      <small id="storyMediaStatus" class="story-media-status" role="status" aria-live="polite">Elige una foto o crea una historia de texto.</small>
-      <button id="publishStoryBtn" class="hidden" type="submit"><span aria-hidden="true">↗</span> Publicar historia</button>
+      <div id="storyTextPanel" class="story-text-panel hidden">
+        <textarea id="storyText" maxlength="500" rows="4" placeholder="¿Qué quieres contar hoy?" aria-label="Texto de la historia" aria-describedby="storyCharacterCount storyMediaStatus"></textarea>
+        <div class="hi-colores">
+          <div class="story-background-options" role="group" aria-label="Color de fondo">
+            <button type="button" class="story-background-swatch" data-story-background="#1549b0" style="--swatch-color:#1549b0" aria-label="Azul" aria-pressed="false"></button>
+            <button type="button" class="story-background-swatch is-selected" data-story-background="#2176ff" style="--swatch-color:#2176ff" aria-label="Celeste" aria-pressed="true"></button>
+            <button type="button" class="story-background-swatch" data-story-background="#7c3aed" style="--swatch-color:#7c3aed" aria-label="Violeta" aria-pressed="false"></button>
+            <button type="button" class="story-background-swatch" data-story-background="#e11d48" style="--swatch-color:#e11d48" aria-label="Rosa" aria-pressed="false"></button>
+            <button type="button" class="story-background-swatch" data-story-background="#c2410c" style="--swatch-color:#c2410c" aria-label="Naranja" aria-pressed="false"></button>
+            <button type="button" class="story-background-swatch" data-story-background="#047857" style="--swatch-color:#047857" aria-label="Verde" aria-pressed="false"></button>
+            <button type="button" class="story-background-swatch" data-story-background="#14233f" style="--swatch-color:#14233f" aria-label="Noche" aria-pressed="false"></button>
+            <label class="story-custom-color" title="Elegir otro color">＋<input id="storyBackgroundColor" type="color" value="#2176ff" aria-label="Elegir color personalizado"></label>
+          </div>
+          <span id="storyCharacterCount" aria-live="polite">0/500</span>
+        </div>
+      </div>
+      <small id="storyMediaStatus" class="story-media-status" role="status" aria-live="polite">Una foto, un video de hasta 30 segundos o un texto con color.</small>
+      <button id="publishStoryBtn" class="hidden" type="submit">Publicar historia</button>
     </form>
     </section>
 
   
 
- <!-- Dentro de <section id="postSection"> -->
-<form id="postForm" novalidate
-  style="display: flex; align-items: center; gap: 6px; margin-bottom: 12px; box-sizing: border-box; padding: 0 12px;">
-
-  <!-- Botón personalizado para abrir el selector y adjuntar imágenes o videos a la publicación. -->
-  <button type="button" id="postImageBtn" aria-label="Agregar imagen" title="Agregar imagen"
-    style="background: transparent; border: none; padding: 0; height: 56px; line-height: 70px; cursor: pointer; user-select: none; flex-shrink: 0; width: 70px; display: flex; justify-content: center; align-items: center; transition: background-color 0.3s ease;">
-    <img src="./img/agregar-foto.webp" alt="Icono agregar foto" loading="lazy" decoding="async" style="max-width: 100%; max-height: 70px; object-fit: contain;">
-  </button>
-
-  <!-- Área de redacción; el selector de privacidad se superpone al campo de texto. -->
-  <div style="position: relative; flex-grow: 1; max-width: 55%;">
-    <textarea id="postInput" placeholder="¿Qué tienes en mente?" rows="1" autocomplete="off" aria-label="Texto de la publicación"
-      style="width: 100%; min-height: 50px; font-size: 15px; box-sizing: border-box; border-radius: 10px; margin-left: -10px;
-             border: 1px solid #ccc; padding: 24px 10px 10px 9px; resize: vertical; font-family: inherit;"></textarea>
-
-    <select id="postPrivacy" aria-label="Privacidad de la publicación" title="Privacidad"
-      style="position: absolute; top: 2px; left: 2px; font-size: 9px; padding: 2px 6px; border-radius: 20px;
-             border: 1px solid #ccc; background: white; cursor: pointer; width: auto; min-width: 13px; user-select: none;">
-      <option value="public" selected>Público</option>
-      <option value="friends">Amigos</option>
-      <option value="private">Solo yo</option>
-    </select>
-  </div>
-
-  <!-- Envía el contenido redactado y los medios seleccionados para crear la publicación. -->
-  <button type="submit" id="postSubmitBtn"
-    style="min-width: 80px; padding: 8px 20px; font-size: 17px; border-radius: 15px; background: #2176FF; color: white; 
-           border: none; cursor: pointer; font-weight: 400; user-select: none; flex-shrink: 0;">
-    Publicar
-  </button>
-
-    <input type="file" id="postImageInput" accept="image/*,video/*" multiple aria-label="Seleccionar varias imágenes para publicar" style="display:none" />
-</form>
+  <!-- Redactar una publicación: texto, fotos o video, encuesta y privacidad. -->
+  <form id="postForm" class="cp" novalidate>
+    <div class="cp-fila">
+      <span id="postComposerAvatar"></span>
+      <textarea id="postInput" placeholder="¿Qué quieres compartir?" rows="1" autocomplete="off" aria-label="Texto de la publicación"></textarea>
+    </div>
+    <div id="postImagePreviewContainer" class="cp-archivos" aria-live="polite" hidden>
+      <div id="postImagePreviewGrid" class="post-image-preview-grid"></div>
+      <div class="cp-archivos-pie">
+        <p id="postMediaSelectionLabel"></p>
+        <button id="clearPostMediaBtn" type="button">Quitar</button>
+      </div>
+    </div>
+    <div class="cp-barra">
+      <button type="button" id="postImageBtn" class="cp-opcion" style="--c: #0f8f5f" title="Añadir fotos o un video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.7"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 5 4"/></svg><span>Foto o video</span></button>
+      <button type="button" id="openPollBtn" class="cp-opcion" style="--c: #7a3fd1" aria-controls="pollComposer" title="Crear encuesta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Encuesta</span></button>
+      <select id="postPrivacy" aria-label="Privacidad de la publicación" title="Quién puede verla">
+        <option value="public" selected>Público</option>
+        <option value="friends">Amigos</option>
+        <option value="private">Solo yo</option>
+      </select>
+      <button type="submit" id="postSubmitBtn">Publicar</button>
+    </div>
+    <input type="file" id="postImageInput" accept="image/*,video/*" multiple aria-label="Seleccionar fotos o un video para publicar" hidden>
+  </form>
 
   <details id="pollComposer" class="poll-composer">
-    <summary><span aria-hidden="true">▤</span> Crear encuesta</summary>
+    <summary><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span> Crear encuesta</summary>
     <form id="pollForm">
       <label class="poll-field-label" for="pollQuestion">Pregunta principal</label>
       <input id="pollQuestion" type="text" maxlength="180" required placeholder="¿Qué quieres preguntar?">
@@ -375,11 +372,6 @@
     </form>
   </details>
 
-  <div id="postImagePreviewContainer" aria-live="polite" aria-atomic="true" style="display:none; position:relative; max-width:100%; margin-top:8px; border:1px solid #2176FF; border-radius:12px; overflow:hidden; padding:12px 12px 64px; box-sizing:border-box;">
-    <div id="postImagePreviewGrid" class="post-image-preview-grid"></div>
-    <p id="postMediaSelectionLabel" class="post-media-selection-label"></p>
-    <button id="uploadPostImageBtn" type="button" aria-label="Confirmar publicación de imágenes" style="display:none; position:absolute; bottom:12px; left:50%; transform:translateX(-50%); padding:8px 16px; background:#2176FF; border:none; border-radius:8px; color:white; font-weight:600; cursor:pointer; z-index:10; width:auto; min-width:120px;">Subir</button>
-  </div>
 </section>
 
 
@@ -716,46 +708,35 @@
       </div>
     </section>
 
-<section id="userInfoSection" class="hidden user-profile-screen" aria-label="Perfil usuario completo" tabindex="0">
-  <button id="closeUserInfoBtn" type="button" aria-label="Cerrar perfil usuario" title="Cerrar perfil">×</button>
-
-  <div class="user-profile-shell">
-    <header class="user-profile-hero">
-      <div class="user-profile-cover" aria-hidden="true"></div>
-      <div class="user-profile-cover-shade" aria-hidden="true"></div>
-      <div class="user-profile-identity">
-        <img id="userInfoPic" alt="Foto de perfil usuario" />
-        <div class="user-profile-heading">
-          <h2 id="userInfoName"></h2>
-          <p id="userInfoTagline" hidden></p>
-          <div id="userInfoActions" class="user-info-actions" aria-label="Acciones del usuario">
-            <button id="userInfoMessageBtn" type="button" class="user-profile-action user-profile-message">Mensaje</button>
-            <div class="user-friend-action-wrap">
-              <button id="userInfoFriendBtn" type="button" class="user-profile-action user-profile-friend" aria-haspopup="true" aria-expanded="false">Añadir</button>
-              <div id="userInfoFriendMenu" class="user-friend-menu" hidden>
-                <button id="userInfoRemoveFriendBtn" type="button">Eliminar de amigos</button>
-              </div>
-            </div>
-          </div>
-        </div>
+<section id="userInfoSection" class="hidden pp" role="dialog" aria-modal="true" aria-labelledby="userInfoName" tabindex="-1">
+  <div class="pp-hoja">
+    <button id="closeUserInfoBtn" type="button" aria-label="Cerrar perfil" title="Cerrar perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="pp-portada" aria-hidden="true"></div>
+    <div class="pp-identidad">
+      <span class="pp-foto"><img id="userInfoPic" alt="Foto de perfil"></span>
+      <div class="pp-nombre">
+        <h2 id="userInfoName"></h2>
+        <p class="pp-usuario" data-no-translate>@<span id="userInfoUsername"></span></p>
       </div>
-    </header>
-
-    <main class="user-profile-content">
-      <div class="user-profile-section-heading">Información del perfil</div>
-      <div class="user-info-cards">
-        <article class="profile-info-card"><span class="profile-info-icon" aria-hidden="true">@</span><div class="profile-info-copy"><h3>Nombre de usuario</h3><p id="userInfoUsername"></p></div></article>
-        <article class="profile-info-card"><span class="profile-info-icon" aria-hidden="true">▦</span><div class="profile-info-copy"><h3>Fecha de nacimiento</h3><p id="userInfoBirthDate"></p></div></article>
-        <article class="profile-info-card"><span class="profile-info-icon" aria-hidden="true">♡</span><div class="profile-info-copy"><h3>Estado civil</h3><p id="userInfoCivilStatus"></p></div></article>
-        <article class="profile-info-card"><span class="profile-info-icon" aria-hidden="true">✉</span><div class="profile-info-copy"><h3>Correo electrónico</h3><p id="userInfoEmail"></p></div></article>
-        <article class="profile-info-card"><span class="profile-info-icon" aria-hidden="true">⌂</span><div class="profile-info-copy"><h3>Carrera</h3><p id="userInfoCareer"></p></div></article>
-        <article class="profile-info-card"><span class="profile-info-icon" aria-hidden="true">▤</span><div class="profile-info-copy"><h3>Semestre</h3><p id="userInfoSemester"></p></div></article>
-        <article class="profile-info-card"><span class="profile-info-icon" aria-hidden="true">⌖</span><div class="profile-info-copy"><h3>Lugar de nacimiento</h3><p id="userInfoBirthPlace"></p></div></article>
+      <p id="userInfoTagline" hidden></p>
+      <div id="userInfoActions" class="pp-acciones" role="group" aria-label="Acciones del usuario">
+        <button id="userInfoMessageBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v11H11l-4.5 3.5v-3.5H4z"/></svg><span>Mensaje</span></button>
+        <button id="userInfoFriendBtn" type="button">Añadir</button>
       </div>
-
-      <h3 class="user-profile-section-heading">Publicaciones</h3>
+    </div>
+    <div class="pp-cuerpo">
+      <h3 id="userInfoDataTitle">Información</h3>
+      <div class="pp-datos">
+        <div class="pp-dato"><span class="aj-icono" style="--c: #1d6bf0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C9.5 4.8 6.5 4.5 3.5 5v13.5c3-.5 6-.2 8.5 1.5 2.5-1.7 5.5-2 8.5-1.5V5c-3-.5-6-.2-8.5 1.5zM12 6.5V20"/></svg></span><div><h4>Carrera</h4><p id="userInfoCareer"></p></div></div>
+        <div class="pp-dato"><span class="aj-icono" style="--c: #0e7490"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14zM6.5 11.5V16c1.5 1.5 3.4 2.2 5.5 2.2s4-.7 5.5-2.2v-4.5M21.5 9.5V15"/></svg></span><div><h4>Semestre</h4><p id="userInfoSemester"></p></div></div>
+        <div class="pp-dato"><span class="aj-icono" style="--c: #6d3fd1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 6 8-6"/></svg></span><div><h4>Correo electrónico</h4><p id="userInfoEmail"></p></div></div>
+        <div class="pp-dato"><span class="aj-icono" style="--c: #c2477f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20.5V14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6.5zM4 16.5c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0 2.7-1 4 0M12 12V8.5M12 3.5c1 1.2 1.4 2 1.4 2.7a1.4 1.4 0 0 1-2.8 0c0-.7.4-1.5 1.4-2.7z"/></svg></span><div><h4>Fecha de nacimiento</h4><p id="userInfoBirthDate"></p></div></div>
+        <div class="pp-dato"><span class="aj-icono" style="--c: #0f8f5f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.8-6-6.8-11.2a6.8 6.8 0 0 1 13.6 0C18.8 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg></span><div><h4>Lugar de nacimiento</h4><p id="userInfoBirthPlace"></p></div></div>
+        <div class="pp-dato"><span class="aj-icono" style="--c: #c0392f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S3.5 15.5 3.5 9.4A4.7 4.7 0 0 1 12 6.7a4.7 4.7 0 0 1 8.5 2.7c0 6.1-8.5 11.1-8.5 11.1z"/></svg></span><div><h4>Estado civil</h4><p id="userInfoCivilStatus"></p></div></div>
+      </div>
+      <h3>Publicaciones <span id="profilePostsCount" class="pp-cuenta" data-no-translate hidden></span></h3>
       <div id="profileUserPosts"></div>
-    </main>
+    </div>
   </div>
 </section>
 
@@ -891,13 +872,8 @@
        <button class="reactions-modal-backdrop" type="button" data-close-reactions="true" aria-label="Cerrar detalle de reacciones"></button>
        <div class="reactions-modal-panel">
          <button id="closeReactionsViewBtn" class="reactions-modal-close" type="button" aria-label="Cerrar">×</button>
-         <div class="reactions-modal-heading">
-           <span class="reactions-modal-icon" aria-hidden="true">✨</span>
-           <div>
-             <h2 id="reactionsViewTitle">Reacciones</h2>
-             <p id="reactionsViewDescription">Personas que reaccionaron a esta publicación</p>
-           </div>
-         </div>
+         <h2 id="reactionsViewTitle">Reacciones</h2>
+         <div id="reactionsViewTabs" class="rx-pestanas" role="group" aria-label="Filtrar por reacción"></div>
          <ul id="reactionsViewList" class="reactions-people-list" aria-live="polite"></ul>
        </div>
      </section>
@@ -1003,10 +979,10 @@
     <button id="storyViewerNext" class="story-viewer-nav story-viewer-next" type="button" aria-label="Siguiente historia">›</button>
     <div class="story-viewer-content">
       <div id="storyViewerProgress" class="story-viewer-progress" aria-hidden="true"></div>
-      <header class="story-viewer-header"><div><strong id="storyViewerAuthor"></strong><small id="storyViewerTime"></small></div>
+      <div class="story-viewer-header"><span id="storyViewerAvatar"></span><div><strong id="storyViewerAuthor"></strong><small id="storyViewerTime"></small></div>
         <button id="storyViewerViews" class="story-viewer-views" type="button" aria-label="Ver quién vio esta historia"></button>
-        <button id="storyViewerDelete" class="story-viewer-delete hidden" type="button">Eliminar historia</button>
-      </header>
+        <button id="storyViewerDelete" class="story-viewer-delete hidden" type="button" aria-label="Eliminar historia" title="Eliminar historia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 13h9.4l.8-13M10 11v5.5M14 11v5.5"/></svg></button>
+      </div>
       <div id="storyViewerMedia" class="story-viewer-media"></div>
       <p id="storyViewerText" class="story-viewer-text"></p>
       <section id="storyViewerViewers" class="story-viewer-viewers hidden" aria-label="Personas que vieron la historia"></section>

@@ -14,6 +14,9 @@ import {
   runTransaction,
   serverTimestamp,
 } from "../../nucleo/supabase/index.js";
+import { icono } from "../../interfaz/iconos.js";
+import { crearAvatar } from "../../nucleo/avatar.js";
+import { fechaCompleta, fechaCorta } from "../../nucleo/fechas.js";
 import { appendEmpty, communityState, displayName } from "../comunidad/comun.js";
 import { loadStories } from "./historias.js";
 
@@ -71,11 +74,18 @@ async function registerStoryView(story) {
   }
 }
 
+function showViewCount(count) {
+  const label = document.createElement("span");
+  label.textContent = String(count);
+  $("storyViewerViews").innerHTML = icono("ver");
+  $("storyViewerViews").append(label);
+}
+
 function renderStoryViewers(story) {
   const button = $("storyViewerViews");
   const panel = $("storyViewerViewers");
   if (!button || !panel) return;
-  button.textContent = `◉ ${Number(story.viewCount || 0)} vistas`;
+  showViewCount(Number(story.viewCount || 0));
   button.classList.toggle("hidden", story.authorId !== communityState.activeUser?.uid);
   if (story.authorId !== communityState.activeUser?.uid) return;
   if (unsubscribeStoryViews) unsubscribeStoryViews();
@@ -87,15 +97,18 @@ function renderStoryViewers(story) {
   unsubscribeStoryViews = onSnapshot(
     viewsRef,
     (snapshot) => {
-      button.textContent = `◉ ${Number(story.viewCount || snapshot.size)} vistas`;
-      if (panel.classList.contains("hidden")) return;
+      showViewCount(Number(story.viewCount || snapshot.size));
       panel.replaceChildren();
       if (snapshot.empty) return appendEmpty(panel, "Todavía no hay reproducciones.");
       snapshot.forEach((item) => {
         const row = document.createElement("div");
         row.className = "story-viewer-viewer-row";
         const timestamp = item.data().viewedAt?.toDate?.();
-        row.textContent = `${item.data().name || "Estudiante"}${timestamp ? ` · ${timestamp.toLocaleString()}` : ""}`;
+        const name = document.createElement("strong");
+        name.textContent = item.data().name || "Estudiante";
+        const time = document.createElement("small");
+        time.textContent = fechaCorta(timestamp);
+        row.append(crearAvatar(item.id, name.textContent), name, time);
         panel.appendChild(row);
       });
     },
@@ -118,7 +131,10 @@ function renderStoryViewer(index) {
   document.body.classList.add("story-viewer-open");
   $("storyViewerAuthor").textContent = story.authorName || "Estudiante";
   $("storyViewerAuthor").dataset.profileUserId = story.authorId || "";
-  $("storyViewerTime").textContent = story.createdAt?.toDate?.().toLocaleString?.() || "";
+  $("storyViewerAvatar").replaceChildren(crearAvatar(story.authorId, story.authorName));
+  const created = story.createdAt?.toDate?.();
+  $("storyViewerTime").textContent = fechaCorta(created);
+  $("storyViewerTime").title = fechaCompleta(created);
   $("storyViewerText").textContent = story.text || "";
   $("storyViewerDelete").classList.toggle("hidden", story.authorId !== communityState.activeUser?.uid);
   const progress = $("storyViewerProgress");
@@ -163,8 +179,7 @@ function renderStoryViewer(index) {
       if (!snapshot.exists()) return closeStoryViewer();
       const latestCount = Number(snapshot.data().viewCount || 0);
       story.viewCount = latestCount;
-      if (story.authorId === communityState.activeUser?.uid)
-        $("storyViewerViews").textContent = `◉ ${latestCount} vistas`;
+      if (story.authorId === communityState.activeUser?.uid) showViewCount(latestCount);
     },
     () => {},
   );

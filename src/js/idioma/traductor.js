@@ -1,5 +1,6 @@
 // Aplica el idioma elegido a la página, también al contenido nuevo.
 import { renderTermsContent } from "../modulos/cuenta/terminos.js";
+import { socialTranslations } from "./traducciones-social.js";
 import { settingsTranslations, translations } from "./traducciones.js";
 
 // Busca la traducción exacta o dinámica de un texto de interfaz sin traducir contenido escrito por usuarios.
@@ -9,7 +10,7 @@ export function translateText(value) {
   if (!trimmed) return value;
 
   // Las entradas exactas (p. ej. "Nombre completo:") van primero; si no, el patrón genérico de "Texto:" las dejaba en español.
-  const exactFirst = translations[trimmed] || settingsTranslations[trimmed];
+  const exactFirst = translations[trimmed] || settingsTranslations[trimmed] || socialTranslations[trimmed];
   if (exactFirst) return text.replace(trimmed, exactFirst);
 
   // Traduce también frases dinámicas frecuentes sin modificar el contenido escrito por usuarios.
@@ -46,6 +47,9 @@ export function translateText(value) {
     [/^Opción (\d+)$/, "Option $1"],
     [/^Cierra en (\d+) h$/, "Closes in $1 h"],
     [/^Cierra en (\d+) días?$/, "Closes in $1 days"],
+    [/^(\d+) comentarios$/, "$1 comments"],
+    [/^Ver los (\d+) comentarios$/, "View all $1 comments"],
+    [/^(\d+) vistas$/, "$1 views"],
     [/^(\d+) votos?$/, "$1 votes"],
     [/^(\d+) interacciones?$/, "$1 interactions"],
     [/^(\d+) integrantes?$/, "$1 members"],

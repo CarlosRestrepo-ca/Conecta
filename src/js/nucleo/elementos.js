@@ -54,7 +54,6 @@ export const elements = {
   profileName: document.getElementById("profileName"),
   profilePic: document.getElementById("profilePic"),
   profilePreview: document.getElementById("profilePreview"),
-  userInfoCover: document.getElementById("userInfoCover"),
   birthDate: document.getElementById("birthDate"),
   civilStatus: document.getElementById("civilStatus"),
   birthPlace: document.getElementById("birthPlace"),

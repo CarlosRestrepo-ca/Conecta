@@ -99,3 +99,6 @@
 @import "./modulos/moderacion/reportes.css";
 @import "./modulos/perfil/editar-perfil.css";
 @import "./modulos/cumpleanos/cumpleanos.css";
+@import "./modulos/publicaciones/publicaciones-diseno.css";
+@import "./modulos/historias/historias-diseno.css";
+@import "./modulos/perfil/perfil-publico-diseno.css";

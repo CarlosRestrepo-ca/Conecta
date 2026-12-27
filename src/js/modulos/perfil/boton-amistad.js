@@ -1,4 +1,5 @@
 // Botones de mensaje y amistad en el perfil público.
+import { icono } from "../../interfaz/iconos.js";
 import { activateTab, activeTab } from "../../interfaz/navegacion.js";
 import { elements } from "../../nucleo/elementos.js";
 import { appState, getCurrentUser } from "../../nucleo/estado.js";
@@ -17,6 +18,16 @@ let friendButtonUnsubscribers = [];
 export function stopFriendButtonListeners() {
   friendButtonUnsubscribers.forEach((unsubscribe) => unsubscribe());
   friendButtonUnsubscribers = [];
+}
+
+const FRIEND_ICONS = { add: "sumar", friends: "amistad", accept: "amistad", sent: "reloj" };
+function paintFriendButton(button, label, action) {
+  const text = document.createElement("span");
+  text.textContent = label;
+  button.innerHTML = icono(FRIEND_ICONS[action]);
+  button.append(text);
+  button.dataset.friendAction = action;
+  delete button.dataset.confirming;
 }
 
 export async function updatePublicProfileActions(uid, userData) {
@@ -86,15 +97,17 @@ async function syncPublicProfileFriendButton(uid) {
   }
 
   friendBtn.disabled = false;
-  friendBtn.textContent = label;
-  friendBtn.dataset.friendAction = action;
-  friendBtn.removeAttribute("aria-expanded");
+  paintFriendButton(friendBtn, label, action);
+  friendBtn.onblur = () => {
+    if (friendBtn.dataset.confirming) paintFriendButton(friendBtn, label, action);
+  };
   friendBtn.onclick = async () => {
     if (friendBtn.disabled) return;
     const currentAction = friendBtn.dataset.friendAction;
-    if (currentAction === "friends" && friendBtn.textContent === "Amigos") {
-      friendBtn.textContent = "Eliminar de amigos";
-      friendBtn.setAttribute("aria-expanded", "true");
+    // El primer toque pide confirmar; el segundo elimina la amistad.
+    if (currentAction === "friends" && !friendBtn.dataset.confirming) {
+      friendBtn.lastElementChild.textContent = "Eliminar de amigos";
+      friendBtn.dataset.confirming = "true";
       return;
     }
     friendBtn.disabled = true;

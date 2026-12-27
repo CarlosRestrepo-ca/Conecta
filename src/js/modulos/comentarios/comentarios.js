@@ -1,4 +1,7 @@
 // Comentarios con menciones, respuestas y eliminación.
+import { icono } from "../../interfaz/iconos.js";
+import { crearAvatar } from "../../nucleo/avatar.js";
+import { fechaCompleta, fechaCorta } from "../../nucleo/fechas.js";
 import {
   addDoc,
   auth,
@@ -16,6 +19,7 @@ import {
 const MAX_MENTION_RESULTS = 6;
 const USERS_TTL_MS = 60000;
 const BATCH_LIMIT = 400;
+const VISIBLE_THREADS = 2;
 let usersCache = { at: 0, list: null };
 const norm = (value) =>
   String(value || "")
@@ -148,8 +152,13 @@ function createComposer({ postId, placeholder, replyTo = null, onSent, onCancel 
   menu.hidden = true;
   wrap.append(input, menu);
 
-  const submit = el("button", "comment-submit-btn", replyTo ? "Responder" : "Enviar");
+  const submit = el("button", "comment-submit-btn");
   submit.type = "submit";
+  submit.innerHTML = icono("enviar");
+  submit.title = replyTo ? "Responder" : "Enviar";
+  submit.setAttribute("aria-label", submit.title);
+  const me = currentUser();
+  if (me) form.append(crearAvatar(me.uid, me.displayName || ""));
   form.append(wrap);
   if (onCancel) {
     const cancel = el("button", "cs-cancel-btn", "Cancelar");
@@ -346,13 +355,14 @@ function buildCommentElement(item, ctx) {
   const node = el("div", "comment cs-comment" + (comment.parentCommentId ? " comment-reply" : ""));
   node.dataset.commentId = item.id;
 
+  const bubble = el("div", "cs-burbuja");
   if (comment.parentCommentId) {
     const label = el("small", "comment-reply-label");
     label.append("↳ Respuesta a ");
     const target = el("span", "", comment.parentCommentAuthorName || "este comentario");
     if (comment.parentCommentAuthorId) target.dataset.profileUserId = comment.parentCommentAuthorId;
     label.append(target);
-    node.append(label);
+    bubble.append(label);
   }
 
   const author = el("div", "comment-author");
@@ -370,6 +380,13 @@ function buildCommentElement(item, ctx) {
   });
 
   const actions = el("div", "cs-comment-actions");
+  const date = comment.timestamp?.toDate?.();
+  if (date) {
+    const time = el("time", "", fechaCorta(date));
+    time.dataset.noTranslate = "";
+    time.title = fechaCompleta(date);
+    actions.append(time);
+  }
   const replyBtn = el("button", "comment-reply-action", "Responder");
   replyBtn.type = "button";
   const replyBox = el("div", "cs-reply-box");
@@ -381,7 +398,7 @@ function buildCommentElement(item, ctx) {
         postId: ctx.postId,
         placeholder: `Responde a ${comment.authorName || "este comentario"}…`,
         replyTo: { id: item.id, authorId: comment.authorId, authorName: comment.authorName || "Usuario" },
-        onSent: () => ctx.reload(),
+        onSent: () => ctx.reload(true),
         onCancel: () => {
           replyBox.hidden = true;
         },
@@ -406,7 +423,13 @@ function buildCommentElement(item, ctx) {
     actions.append(deleteBtn);
   }
 
-  node.append(author, text, actions, replyBox);
+  bubble.append(author, text);
+  const avatar = crearAvatar(comment.authorId, comment.authorName);
+  avatar.dataset.profileUserId = comment.authorId || "";
+  avatar.addEventListener("click", () => ctx.deps.showUserInfo?.(comment.authorId));
+  const body = el("div", "cs-cuerpo");
+  body.append(bubble, actions, replyBox);
+  node.append(avatar, body);
   return node;
 }
 
@@ -433,22 +456,39 @@ function collectBranch(rootId, docs) {
 }
 
 export function renderCommentsSystem(postDiv, postId, reactionsArea, deps = {}) {
-  const section = el("div", "comments-section", "Cargando comentarios...");
+  const section = el("div", "comments-section");
   let items = [];
+  let expanded = false;
 
   const commentsRef = () => collection(db, "posts", postId, "comments");
 
-  async function loadComments() {
-    section.textContent = "Cargando comentarios...";
+  // Al principio se ven los últimos comentarios; el resto se abre con un botón.
+  function render() {
+    const tree = renderTree(items, ctx);
+    const threads = [...tree.children];
+    const hidden = expanded ? 0 : Math.max(0, threads.length - VISIBLE_THREADS);
+    threads.slice(0, hidden).forEach((thread) => thread.remove());
+    section.replaceChildren(tree);
+    if (hidden) {
+      const more = el("button", "cs-ver-todos", `Ver los ${items.length} comentarios`);
+      more.type = "button";
+      more.addEventListener("click", toggle);
+      section.prepend(more);
+    }
+  }
+
+  function toggle() {
+    expanded = !expanded;
+    render();
+  }
+
+  async function loadComments(expand = false) {
+    if (expand === true) expanded = true;
     try {
       const snap = await getDocs(query(commentsRef(), orderBy("timestamp", "asc")));
       items = snap.docs.map((docSnap) => ({ id: docSnap.id, data: docSnap.data() }));
-      section.replaceChildren();
-      if (!items.length) {
-        section.textContent = "Sin comentarios.";
-        return;
-      }
-      section.append(renderTree(items, ctx));
+      deps.onCount?.(items.length);
+      render();
     } catch {
       section.textContent = "No se pudieron cargar los comentarios.";
     }
@@ -488,10 +528,11 @@ export function renderCommentsSystem(postDiv, postId, reactionsArea, deps = {}) 
 
   const composer = createComposer({
     postId,
-    placeholder: "Escribe un comentario… usa @ para mencionar",
-    onSent: loadComments,
+    placeholder: "Escribe un comentario",
+    onSent: () => loadComments(),
   });
 
   postDiv.append(reactionsArea, section, composer.form);
   loadComments();
+  return { focus: () => composer.input.focus(), toggle };
 }

@@ -23,7 +23,7 @@ function encodeStoryBackground(color) {
   return `${colorTagStart}${[...hex].map((char) => String.fromCodePoint(0xe0000 + char.charCodeAt(0))).join("")}${colorTagEnd}`;
 }
 
-function readStoryBackground(text) {
+export function readStoryBackground(text) {
   const match = text.match(/\u{e0001}([\u{e0000}-\u{e007f}]{6})\u{e007f}/u);
   if (!match) return null;
   const hex = [...match[1]].map((char) => String.fromCodePoint(char.codePointAt(0) - 0xe0000)).join("");

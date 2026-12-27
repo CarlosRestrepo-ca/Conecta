@@ -1,4 +1,5 @@
 // Arma una publicación completa a partir de sus partes.
+import { crearAvatar } from "../../nucleo/avatar.js";
 import { elements } from "../../nucleo/elementos.js";
 import { showUserInfo } from "../perfil/perfil-publico.js";
 import { renderDisplayName } from "../perfil/insignias.js";
@@ -9,56 +10,45 @@ import {
   createPostDate,
   createPostImages,
   createPostMenu,
-  createReactionButton,
+  createPostText,
+  sharePost,
 } from "./partes.js";
-import { createReactionsSummary } from "./reacciones.js";
+import { createReactionBar } from "./reacciones.js";
 
 export async function renderPost(postId, postData, target = elements.postsContainer, idPrefix = "") {
   const postDiv = document.createElement("div");
   postDiv._postData = postData;
-  postDiv.className = "post";
+  postDiv.className = "post pb";
   postDiv.dataset.postId = postId;
   postDiv.dataset.authorId = postData.authorId || "";
   postDiv.dataset.hasPoll = postData.poll ? "true" : "false";
-  postDiv.style.position = "relative";
   postDiv.id = `${idPrefix}post_${postId}`;
 
-  // Contenedor superior con nombre y menú
-  const topContainer = document.createElement("div");
-  topContainer.style.display = "flex";
-  topContainer.style.justifyContent = "space-between";
-  topContainer.style.alignItems = "center";
-  topContainer.style.position = "relative";
-
-  // Nombre clickeable
+  // Encabezado: foto, nombre, fecha con privacidad y menú.
+  const header = document.createElement("div");
+  header.className = "pb-cabecera";
+  const avatar = crearAvatar(postData.authorId, postData.authorName);
+  avatar.dataset.profileUserId = postData.authorId || "";
+  avatar.addEventListener("click", () => showUserInfo(postData.authorId));
+  const heading = document.createElement("div");
+  heading.className = "pb-autor";
   const authorEl = document.createElement("div");
   authorEl.className = "post-author";
   authorEl.tabIndex = 0;
-  authorEl.style.userSelect = "text";
-  authorEl.style.outline = "none";
-  authorEl.style.textDecoration = "none";
-  authorEl.style.flexGrow = "1";
+  authorEl.setAttribute("role", "button");
   authorEl.dataset.profileUserId = postData.authorId || "";
   authorEl.addEventListener("click", () => showUserInfo(postData.authorId));
-
+  authorEl.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && event.target === authorEl) showUserInfo(postData.authorId);
+  });
   renderDisplayName(authorEl, postData.authorName);
+  heading.append(authorEl, createPostDate(postData));
+  header.append(avatar, heading, createPostMenu(postId, postData));
+  postDiv.append(header);
 
-  // Añadir nombre y menú a contenedor superior
-  topContainer.appendChild(authorEl);
-  topContainer.append(...createPostMenu(postId, postData));
-
-  // Ensamblar post
-  postDiv.appendChild(topContainer);
-  postDiv.appendChild(createPostDate(postData));
-
-  // Texto si existe y no vacío
-  if (postData.text && postData.text.trim() !== "") {
-    const textEl = document.createElement("div");
-    textEl.className = "post-text";
-    textEl.textContent = postData.text;
-    postDiv.appendChild(textEl);
-  }
-
+  // En las encuestas la pregunta ya aparece en el recuadro de votación.
+  if (postData.text?.trim() && postData.text.trim() !== postData.poll?.question?.trim())
+    postDiv.append(createPostText(postData.text));
   if (postData.video) appendPostVideo(postDiv, postId, postData);
 
   // Soporta publicaciones nuevas con varias fotos y las antiguas con un solo campo image.
@@ -68,18 +58,20 @@ export async function renderPost(postId, postData, target = elements.postsContai
       : postData.image
         ? [postData.image]
         : [];
-  if (imageUrls.length) postDiv.appendChild(createPostImages(imageUrls));
+  if (imageUrls.length) postDiv.append(createPostImages(imageUrls));
 
-  const reactionsArea = document.createElement("div");
-  reactionsArea.className = "post-reactions-area";
-  const reactionControl = document.createElement("div");
-  reactionControl.className = "post-reaction-control";
-  reactionControl.append(createReactionButton(postDiv, postId, postData));
-  const reactionsSummary = createReactionsSummary(postId, postData);
-  reactionsArea.append(reactionControl, reactionsSummary);
+  const reactionBar = createReactionBar(postDiv, postId, {
+    onComment: () => comments.focus(),
+    onShowComments: () => comments.toggle(),
+    onShare: () => sharePost(postId, postData),
+  });
 
-  // Comentarios: comments-system.js gestiona comentarios, menciones @ y respuestas.
-  renderCommentsSystem(postDiv, postId, reactionsArea, { showUserInfo, renderDisplayName });
+  // Comentarios, menciones @ y respuestas.
+  const comments = renderCommentsSystem(postDiv, postId, reactionBar, {
+    showUserInfo,
+    renderDisplayName,
+    onCount: (count) => postDiv.showCommentCount(count),
+  });
 
   target.appendChild(postDiv);
   if (postData.poll) mountPoll(postDiv, postData.poll);

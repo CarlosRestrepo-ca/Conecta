@@ -6,6 +6,8 @@ import {
   storyCardTimestamp,
   updateStoryCardThumbnail,
 } from "./tarjeta-historia.js";
+import { crearAvatar } from "../../nucleo/avatar.js";
+import { auth, onAuthStateChanged } from "../../nucleo/supabase/index.js";
 import { storyUploadZone } from "./editor.js";
 
 // Agrupa las tarjetas de historias por autor y mantiene al comienzo el acceso para crear una historia.
@@ -187,7 +189,8 @@ export function iniciarAgrupacion() {
     if (storyComposer) {
       storyComposer.id = "storyComposerPanel";
       storyComposer.classList.add("hidden");
-      storiesTraySection.appendChild(storyComposer);
+      // Va en body para que se abra como ventana sobre toda la app.
+      document.body.appendChild(storyComposer);
     }
 
     addStoryButton =
@@ -202,22 +205,15 @@ export function iniciarAgrupacion() {
     addStoryButton.setAttribute("aria-label", "Añadir una historia");
     addStoryButton.setAttribute("aria-expanded", "false");
     if (storyComposer) addStoryButton.setAttribute("aria-controls", storyComposer.id);
-    const addStoryIcon = document.createElement("img");
-    addStoryIcon.src = "./img/agregar-historia.webp";
-    addStoryIcon.alt = "";
-    addStoryIcon.addEventListener(
-      "error",
-      () => {
-        addStoryIcon.replaceWith(
-          Object.assign(document.createElement("span"), {
-            textContent: "+",
-            ariaHidden: "true",
-          }),
-        );
-      },
-      { once: true },
+    const photo = document.createElement("span");
+    photo.className = "hi-mi-foto";
+    const label = document.createElement("span");
+    label.className = "hi-crear";
+    label.textContent = "Crear historia";
+    addStoryButton.replaceChildren(photo, label);
+    onAuthStateChanged(auth, (user) =>
+      photo.replaceChildren(...(user ? [crearAvatar(user.uid, user.displayName || "")] : [])),
     );
-    addStoryButton.replaceChildren(addStoryIcon);
     if (addStoryButton.parentElement !== storiesTray) storiesTray.prepend(addStoryButton);
     addStoryButton.addEventListener("click", () => {
       if (!storyComposer) return;
@@ -284,20 +280,10 @@ export function iniciarAgrupacion() {
   #storiesTray { display: flex !important; flex-wrap: nowrap; align-items: stretch; gap: 10px; overflow-x: auto; }
   #storiesTray > [hidden] { display: none !important; }
   #storiesTray > .story-thumbnail-card { position: relative; isolation: isolate; overflow: hidden; flex: 0 0 88px; width: 88px !important; min-width: 88px; height: 132px !important; }
-  #storiesTray > .story-add-card { display: grid !important; order: -1; flex: 0 0 88px; place-items: center; width: 88px !important; min-width: 88px; height: 132px !important; margin: 0 !important; padding: 7px !important; overflow: hidden; border: 2px solid #2176ff !important; border-radius: 14px !important; background: #fff !important; box-shadow: 0 6px 16px rgba(33,118,255,.18); cursor: pointer; }
-  #storiesTray > .story-add-card { display: grid !important; visibility: visible !important; opacity: 1 !important; }
-  #storiesTray > .story-add-card img { display: block !important; visibility: visible !important; opacity: 1 !important; width: 100%; height: 100%; object-fit: contain; }
-  #storiesTray > .story-add-card > span { display: grid; place-items: center; width: 100%; height: 100%; color: #2176ff; font: 700 48px/1 Arial,sans-serif; }
-  #storiesTray > .story-add-card:focus-visible { outline: 3px solid rgba(33,118,255,.35); outline-offset: 2px; }
-  #storyComposerPanel:not(.hidden) { position: absolute !important; z-index: 100; top: 58px; left: 0; width: min(440px, calc(100vw - 24px)) !important; max-height: calc(100dvh - 180px); margin: 0 !important; overflow-y: auto !important; box-shadow: 0 18px 48px rgba(20,60,120,.25) !important; }
-  [data-theme="dark"] #storiesTray > .story-add-card { background: #203759 !important; border-color: #78aeff !important; }
   #storiesTray > .story-thumbnail-card > :not(.story-group-preview):not(.story-group-avatar):not(.story-group-count) { visibility: hidden !important; }
   #storiesTray .story-group-preview { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; overflow: hidden; padding: 9px; border-radius: inherit; background: linear-gradient(145deg,#183c75,#2176ff); color: #fff; font: 700 12px/1.25 Arial,sans-serif; text-align: center; overflow-wrap: anywhere; pointer-events: none; }
   #storiesTray .story-group-preview img, #storiesTray .story-group-preview video { width: 100%; height: 100%; object-fit: cover; }
   #storiesTray .story-group-author-name { position: absolute; z-index: 2; inset: auto 0 0; display: block; overflow: hidden; padding: 22px 8px 9px 52px; background: linear-gradient(transparent,rgba(0,0,0,.72)); color: #fff; font: 700 12px/1.2 Arial,sans-serif; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-  
-  #storiesTray .story-group-author-name { padding-left: 42px; font-size: 10px; }
-  
   #storiesTray > .has-story-group { position: relative; }
   #storiesTray .story-group-count { position: absolute; top: 5px; right: 5px; z-index: 4; display: grid; place-items: center; min-width: 23px; height: 23px; padding: 0 5px; border: 2px solid #fff; border-radius: 999px; background: linear-gradient(135deg,#2176ff,#7c3aed); color: #fff; font: 700 11px/1 Arial,sans-serif; box-shadow: 0 2px 8px rgba(12,35,75,.28); pointer-events: none; }
   .story-viewer-content.story-group-viewer { position: relative; }

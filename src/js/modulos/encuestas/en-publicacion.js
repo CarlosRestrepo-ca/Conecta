@@ -33,8 +33,16 @@ export async function mountPoll(postElement, suppliedPoll = null) {
       const voteButton = document.createElement("button");
       voteButton.type = "button";
       voteButton.className = "post-poll-option";
-      voteButton.textContent = `${option} · ${counts[index] || 0}${total ? ` (${Math.round(((counts[index] || 0) * 100) / total)}%)` : ""}`;
-      voteButton.disabled = Boolean(voters[communityState.activeUser?.uid]);
+      const percent = total ? Math.round(((counts[index] || 0) * 100) / total) : 0;
+      const label = document.createElement("span");
+      label.textContent = option;
+      const share = document.createElement("b");
+      share.textContent = `${percent}%`;
+      voteButton.append(label, share);
+      voteButton.style.setProperty("--parte", `${percent}%`);
+      const myVote = voters[communityState.activeUser?.uid];
+      voteButton.disabled = myVote !== undefined;
+      voteButton.classList.toggle("is-mine", myVote === index);
       voteButton.onclick = async () => {
         if (!communityState.activeUser) return alert("Inicia sesión para votar.");
         voteButton.disabled = true;
@@ -65,7 +73,10 @@ export async function mountPoll(postElement, suppliedPoll = null) {
     const totalLabel = document.createElement("small");
     totalLabel.textContent = `${total} votos`;
     box.appendChild(totalLabel);
-    postElement.appendChild(box);
+    // Antes de las reacciones y los comentarios.
+    const social = postElement.querySelector(".pb-social");
+    if (social) social.before(box);
+    else postElement.append(box);
   } catch (error) {
     postElement.dataset.pollLoaded = "";
     console.warn("No se pudo cargar encuesta", error);

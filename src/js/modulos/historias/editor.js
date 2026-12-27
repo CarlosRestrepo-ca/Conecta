@@ -43,8 +43,7 @@ export function updateStoryBackground(color) {
   });
   storyTextPanel?.style.setProperty("--story-background", color);
   if (storyText) {
-    storyText.style.setProperty("background-color", color, "important");
-    storyText.style.setProperty("color", getStoryTextColor(color), "important");
+    storyText.style.setProperty("--story-texto", getStoryTextColor(color));
   }
 }
 
@@ -53,6 +52,7 @@ export function clearStoryPreview({ clearInput = true } = {}) {
   storyPreviewUrl = "";
   storyPreviewContent?.replaceChildren();
   storyPreview?.classList.add("hidden");
+  storyForm?.classList.remove("con-archivo");
   storyFileValid = true;
   if (clearInput && storyFileInput) storyFileInput.value = "";
   if (storyPublishButton) {
@@ -63,7 +63,7 @@ export function clearStoryPreview({ clearInput = true } = {}) {
     );
   }
   if (storyMediaStatus) {
-    storyMediaStatus.textContent = "Puedes publicar texto, una foto o un video de hasta 30 segundos.";
+    storyMediaStatus.textContent = "Una foto, un video de hasta 30 segundos o un texto con color.";
     storyMediaStatus.classList.remove("is-error");
   }
 }
@@ -89,6 +89,7 @@ export function previewStoryFile(file) {
   }
 
   clearStoryPreview({ clearInput: false });
+  storyForm?.classList.add("con-archivo");
   storyFileValid = !file.type.startsWith("video/");
   storyPreviewUrl = URL.createObjectURL(file);
   const media = document.createElement(file.type.startsWith("video/") ? "video" : "img");

@@ -77,6 +77,7 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 | Archivo | Para qué sirve |
 | --- | --- |
 | `dialogos.js` | Traduce los avisos del navegador (alert, confirm y prompt). |
+| `traducciones-social.js` | Traducciones de publicaciones, historias y perfiles. |
 | `traducciones.js` | Diccionario español–inglés de la interfaz. |
 | `traductor.js` | Aplica el idioma elegido a la página, también al contenido nuevo. |
 
@@ -86,6 +87,7 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 | --- | --- |
 | `conexion.js` | Indica si el dispositivo tiene conexión. |
 | `deslizar-secciones.js` | Cambio de sección con la rueda o el desplazamiento lateral. |
+| `iconos.js` | Iconos de línea que comparten publicaciones, historias y perfiles. |
 | `instalar-app.js` | Instalación como aplicación (PWA) y registro del service worker. |
 | `logo.js` | Logo principal y su contador de avisos. |
 | `navegacion.js` | Cambio entre secciones y barra de navegación. |
@@ -272,18 +274,20 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 | `efectos-reaccion.js` | Animación y sonido al reaccionar. |
 | `enlace-directo.js` | Abre una publicación desde un enlace compartido o una notificación. |
 | `feed.js` | Lista de publicaciones en tiempo real con paginación. |
-| `partes.js` | Partes de una publicación: menú, fecha, video, imágenes y botón de reacción. |
+| `partes.js` | Partes de una publicación: menú, fecha, texto, video e imágenes. |
 | `publicacion.js` | Arma una publicación completa a partir de sus partes. |
-| `reacciones.js` | Selector, resumen y lista de reacciones. |
+| `reacciones.js` | Botones de reaccionar, comentar y compartir, y quién reaccionó. |
 
 ### Núcleo · `js/nucleo/`
 
 | Archivo | Para qué sirve |
 | --- | --- |
 | `archivos.js` | Valida y sube imágenes, videos y audios. |
+| `avatar.js` | Foto circular de una persona, o sus iniciales. |
 | `dom.js` | Ayudas para trabajar con los elementos de la página. |
 | `elementos.js` | Elementos de la página que usan varios módulos. |
 | `estado.js` | Estado compartido de la sesión y registro de escuchas en tiempo real por vista. |
+| `fechas.js` | Fechas cortas: "Hace 5 min", "Ayer" o "2 de octubre". |
 | `imagenes.js` | Imágenes por defecto y carga segura con reemplazo. |
 | `usuarios.js` | Consulta el nombre visible de una persona. |
 | `utilidades.js` | Funciones de texto y fechas sin estado, reutilizables en cualquier módulo. |
