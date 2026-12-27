@@ -104,7 +104,6 @@ self.addEventListener("fetch", (event) => {
 });
 
 // Muestra cada aviso con su propia etiqueta: los avisos nuevos no sustituyen a los anteriores.
-// Admite el formato de datos de las Cloud Functions (data) y el de notificación de FCM.
 self.addEventListener("push", (event) => {
   let data = {};
   if (event.data) {
@@ -115,23 +114,27 @@ self.addEventListener("push", (event) => {
     }
   }
 
-  const payload = data.data && typeof data.data === "object" ? data.data : data;
-  const notification = data.notification && typeof data.notification === "object" ? data.notification : {};
-  const title = String(notification.title || payload.title || "CONECTA");
-  const body = String(notification.body || payload.body || "");
-  const safeUrl = getSafeAppUrl(payload.url || data.url, "./");
-  const safeIcon = getSafeAppUrl(notification.icon || payload.icon || data.icon, "./icon.svg");
-  const tag = String(payload.tag || `conecta-${Date.now()}`);
+  const title = String(data.title || "CONECTA");
+  const body = String(data.body || "");
+  const safeUrl = getSafeAppUrl(data.url, "./");
+  const icon = getSafeAppUrl("./img/app-192.png");
+  const tag = String(data.tag || `conecta-${Date.now()}`);
 
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      icon: safeIcon,
-      badge: safeIcon,
-      tag,
-      renotify: true,
-      data: safeUrl,
-    }),
+    (async () => {
+      // Con CONECTA delante ya se ve la novedad en pantalla. Safari obliga a mostrar siempre el aviso.
+      const isSafari = /safari/i.test(navigator.userAgent) && !/chrom|android/i.test(navigator.userAgent);
+      const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
+      if (!isSafari && windows.some((client) => client.focused)) return;
+      await self.registration.showNotification(title, {
+        body,
+        icon,
+        badge: icon,
+        tag,
+        renotify: true,
+        data: safeUrl,
+      });
+    })(),
   );
 });
 
@@ -143,7 +146,8 @@ self.addEventListener("notificationclick", (event) => {
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if ("focus" in client) {
-          client.navigate?.(targetUrl).catch(() => {});
+          // La aplicación abierta va al lugar del aviso sin recargarse.
+          client.postMessage({ type: "abrir-aviso", url: targetUrl });
           return client.focus();
         }
       }

@@ -1,4 +1,4 @@
-// Muestra avisos del sistema con CONECTA en segundo plano.
+// Activa los avisos al entrar. Si el navegador no admite push, avisa mientras CONECTA siga abierta en segundo plano.
 import {
   auth,
   collection,
@@ -8,6 +8,7 @@ import {
   query,
   where,
 } from "../../nucleo/supabase/index.js";
+import { enablePush, pushSupported, pushTurnedOff } from "./push.js";
 
 let stopListening = null;
 const canNotify = () => "Notification" in window && Notification.permission === "granted";
@@ -15,9 +16,9 @@ async function showSystemNotification(id, data) {
   if (!canNotify() || document.visibilityState === "visible") return;
   const options = {
     body: String(data.message || data.text || "Tienes una nueva notificación.").slice(0, 160),
-    icon: "./icon.svg",
-    tag: `notif_${id}`,
-    data: data.postId ? `./#post_${data.postId}` : data.groupId ? "./#messages" : "./",
+    icon: "./img/app-192.png",
+    tag: `aviso_${id}`,
+    data: data.postId ? `./#post_${data.postId}` : data.groupId ? `./#grupo_${data.groupId}` : "./#avisos",
   };
   try {
     const registration = await navigator.serviceWorker?.getRegistration();
@@ -47,6 +48,16 @@ function listen(user) {
   );
 }
 
+async function activate(user) {
+  if (!pushSupported()) return listen(user);
+  try {
+    await enablePush();
+  } catch (error) {
+    listen(user);
+    throw error;
+  }
+}
+
 export function iniciarAvisosSistema() {
   window.enablePushNotifications = async () => {
     if (!("Notification" in window))
@@ -55,8 +66,18 @@ export function iniciarAvisosSistema() {
       return { ok: false, message: "Primero debes conceder el permiso de notificaciones." };
     const user = auth.currentUser;
     if (!user) return { ok: false, message: "Permiso concedido. Inicia sesión para recibir notificaciones." };
-    listen(user);
-    return { ok: true };
+    try {
+      await activate(user);
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
   };
-  onAuthStateChanged(auth, listen);
+  onAuthStateChanged(auth, (user) => {
+    window.dispatchEvent(new CustomEvent("conecta:sesion", { detail: Boolean(user) }));
+    stopListening?.();
+    stopListening = null;
+    if (!user || !canNotify() || pushTurnedOff()) return;
+    activate(user).catch((error) => console.warn("No se pudieron activar los avisos:", error));
+  });
 }

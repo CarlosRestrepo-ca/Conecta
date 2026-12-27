@@ -154,6 +154,15 @@ export const translations = {
   "No se pudo realizar la búsqueda.": "The search could not be completed.",
   "Error cargando usuarios.": "Error loading users.",
   "Inicia sesión para ver usuarios.": "Log in to see users.",
+  "🔔 Notificaciones": "🔔 Notifications",
+  "Avisos en este dispositivo": "Alerts on this device",
+  "Activa las notificaciones": "Turn on notifications",
+  "Entérate de mensajes, comentarios y solicitudes aunque CONECTA esté cerrada.":
+    "Get messages, comments and requests even when CONECTA is closed.",
+  "¡Listo! Este dispositivo recibirá los avisos de CONECTA.":
+    "Done! This device will receive CONECTA notifications.",
+  "Notificaciones activadas.": "Notifications turned on.",
+  "Notificaciones desactivadas en este dispositivo.": "Notifications turned off on this device.",
   "No hay nuevas notificaciones.": "No new notifications.",
   "Inicia sesión para ver notificaciones.": "Log in to see notifications.",
   "Error cargando conversaciones.": "Error loading conversations.",

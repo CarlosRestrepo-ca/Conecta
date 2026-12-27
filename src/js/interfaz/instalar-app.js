@@ -67,9 +67,11 @@ export function iniciarInstalacion() {
     /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
+  let hasSession = false;
   function hideInstallCard() {
     installCard?.remove();
     installCard = null;
+    if (hasSession) createNotificationCard();
   }
 
   function showInstallInstructions() {
@@ -188,7 +190,14 @@ export function iniciarInstalacion() {
 
   // Presenta la solicitud de permiso solo si el navegador admite notificaciones y aún no se decidió.
   function createNotificationCard() {
-    if (notificationCard || !window.isSecureContext || !("Notification" in window)) return;
+    if (
+      notificationCard ||
+      installCard ||
+      !hasSession ||
+      !window.isSecureContext ||
+      !("Notification" in window)
+    )
+      return;
     ensurePwaStyles();
     if (Notification.permission !== "default") return;
     try {
@@ -203,7 +212,7 @@ export function iniciarInstalacion() {
     const title = document.createElement("strong");
     title.textContent = "Activa las notificaciones";
     const status = document.createElement("p");
-    status.textContent = "Pulsa “Permitir” para solicitar autorización en este dispositivo.";
+    status.textContent = "Entérate de mensajes, comentarios y solicitudes aunque CONECTA esté cerrada.";
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
     copy.append(title, status);
@@ -237,11 +246,12 @@ export function iniciarInstalacion() {
           try {
             const result = await window.enablePushNotifications?.();
             status.textContent = result?.ok
-              ? "Este dispositivo quedó registrado para recibir notificaciones push."
+              ? "¡Listo! Este dispositivo recibirá los avisos de CONECTA."
               : result?.message ||
                 "Permiso concedido, pero no se pudo registrar este dispositivo para recibir notificaciones push.";
+            if (result?.ok) setTimeout(hideNotificationCard, 3500);
           } catch (error) {
-            console.warn("No se pudo activar FCM:", error);
+            console.warn("No se pudo activar el aviso push:", error);
             status.textContent =
               "Permiso concedido, pero no se pudo registrar este dispositivo para recibir notificaciones push.";
           }
@@ -309,9 +319,14 @@ export function iniciarInstalacion() {
     window.matchMedia(`(display-mode: ${mode})`).addEventListener?.("change", hideInstallCardIfStandalone);
   });
 
-  if (isStandalone()) {
-    createNotificationCard();
-  } else {
+  // El permiso de avisos se ofrece solo con la sesión iniciada y cuando no se muestra el aviso de instalación.
+  window.addEventListener("conecta:sesion", (event) => {
+    hasSession = event.detail;
+    if (hasSession) createNotificationCard();
+    else hideNotificationCard();
+  });
+
+  if (!isStandalone()) {
     // Respaldo: beforeinstallprompt no siempre llega (iOS, escritorio o criterios del navegador).
     // Si no llega, se muestra el aviso igualmente con instrucciones manuales.
     // Se muestra al entrar a la app; si el evento llega después, el botón lo usará.

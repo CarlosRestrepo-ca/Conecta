@@ -102,5 +102,37 @@ t('migrado',q(None,"insert into auth.users(email,raw_app_meta_data) values('z@gm
 t('anon no lee intentos',q(None,"set role anon; select * from private.login_attempts"),bad)
 t('auth no lee contadores',q(A,"select * from private.rate_counters"),bad)
 
+# Avisos push
+q(None,"update private.push_config set url='http://prueba', subject='https://prueba'")
+FCM='https://fcm.googleapis.com/fcm/send/'; K="'"+'B'*87+"','"+'c'*22+"'"
+save=lambda u,e:q(u,f"select public.push_save('{e}',{K})")
+def aviso(uid,n=1):
+    r=q(None,f"select coalesce(jsonb_agg(body order by id),'[]') from net.llamadas where body->'uids' ? '{uid}'"); q(None,"truncate net.llamadas"); return r
+t('push guarda A',save(A,FCM+'a'),good); t('push guarda B',save(B,FCM+'b'),good)
+t('push rechaza otra dirección',save(A,'https://10.0.0.1/x'),bad); t('push rechaza dominio falso',save(A,'https://fcm.googleapis.com.malo.com/x'),bad)
+t('push sin sesión',q(None,"set role anon; select public.push_public_key()"),bad)
+t('push claves ocultas',q(A,"select * from private.push_config"),bad); t('push trabajo oculto',q(A,"select public.push_job(array['x'])"),bad)
+t('push no borra ajenos',q(A,f"select public.push_remove('{FCM}b')")+q(None,"select count(*) from private.push_subscriptions"),lambda g:g.endswith('2'))
+aviso(A)
+ch='_'.join(sorted([A,B])); msg=lambda i,u,v,**d:dict(t='chat_messages',parent=ch,id=i,k='create',data=dict(sender=u,receiver=v,**d))
+t('push chat',c(B,msg('pm1',B,A,message='Hola'))+aviso(A),lambda g:'"Hola"' in g and '#chat_'+B in g)
+t('push audio',c(B,msg('pm2',B,A,message='',audio='https://x'))+aviso(A),lambda g:'Nota de voz' in g)
+t('push no a sí mismo',c(B,msg('pm3',B,A,message='x'))+aviso(B),lambda g:g.endswith('[]'))
+c(A,dict(t='posts',id='pp',k='create',data=dict(authorId=A,privacy='public',text='z',reactions={}))); aviso(A)
+pc=lambda i,u,**d:dict(t='post_comments',parent='pp',id=i,k='create',data=dict(authorId=u,**d))
+t('push comentario',c(B,pc('k1',B,text='Genial'))+aviso(A),lambda g:'Genial' in g and '#post_pp' in g)
+t('push reacción',c(B,up('posts','pp',S('reactions',{'x':[B]})))+aviso(A),lambda g:g.count('Reaccionó')==1)
+c(B,up('posts','pp',S('reactions',{}))); t('push reacción repetida',c(B,up('posts','pp',S('reactions',{'x':[B]})))+aviso(A),lambda g:g.endswith('[]'))
+t('push notificación',c(B,dict(t='notifications',id='pn',k='create',data={'userId':A,'from':B,'type':'mention','message':'te mencionó','postId':'pp'}))+aviso(A),lambda g:'te mencionó' in g)
+save(C,FCM+'c'); q(None,f"update public.users set data=data||'{{\"friendRequests\":[],\"friends\":[]}}' where id='{C}'"); aviso(C)
+t('push solicitud',c(B,up('users',C,S('friendRequests',[B])),up('users',B,S('sentFriendRequests',[C])))+aviso(C),lambda g:'solicitud de amistad' in g)
+t('push aceptada',c(C,up('users',C,S('friends',[B]),S('friendRequests',[])),up('users',B,S('friends',[A,C]),S('sentFriendRequests',[])))+aviso(B),lambda g:g.count('Aceptó')==1)
+q(None,f"insert into public.campus_groups(id,data) values('pg','{json.dumps({'name':'Redes','createdBy':A,'memberIds':[A,B,C]})}')")
+gm=lambda i,u,**d:dict(t='campus_group_messages',parent='pg',id=i,k='create',data=dict(authorId=u,authorName='x',**d))
+t('push grupo',c(A,gm('gm1',A,text='Reunión'))+aviso(B),lambda g:'Reunión' in g and 'Redes' in g and g.count(A)==0)
+q(None,f"insert into public.campus_group_messages(parent_id,id,data) values('pg','gm2','{json.dumps({'authorId':B,'text':'SECRETO','onlyForTutor':True,'allowedTutorIds':[A]})}')")
+t('push privado no se filtra',q(None,"select coalesce(string_agg(body::text,''),'nada') from net.llamadas"),lambda g:'SECRETO' not in g)
+q(None,"alter function net.http_post rename to http_roto"); t('si falla el aviso, el mensaje se envía',c(B,msg('pm9',B,A,message='y'))+q(None,"select count(*) from public.chat_messages where id='pm9'"),lambda g:g.endswith('1'))
+
 print('Fallos:',fallos)
 sys.exit(1 if fallos else 0)

@@ -1,6 +1,7 @@
 // Botón de cerrar sesión.
 import { elements } from "../../nucleo/elementos.js";
 import { getCurrentUser } from "../../nucleo/estado.js";
+import { disablePush } from "../notificaciones/push.js";
 import { auth, db, doc, serverTimestamp, signOut, updateDoc } from "../../nucleo/supabase/index.js";
 
 // Mantiene el botón reutilizable también cuando se inicia otra sesión sin recargar.
@@ -37,6 +38,8 @@ export function iniciarCerrarSesion() {
         });
       } catch {}
       if (generation !== logoutGeneration || auth.currentUser?.uid !== user.uid) return;
+      // Quien use después este dispositivo no debe recibir avisos de esta cuenta.
+      await disablePush().catch(() => {});
       await signOut(auth);
     } catch (error) {
       alert("No se pudo cerrar sesión: " + error.message);
