@@ -19,6 +19,7 @@ const userInfoName = document.getElementById("userInfoName");
 const userInfoUsername = document.getElementById("userInfoUsername");
 const userInfoEmail = document.getElementById("userInfoEmail");
 const userInfoTagline = document.getElementById("userInfoTagline");
+const profileTaglineCount = document.getElementById("profileTaglineCount");
 const defaultProfileTagline = "Comparte una frase sobre ti";
 let userInfoTaglineLoad = 0;
 async function showPublicProfileTagline() {
@@ -72,6 +73,11 @@ const userInfoObserver = new MutationObserver(() => {
 const defaultProfilePhoto = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="80" fill="#dceaff"/><circle cx="80" cy="59" r="29" fill="#7f9fc9"/><path d="M25 145c5-31 26-48 55-48s50 17 55 48" fill="#7f9fc9"/></svg>')}`;
 let profileUser = null;
 let profileLoadPending = false;
+function actualizarContador() {
+  if (profileTagline && profileTaglineCount)
+    profileTaglineCount.textContent = `${profileTagline.value.length}/123`;
+}
+
 async function showSavedProfilePhoto() {
   if (!profileUser || !profilePreview || profileLoadPending) return;
   profileLoadPending = true;
@@ -83,6 +89,7 @@ async function showSavedProfilePhoto() {
     const profileData = userData.profile || {};
     const tagline = String(userData.profileTagline || profileData.tagline || "").slice(0, 123);
     if (profileTagline) profileTagline.value = tagline;
+    actualizarContador();
     if (profileTaglineDisplay) profileTaglineDisplay.textContent = tagline || defaultProfileTagline;
     const photoUrl =
       profileData.photoURL ||
@@ -125,6 +132,7 @@ export function iniciarFrase() {
     };
   }
   profileTagline?.addEventListener("input", () => {
+    actualizarContador();
     if (profileTaglineDisplay) {
       profileTaglineDisplay.textContent = profileTagline.value.slice(0, 123) || defaultProfileTagline;
     }
@@ -143,7 +151,10 @@ export function iniciarFrase() {
     profileUser = user;
     if (user && !profileSection?.classList.contains("hidden")) showSavedProfilePhoto();
   });
-  profileSection?.addEventListener("transitionend", showSavedProfilePhoto);
+  // Solo la transición de la propia ventana: las de los campos no deben recargar lo que se está escribiendo.
+  profileSection?.addEventListener("transitionend", (event) => {
+    if (event.target === profileSection) showSavedProfilePhoto();
+  });
   document.getElementById("btnProfile")?.addEventListener("click", () => {
     setTimeout(showSavedProfilePhoto, 0);
   });

@@ -322,6 +322,14 @@ export const settingsTranslations = {
   "Comparte este enlace para invitar a otras personas a registrarse en CONECTA.":
     "Share this link to invite other people to sign up for CONECTA.",
   // Edición de perfil e información del perfil
+  "Editar perfil": "Edit profile",
+  "Gestiona tu información personal y académica": "Manage your personal and academic information",
+  "Sobre ti": "About you",
+  "Datos personales": "Personal details",
+  "Información académica": "Academic information",
+  "Nombre completo": "Full name",
+  "Frase personal": "Personal phrase",
+  "Foto nueva lista. Guarda el perfil para aplicarla.": "New photo ready. Save your profile to apply it.",
   "Comparte una frase sobre ti": "Share a phrase about yourself",
   "Tu frase personal (máximo 123 caracteres):": "Your personal phrase (maximum 123 characters):",
   "Escribe una frase que te represente": "Write a phrase that represents you",

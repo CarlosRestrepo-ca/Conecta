@@ -5,6 +5,22 @@ import { getCurrentUser } from "../../nucleo/estado.js";
 import { uploadFile } from "../../nucleo/archivos.js";
 import { db, doc, getDoc, updateDoc } from "../../nucleo/supabase/index.js";
 
+const nombreVisible = document.getElementById("profileNameDisplay");
+const estadoFoto = document.getElementById("profilePicStatus");
+let fotoTemporal = "";
+
+function mostrarNombre() {
+  if (nombreVisible) nombreVisible.textContent = elements.profileName.value.trim();
+}
+
+// Olvida la foto elegida que aún no se ha guardado.
+function limpiarFotoElegida() {
+  elements.profilePic.value = "";
+  if (estadoFoto) estadoFoto.hidden = true;
+  if (fotoTemporal) URL.revokeObjectURL(fotoTemporal);
+  fotoTemporal = "";
+}
+
 // Profile loading and saving
 export async function loadProfile() {
   const sessionUser = getCurrentUser();
@@ -15,7 +31,9 @@ export async function loadProfile() {
   const userData = userDoc.data();
   const profile = userData.profile || {};
 
+  limpiarFotoElegida();
   elements.profileName.value = profile.name || "";
+  mostrarNombre();
   elements.birthDate.value = profile.birthDate || "";
   elements.civilStatus.value = profile.civilStatus || "";
   elements.birthPlace.value = profile.birthPlace || "";
@@ -26,6 +44,18 @@ export async function loadProfile() {
 }
 
 export function iniciarMiPerfil() {
+  elements.profileName.addEventListener("input", mostrarNombre);
+
+  // Muestra la foto elegida antes de guardarla.
+  elements.profilePic.addEventListener("change", () => {
+    const file = elements.profilePic.files[0];
+    if (!file) return;
+    if (fotoTemporal) URL.revokeObjectURL(fotoTemporal);
+    fotoTemporal = URL.createObjectURL(file);
+    elements.profilePreview.src = fotoTemporal;
+    if (estadoFoto) estadoFoto.hidden = false;
+  });
+
   elements.profileForm.onsubmit = async (e) => {
     e.preventDefault();
     const sessionUser = getCurrentUser();
@@ -38,8 +68,11 @@ export function iniciarMiPerfil() {
     const career = elements.profileCareer.value.trim();
     const semester = elements.profileSemester.value;
     let photoUrl = "";
+    const botonGuardar = elements.profileForm.querySelector('button[type="submit"]');
 
     try {
+      botonGuardar.disabled = true;
+      botonGuardar.textContent = "Guardando…";
       if (elements.profilePic.files.length > 0) {
         const file = elements.profilePic.files[0];
         photoUrl = await uploadFile(file, "image");
@@ -60,6 +93,7 @@ export function iniciarMiPerfil() {
       };
 
       await updateDoc(userRef, { profile: updatedProfile });
+      limpiarFotoElegida();
 
       alert("Perfil actualizado.");
 
@@ -73,6 +107,9 @@ export function iniciarMiPerfil() {
       elements.profileSemester.value = updatedProfile.semester || "";
     } catch (e) {
       alert("Error guardando perfil: " + e.message);
+    } finally {
+      botonGuardar.disabled = false;
+      botonGuardar.textContent = "Guardar perfil";
     }
   };
 }

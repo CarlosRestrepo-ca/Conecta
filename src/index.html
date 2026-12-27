@@ -382,71 +382,123 @@
       <ul id="users"></ul>
     </section>
 
-<section id="profileSection" class="hidden" aria-label="Perfil de usuario" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: linear-gradient(135deg, #2176FF, #64b5f6); color: white; padding: 24px 16px 16px 16px; box-sizing: border-box; overflow-y: auto; z-index: 11000; display: flex; flex-direction: column; align-items: center; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; border-radius: 0; box-shadow: inset 0 0 30px rgba(0,0,0,0.3);">
-  <button id="closeProfileBtn" aria-label="Cerrar perfil" style="position: absolute; top: 16px; right: 16px; background: white; color: #2176FF; border: none; border-radius: 50%; width: 36px; height: 50px; font-size: 23px; font-weight: bold; line-height: 36px; text-align: center; cursor: pointer; user-select: none; box-shadow: 0 2px 8px rgba(0,0,0,0.2); transition: background-color 0.3s ease, color 0.3s ease; z-index: 12000;">×</button>
-                <h3 id="profileTaglineDisplay">Comparte una frase sobre ti</h3>
+<section id="profileSection" class="hidden" aria-label="Perfil de usuario">
+  <button id="closeProfileBtn" type="button" aria-label="Cerrar perfil">×</button>
   <form id="profileForm">
-    <label for="profileTagline">Tu frase personal (máximo 123 caracteres):
-      <input type="text" id="profileTagline" maxlength="123" autocomplete="off" placeholder="Escribe una frase que te represente" />
-    </label>
+    <div class="ep-portada">
+      <div>
+        <h2 class="ep-titulo">Editar perfil</h2>
+        <p class="ep-subtitulo">Gestiona tu información personal y académica</p>
+      </div>
+      <!-- Birrete decorativo de la portada -->
+      <svg class="ep-birrete" viewBox="0 0 200 150" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="epTapa" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5d95f5" /><stop offset=".45" stop-color="#1f4fae" /><stop offset="1" stop-color="#0c2560" />
+          </linearGradient>
+          <linearGradient id="epBase" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#0a1f52" /><stop offset=".35" stop-color="#2b61c9" /><stop offset="1" stop-color="#081a45" />
+          </linearGradient>
+          <linearGradient id="epOro" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffe9a3" /><stop offset=".5" stop-color="#f6b93b" /><stop offset="1" stop-color="#b87610" />
+          </linearGradient>
+        </defs>
+        <path d="M52 72v34c0 13 24 22 48 22s48-9 48-22V72z" fill="url(#epBase)" />
+        <path d="M8 56v7l92 42 92-42v-7z" fill="#071a48" />
+        <path d="M100 14 192 56 100 98 8 56z" fill="url(#epTapa)" />
+        <path d="M100 14 192 56M100 14 8 56" stroke="#a9ccff" stroke-width="1.5" fill="none" opacity=".8" />
+        <path d="M100 55 166 72v34" stroke="url(#epOro)" stroke-width="4" fill="none" stroke-linejoin="round" />
+        <ellipse cx="100" cy="55" rx="7" ry="4" fill="url(#epOro)" />
+        <circle cx="166" cy="107" r="6" fill="url(#epOro)" />
+        <path d="M161 111h10l4 27h-18z" fill="url(#epOro)" />
+      </svg>
+    </div>
 
-    <label for="profileName">Nombre completo:
-      <input type="text" id="profileName" autocomplete="off" />
-    </label>
+    <div class="ep-cuerpo">
+      <div class="ep-tarjeta ep-identidad">
+        <div class="ep-foto"><img id="profilePreview" alt="Vista previa foto perfil" /></div>
+        <div class="ep-resumen">
+          <p id="profileNameDisplay" class="ep-nombre"></p>
+          <p id="profileTaglineDisplay" class="ep-frase">Comparte una frase sobre ti</p>
+          <input type="file" id="profilePic" accept="image/*" />
+          <label for="profilePic" class="ep-cambiar-foto">Cambiar foto</label>
+          <p id="profilePicStatus" class="ep-estado-foto" role="status" hidden>Foto nueva lista. Guarda el perfil para aplicarla.</p>
+        </div>
+      </div>
 
-    <label for="profilePic">Foto de perfil:
-      <input type="file" id="profilePic" accept="image/*" />
-    </label>
-    <img id="profilePreview" alt="Vista previa foto perfil" />
-    
+      <div class="ep-tarjeta ep-datos">
+        <div class="ep-grupo" role="group" aria-labelledby="epSobreTi">
+          <h3 id="epSobreTi">Sobre ti</h3>
+          <div class="ep-campo ep-ancho">
+            <label for="profileName">Nombre completo</label>
+            <input type="text" id="profileName" class="ep-i-persona" autocomplete="off" />
+          </div>
+          <div class="ep-campo ep-ancho">
+            <div class="ep-fila">
+              <label for="profileTagline">Frase personal</label>
+              <span id="profileTaglineCount" class="ep-contador">0/123</span>
+            </div>
+            <input type="text" id="profileTagline" class="ep-i-frase" maxlength="123" autocomplete="off" placeholder="Escribe una frase que te represente" />
+          </div>
+        </div>
 
-    <label for="birthDate">Fecha de nacimiento:
-      <input type="date" id="birthDate" />
-    </label>
+        <div class="ep-grupo" role="group" aria-labelledby="epPersonales">
+          <h3 id="epPersonales">Datos personales</h3>
+          <div class="ep-campo">
+            <label for="birthDate">Fecha de nacimiento</label>
+            <input type="date" id="birthDate" class="ep-i-fecha" />
+          </div>
+          <div class="ep-campo">
+            <label for="civilStatus">Estado civil</label>
+            <select id="civilStatus" class="ep-i-corazon">
+              <option value="">Selecciona</option>
+              <option value="soltero">Soltero/a</option>
+              <option value="casado">Casado/a</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+          <div class="ep-campo ep-ancho">
+            <label for="birthPlace">Lugar de nacimiento</label>
+            <input type="text" id="birthPlace" class="ep-i-lugar" autocomplete="off" />
+          </div>
+        </div>
 
-    <label for="civilStatus">Estado civil:
-      <select id="civilStatus">
-        <option value="">Selecciona</option>
-        <option value="soltero">Soltero/a</option>
-        <option value="casado">Casado/a</option>
-        <option value="otro">Otro</option>
-      </select>
-    </label>
+        <div class="ep-grupo" role="group" aria-labelledby="epAcademica">
+          <h3 id="epAcademica">Información académica</h3>
+          <div class="ep-campo">
+            <label for="profileCareer">Carrera</label>
+            <select id="profileCareer" class="ep-i-carrera">
+              <option value="">Selecciona</option>
+              <option value="Administración de empresas">Administración de empresas</option>
+              <option value="Administración de Servicios de Salud">Administración de Servicios de Salud</option>
+              <option value="Ingeniería de Software">Ingeniería de Software</option>
+              <option value="Técnico Profesional en Operación Turística">Técnico Profesional en Operación Turística</option>
+            </select>
+          </div>
+          <div class="ep-campo">
+            <label for="profileSemester">Semestre</label>
+            <select id="profileSemester" class="ep-i-semestre">
+              <option value="">Selecciona</option>
+              <option value="I Semestre">I Semestre</option>
+              <option value="II Semestre">II Semestre</option>
+              <option value="III Semestre">III Semestre</option>
+              <option value="IV Semestre">IV Semestre</option>
+              <option value="V Semestre">V Semestre</option>
+              <option value="VI Semestre">VI Semestre</option>
+              <option value="VII Semestre">VII Semestre</option>
+              <option value="VIII Semestre">VIII Semestre</option>
+              <option value="IX Semestre">IX Semestre</option>
+              <option value="X Semestre">X Semestre</option>
+            </select>
+          </div>
+        </div>
 
-        <label for="profileCareer">Carrera:
-      <select id="profileCareer">
-        <option value="">Selecciona</option>
-        <option value="Administración de empresas">Administración de empresas</option>
-        <option value="Administración de Servicios de Salud">Administración de Servicios de Salud</option>
-        <option value="Ingeniería de Software">Ingeniería de Software</option>
-        <option value="Técnico Profesional en Operación Turística">Técnico Profesional en Operación Turística</option>
-      </select>
-    </label>
-
-    <label for="profileSemester">Semestre:
-      <select id="profileSemester">
-        <option value="">Selecciona</option>
-        <option value="I Semestre">I Semestre</option>
-        <option value="II Semestre">II Semestre</option>
-        <option value="III Semestre">III Semestre</option>
-        <option value="IV Semestre">IV Semestre</option>
-        <option value="V Semestre">V Semestre</option>
-        <option value="VI Semestre">VI Semestre</option>
-        <option value="VII Semestre">VII Semestre</option>
-        <option value="VIII Semestre">VIII Semestre</option>
-        <option value="IX Semestre">IX Semestre</option>
-        <option value="X Semestre">X Semestre</option>
-      </select>
-    </label>
-
-    <label for="birthPlace">Lugar de nacimiento:
-      <input type="text" id="birthPlace" autocomplete="off" />
-    </label>
-
-    <button type="submit">Guardar perfil</button>
+        <div class="ep-acciones">
+          <button type="submit">Guardar perfil</button>
+        </div>
+      </div>
+    </div>
   </form>
-
-
 </section>
 
 
