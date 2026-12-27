@@ -16,16 +16,17 @@ export function renderShortcuts(list) {
   }
   list.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "es"));
   box.hidden = false;
-  box.append(el("p", "cipaui-shortcuts-title", "Mis CIPAS"));
   list.forEach((cipaItem) => {
-    const link = el("button", "cipaui-shortcut");
+    const link = el("button", "chat-row");
     link.type = "button";
     link.title = `Abrir chat de la CIPAS ${cipaItem.name || ""}`;
-    link.append(
-      el("span", "cipaui-shortcut-icon", "🤝"),
-      el("span", "cipaui-shortcut-name", cipaItem.name || "CIPAS"),
-      el("small", "cipaui-shortcut-meta", `${(cipaItem.memberIds || []).length} integrantes · Chat`),
+    const count = (cipaItem.memberIds || []).length;
+    const text = el("span", "chat-row-text");
+    text.append(
+      el("strong", "chat-row-name", cipaItem.name || "CIPAS"),
+      el("small", "chat-row-meta", `${count} integrante${count === 1 ? "" : "s"}`),
     );
+    link.append(el("span", "chat-row-avatar is-cipas", "🤝"), text, el("span", "chat-row-tag", "CIPAS"));
     link.onclick = () => openCipaChatShortcut(cipaItem.id);
     box.append(link);
   });
@@ -48,5 +49,5 @@ function openCipaChatShortcut(cipaId) {
   const body = $("cipasBody");
   if (!toggleButton || !body) return;
   if (body.hidden) toggleButton.click();
-  setTimeout(() => openChat(cipaId), 60);
+  setTimeout(() => openChat(cipaId, { fromMessages: true }), 60);
 }

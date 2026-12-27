@@ -250,3 +250,15 @@
     box-shadow: none !important;
   }
 }
+
+/* Sin resultados que mostrar, la lista no deja una franja vacía. */
+#desktopSearch .global-search-results:empty {
+  display: none;
+}
+
+/* Con los logos a la vista y poco ancho, el buscador se estrecha para no taparlos. */
+@media (min-width: 1161px) and (max-width: 1420px) {
+  header > .brand-area > #desktopSearch {
+    width: calc(290px + (100vw - 1161px) * 0.5) !important;
+  }
+}

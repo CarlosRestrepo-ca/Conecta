@@ -1,0 +1,384 @@
+/* Ventana de Grupos de CIPAS: cabecera en una fila, creación plegada y tarjetas como las de Grupos. */
+#cipasWindow .cipas-window-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 6px 12px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #dbe7f6;
+  background: #fff;
+  box-shadow: none;
+}
+#cipasWindow .cipas-window-back {
+  display: grid !important;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: #1d6bf0;
+  resize: none;
+}
+#cipasWindow .cipas-window-back:hover {
+  background: #edf5ff;
+}
+#cipasWindow .cipas-window-back svg {
+  width: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cipas-window-heading {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  text-align: left;
+}
+#cipasWindow .cipas-window-title {
+  color: #17233c;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.cipas-window-heading small {
+  overflow: hidden;
+  color: #52627d;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#cipasWindow:not(.is-chat-open) .cipas-window-content > .cipas-body {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+#cipasWindow .cipas-intro {
+  margin: 0 0 12px;
+  color: #45556f;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#cipasWindow .cipas-intro b {
+  color: #17233c;
+}
+#cipasWindow .cipas-status:not(:empty) {
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #e4effe;
+  color: #1557c0;
+  font-size: 14px;
+}
+#cipasWindow .cipas-status.is-error:not(:empty) {
+  background: #fdecee;
+  color: #b42331;
+}
+#cipasWindow #cipasListView [hidden] {
+  display: none !important;
+}
+#cipasWindow #cipasListView :is(button, input) {
+  margin: 0;
+  resize: none;
+}
+#cipasWindow .cipas-create-toggle {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #b9d1f7;
+  border-radius: 13px;
+  background: #fff;
+  color: #1557c0;
+  font-size: 15px;
+  font-weight: 700;
+}
+#cipasWindow .cipas-create-toggle::before {
+  content: "+ ";
+}
+#cipasWindow .cipas-create-toggle:hover {
+  background: #edf5ff;
+}
+#cipasWindow .cipaui-create-form {
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #cfe0fb;
+  border-radius: 16px;
+  background: #fff;
+}
+#cipasWindow .cipaui-create-form label {
+  display: grid;
+  gap: 6px;
+  color: #33425c;
+  font-size: 14px;
+  font-weight: 700;
+}
+#cipasWindow #cipasListView input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #c9d7ea;
+  border-radius: 13px;
+  background: #fff;
+  color: #17233c;
+  font-size: 16px;
+}
+#cipasWindow #cipasListView input:focus-visible {
+  border-color: #2176ff;
+  box-shadow: 0 0 0 4px rgba(33, 118, 255, 0.16);
+}
+.cipas-form-actions {
+  display: flex;
+  gap: 8px;
+}
+#cipasWindow .cipas-form-actions button {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 13px;
+  background: #1d6bf0;
+  color: #fff;
+  font-size: 15px;
+}
+#cipasWindow .cipas-form-actions .is-secondary {
+  background: #e3ecf9;
+  color: #24508f;
+}
+#cipasWindow .cipas-list {
+  gap: 10px;
+  margin-top: 4px;
+}
+#cipasWindow .cipas-list-title {
+  margin: 14px 4px 0;
+  color: #52627d;
+  font-size: 13px;
+  font-weight: 700;
+}
+#cipasWindow .cipas-empty {
+  margin: 12px 0 0;
+  padding: 26px 18px;
+  border: 1px dashed #c5d6ee;
+  border-radius: 14px;
+  color: #52627d;
+  font-size: 14px;
+}
+#cipasWindow .cipaui-card {
+  gap: 11px;
+  padding: 14px;
+  border: 1px solid #dbe7f6;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: none;
+}
+#cipasWindow .cipaui-card-head {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+.cipaui-heading {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+#cipasWindow .cipaui-name {
+  color: #17233c;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+#cipasWindow .cipaui-meta,
+#cipasWindow .cipaui-members {
+  color: #52627d;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#cipasWindow .cipaui-options {
+  flex: 0 0 40px;
+  align-self: flex-start;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 12px;
+  background: #edf5ff;
+  color: #1557c0;
+  font-size: 20px;
+}
+#cipasWindow .cipaui-count {
+  align-items: center;
+  color: #17233c;
+  font-size: 14px;
+}
+#cipasWindow .cipaui-chip {
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cipaui-seats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.cipaui-seats i {
+  height: 7px;
+  border-radius: 99px;
+  background: #dbe5f3;
+}
+.cipaui-seats i.is-extra {
+  background: #ebf1f9;
+}
+.cipaui-seats i.is-taken {
+  background: #1d6bf0;
+}
+#cipasWindow .cipaui-btn {
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #e3ecf9;
+  color: #24508f;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: none;
+}
+#cipasWindow .cipaui-btn:disabled {
+  opacity: 0.7;
+}
+#cipasWindow .cipaui-btn-primary {
+  background: #1d6bf0;
+  color: #fff;
+}
+#cipasWindow .cipaui-btn-primary:hover:not(:disabled) {
+  background: #1557c0;
+}
+#cipasWindow .cipaui-btn-notice {
+  background: #fff0d1;
+  color: #7a4a00;
+}
+#cipasWindow .cipaui-btn-danger {
+  background: #fdecee;
+  color: #b42331;
+}
+#cipasWindow .cipaui-manage,
+#cipasWindow .cipaui-members-view {
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #dbe7f6;
+  border-radius: 13px;
+  background: #f7faff;
+}
+#cipasWindow .cipaui-subtitle {
+  margin: 0;
+  color: #33425c;
+  font-size: 14px;
+}
+#cipasWindow .cipaui-row {
+  gap: 8px;
+}
+#cipasWindow .cipaui-row-name {
+  flex: 1 1 130px;
+  font-size: 14px;
+}
+#cipasWindow .cipaui-row .cipaui-btn {
+  flex: 0 0 auto;
+}
+#cipasWindow .cipaui-manage .cipaui-muted {
+  margin: 0;
+  text-align: left;
+}
+
+/* Celular: la lista se desplaza dentro de la ventana. */
+@media (max-width: 720px) {
+  #cipasWindow:not(.is-chat-open) .cipas-window-content {
+    padding: 12px 12px 0;
+  }
+  #cipasWindow #cipasListView {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #cipasWindow .cipaui-row-name {
+    flex-basis: 100%;
+  }
+  #cipasWindow .cipaui-row .cipaui-btn {
+    flex: 1 1 0;
+  }
+}
+
+[data-theme="dark"] #cipasWindow .cipas-window-header {
+  border-color: #2f4a70;
+  background: #14233b;
+}
+[data-theme="dark"]
+  #cipasWindow
+  :is(.cipas-window-title, .cipas-intro b, .cipaui-name, .cipaui-count, .cipaui-subtitle) {
+  color: #f2f6ff;
+}
+[data-theme="dark"]
+  #cipasWindow
+  :is(
+    .cipas-window-heading small,
+    .cipas-intro,
+    .cipas-list-title,
+    .cipas-empty,
+    .cipaui-meta,
+    .cipaui-members
+  ) {
+  color: #b9c9e4;
+}
+[data-theme="dark"] #cipasWindow .cipas-window-back {
+  color: #9cc5ff;
+}
+[data-theme="dark"] #cipasWindow .cipas-window-back:hover {
+  background: #263f68;
+}
+[data-theme="dark"] #cipasWindow :is(.cipas-create-toggle, .cipaui-create-form, .cipaui-card) {
+  border-color: #3a5880;
+  background: #1a2d4b;
+  color: #cfe2ff;
+}
+[data-theme="dark"] #cipasWindow .cipaui-create-form label {
+  color: #d8e4f7;
+}
+[data-theme="dark"] #cipasWindow #cipasListView input {
+  border-color: #405a80;
+  background: #0f1c31;
+  color: #f2f6ff;
+}
+[data-theme="dark"] #cipasWindow :is(.cipaui-manage, .cipaui-members-view) {
+  border-color: #3a5880;
+  background: #14233b;
+}
+[data-theme="dark"]
+  #cipasWindow
+  :is(
+    .cipaui-options,
+    .cipas-form-actions .is-secondary,
+    .cipaui-btn:not(.cipaui-btn-primary, .cipaui-btn-danger, .cipaui-btn-notice)
+  ) {
+  background: #263f68;
+  color: #d8e7ff;
+}
+[data-theme="dark"] #cipasWindow .cipaui-btn-danger {
+  background: #4a2431;
+  color: #ffb6c4;
+}
+[data-theme="dark"] #cipasWindow .cipas-status:not(.is-error, :empty) {
+  background: #1f3659;
+  color: #b9d5ff;
+}
+[data-theme="dark"] .cipaui-seats i:not(.is-taken) {
+  background: #34496b;
+}
+[data-theme="dark"] .cipaui-seats i.is-taken {
+  background: #5b9bff;
+}

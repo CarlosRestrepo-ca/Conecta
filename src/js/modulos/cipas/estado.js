@@ -18,6 +18,7 @@ export const cipasState = {
   chatUnsubscribe: null,
   chatCipaId: null,
   chatId: null,
+  openedFromMessages: false, // el chat se abrió desde "Mis CIPAS": al volver se regresa a Mensajes
   isTutor: false, // tutor verificado: solo ve CIPAS e integrantes
   viewingMembersId: null, // CIPAS cuya lista de integrantes está desplegada (vista de tutor)
   unsubscribeShortcuts: null, // CIPAS en los que el usuario es integrante (accesos en Mensajes)

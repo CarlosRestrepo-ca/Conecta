@@ -45,7 +45,7 @@ export async function syncNotificationsWithDatabase() {
 
     const postsCol = collection(db, "posts");
     // Limita la sincronización al historial reciente para evitar recorridos sin tope.
-    const userPostsQ = query(postsCol, where("authorId", "==", uid), limit(20));
+    const userPostsQ = query(postsCol, where("authorId", "==", uid), orderBy("timestamp", "desc"), limit(20));
     const userPostsSnap = await getDocs(userPostsQ);
     const postsWithComments = await Promise.all(
       userPostsSnap.docs.map(async (postDoc) => ({
@@ -115,7 +115,12 @@ export async function syncNotificationsWithDatabase() {
 
     // Notificaciones directas (menciones, respuestas a comentarios y otras).
     const directNotifsSnap = await getDocs(
-      query(collection(db, "notifications"), where("userId", "==", uid), limit(50)),
+      query(
+        collection(db, "notifications"),
+        where("userId", "==", uid),
+        orderBy("createdAt", "desc"),
+        limit(50),
+      ),
     );
     directNotifsSnap.forEach((notifDoc) => {
       const data = notifDoc.data();

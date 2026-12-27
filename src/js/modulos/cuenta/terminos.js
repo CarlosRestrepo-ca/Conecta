@@ -9,6 +9,7 @@ import { stopRealtimeNotificationListeners } from "../notificaciones/tiempo-real
 import { setNotificationBadge } from "../notificaciones/notificaciones.js";
 import { stopPostsListener } from "../publicaciones/feed.js";
 import { TERMS_TEXT } from "./terminos-texto.js";
+import { openGuideIfNeeded } from "./primer-ingreso.js";
 import { hideAuthScreen, showAuthScreen } from "./pantalla-acceso.js";
 
 // Renderiza el contenido de los términos en el idioma activo con secciones, casilla y botón.
@@ -124,6 +125,7 @@ export function iniciarTerminos() {
       termsModal.style.display = "none";
       // Permite activar la aplicación normalmente
       activateTab("home");
+      openGuideIfNeeded();
     } catch (e) {
       alert("Error guardando aceptación: " + e.message);
     }
@@ -151,11 +153,14 @@ export function iniciarTerminos() {
         termsModal.style.display = "none";
         elements.app.style.display = "flex";
         activateTab("home");
+        openGuideIfNeeded();
       }
 
       // Resto código ya existente...
     } else {
       setCurrentUser(null);
+      document.getElementById("welcomeGuide")?.close();
+      document.getElementById("usageGuide")?.close();
       stopUnreadMessageListeners();
       stopRealtimeNotificationListeners();
       showAuthScreen();

@@ -47,10 +47,14 @@ export async function loadEvents() {
   if (!communityState.activeUser || !list) return;
   list.replaceChildren();
   try {
-    const snap = await getDocs(query(collection(db, "campusEvents"), orderBy("startsAt", "asc"), limit(40)));
+    const snap = await getDocs(
+      query(collection(db, "campusEvents"), orderBy("startsAt", "desc"), limit(200)),
+    );
+    // Llegan del más lejano al más antiguo: así los eventos pasados no ocupan el sitio de los próximos.
     const upcoming = snap.docs
       .map((item) => ({ id: item.id, ...item.data() }))
-      .filter((item) => item.startsAt?.toMillis?.() > Date.now());
+      .filter((item) => item.startsAt?.toMillis?.() > Date.now())
+      .reverse();
     if (!upcoming.length) return appendEmpty(list, "No hay próximos eventos.");
     upcoming.forEach((item) => {
       const card = document.createElement("article");

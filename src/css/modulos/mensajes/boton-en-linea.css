@@ -62,7 +62,7 @@
   height: 22px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #e63946;
+  background: #15803d;
   color: #fff;
   font:
     700 12px/22px system-ui,
@@ -71,8 +71,10 @@
   box-shadow: 0 0 0 2px #fff;
 }
 
-.online-fab.is-empty .online-fab-count {
-  background: #64748b;
+/* Verde: indica personas en línea, no mensajes sin leer. Sin nadie conectado no se muestra. */
+.online-fab.is-empty .online-fab-count,
+.online-fab.is-empty .online-fab-dot {
+  display: none;
 }
 
 @keyframes online-fab-pulse {

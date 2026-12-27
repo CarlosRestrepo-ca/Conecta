@@ -16,7 +16,7 @@ export async function showActiveStatusSettings() {
     try {
       await updateDoc(doc(db, "users", getCurrentUser().uid), {
         activeStatus,
-        online: activeStatus ? Boolean(data.online) : false,
+        online: activeStatus,
       });
       elements.activeStatusSummary.textContent = activeStatus
         ? "Visible para tus amigos"

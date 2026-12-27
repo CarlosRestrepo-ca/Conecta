@@ -1,0 +1,102 @@
+/* Distribución de Mensajes en computador, aviso sin conversación abierta e historial de grupos. */
+.load-more-button {
+  display: block;
+  margin: 12px auto;
+  padding: 8px 16px;
+}
+.load-more-button[hidden] {
+  display: none;
+}
+
+.older-messages-button {
+  display: block;
+  flex: 0 0 auto;
+  align-self: center;
+  width: auto;
+  margin: 4px auto 12px;
+  padding: 8px 16px;
+  border: 1px solid #cfe0fb;
+  border-radius: 999px;
+  background: #edf5ff;
+  color: #1557c0;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  resize: none;
+}
+.older-messages-button:hover {
+  background: #dceaff;
+}
+[data-theme="dark"] .older-messages-button {
+  border-color: #40577e;
+  background: #263f68;
+  color: #b9d5ff;
+}
+
+@media (min-width: 721px) {
+  /* Sin conversación abierta se muestra un aviso en lugar de un formulario que no sirve. */
+  #messagesSection #chatWindow[hidden] > * {
+    display: none !important;
+  }
+  #messagesSection #chatWindow[hidden] {
+    align-items: center;
+    justify-content: center;
+  }
+  #messagesSection #chatWindow[hidden]::before {
+    content: "💬";
+    font-size: 46px;
+  }
+  #messagesSection #chatWindow[hidden]::after {
+    content: "Elige una conversación para empezar a chatear";
+    max-width: 260px;
+    margin-top: 10px;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+  }
+  html[lang^="en"] #messagesSection #chatWindow[hidden]::after {
+    content: "Choose a conversation to start chatting";
+  }
+  [data-theme="dark"] #messagesSection #chatWindow[hidden]::after {
+    color: #b9c9e4;
+  }
+}
+
+/* Cabeceras de los chats de grupo: son <header> y aquí se anulan los estilos generales del encabezado de la aplicación. */
+#messagesSection.group-chat-open .group-chat-panel > .group-chat-header,
+#cipaChatView > .cipaui-chat-header {
+  position: relative !important;
+  top: auto !important;
+  z-index: 1 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  height: auto !important;
+  min-height: 60px !important;
+  padding: 10px 16px !important;
+  box-sizing: border-box;
+  overflow: visible !important;
+  color: #17233c !important;
+  text-align: left !important;
+}
+#messagesSection.group-chat-open .group-chat-title {
+  margin: 0;
+  color: #17233c !important;
+  font-size: 18px;
+  font-weight: 700;
+}
+[data-theme="dark"] #messagesSection.group-chat-open .group-chat-panel > .group-chat-header,
+[data-theme="dark"] #messagesSection.group-chat-open .group-chat-title,
+[data-theme="dark"] #cipaChatView > .cipaui-chat-header {
+  color: #f2f6ff !important;
+}
+
+/* Sin actividad reciente: gris, no rojo, porque no es un error. */
+.conversation-status.offline {
+  background: #a3b1c6 !important;
+  box-shadow: none !important;
+}

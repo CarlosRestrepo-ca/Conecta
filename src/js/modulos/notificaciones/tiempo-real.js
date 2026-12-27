@@ -1,6 +1,15 @@
 // Actualiza las notificaciones cuando ocurre algo nuevo.
 import { getCurrentUser } from "../../nucleo/estado.js";
-import { collection, db, doc, limit, onSnapshot, query, where } from "../../nucleo/supabase/index.js";
+import {
+  collection,
+  db,
+  doc,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  where,
+} from "../../nucleo/supabase/index.js";
 import { syncNotificationsWithDatabase } from "./notificaciones.js";
 
 export const tiempoRealState = {
@@ -38,19 +47,36 @@ export function startRealtimeNotificationListeners() {
   notificationRealtimeUserId = sessionUser.uid;
   tiempoRealState.realtimeNotificationBaselineReady = false;
   const listeningUid = sessionUser.uid;
+  // De la propia cuenta solo interesan las solicitudes: el resto (como la presencia) cambia a menudo.
+  let knownRequests = null;
   notificationRealtimeUnsubscribers.push(
-    onSnapshot(doc(db, "users", listeningUid), scheduleRealtimeNotificationSync),
+    onSnapshot(doc(db, "users", listeningUid), (snapshot) => {
+      const requests = JSON.stringify(snapshot.data()?.friendRequests || []);
+      if (requests === knownRequests) return;
+      knownRequests = requests;
+      scheduleRealtimeNotificationSync();
+    }),
   );
   // Menciones y respuestas llegan como documentos en notifications: escuchar en tiempo real.
   notificationRealtimeUnsubscribers.push(
     onSnapshot(
-      query(collection(db, "notifications"), where("userId", "==", listeningUid), limit(50)),
+      query(
+        collection(db, "notifications"),
+        where("userId", "==", listeningUid),
+        orderBy("createdAt", "desc"),
+        limit(50),
+      ),
       scheduleRealtimeNotificationSync,
     ),
   );
   notificationRealtimeUnsubscribers.push(
     onSnapshot(
-      query(collection(db, "posts"), where("authorId", "==", listeningUid), limit(20)),
+      query(
+        collection(db, "posts"),
+        where("authorId", "==", listeningUid),
+        orderBy("timestamp", "desc"),
+        limit(20),
+      ),
       (snapshot) => {
         const currentPostIds = new Set(snapshot.docs.map((postDoc) => postDoc.id));
         notificationCommentUnsubscribers.forEach((unsubscribe, postId) => {

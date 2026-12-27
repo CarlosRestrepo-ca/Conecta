@@ -2,6 +2,7 @@
 import { updateLogoBadge } from "../../interfaz/logo.js";
 import { elements } from "../../nucleo/elementos.js";
 import { getCurrentUser } from "../../nucleo/estado.js";
+import { isOnline } from "../../nucleo/presencia.js";
 import { normalizeSearchText } from "../../nucleo/utilidades.js";
 import {
   collection,
@@ -15,6 +16,7 @@ import {
   query,
   where,
 } from "../../nucleo/supabase/index.js";
+import { avatarColor, initialsOf } from "../grupos/personas.js";
 import { renderDisplayName } from "../perfil/insignias.js";
 import { openChat } from "./chat.js";
 import { noLeidosState, setMessagesBadge } from "./no-leidos.js";
@@ -86,6 +88,16 @@ function getConversationPreview(message) {
   return `${message.sender === getCurrentUser()?.uid ? "Tú: " : ""}${content}`;
 }
 
+// Hora si es de hoy, "Ayer" o fecha corta.
+function shortDate(timestamp) {
+  const date = timestamp?.toDate?.();
+  if (!date) return "";
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / 86400000);
+  if (days <= 0) return date.toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" });
+  if (days === 1) return "Ayer";
+  return date.toLocaleDateString("es-CO", { day: "numeric", month: "short" });
+}
+
 // Cada render recibe un id; solo el más reciente escribe en la lista, así las pulsaciones repetidas no duplican conversaciones.
 let conversationsRenderId = 0;
 // Botón de una conversación: nombre, vista previa, estado y mensajes sin leer.
@@ -95,32 +107,8 @@ function createConversationButton(friendId, userData, lastMessage) {
   const btn = document.createElement("button");
   btn.dataset.uid = friendId;
   btn.title = `Abrir chat con ${name}`;
-  btn.style.whiteSpace = "nowrap";
-  btn.style.fontWeight = "600";
-  btn.style.marginBottom = "8px";
-  btn.style.backgroundColor = "#d0e2ff";
-  btn.style.color = "#2176FF";
-  btn.style.border = "1px solid #2176FF";
-  btn.style.borderRadius = "12px";
-  btn.style.padding = "10px 20px";
-  btn.style.cursor = "pointer";
-  btn.style.userSelect = "none";
-  btn.style.display = "flex";
-  btn.style.alignItems = "center";
-  btn.style.justifyContent = "space-between";
-  btn.style.boxShadow = "0 2px 5px rgba(33, 118, 255, 0.2)";
-  btn.style.transition = "background-color 0.3s ease";
-
-  btn.onmouseenter = () => {
-    btn.style.backgroundColor = "#2176FF";
-    btn.style.color = "white";
-    btn.style.boxShadow = "0 4px 15px rgba(33, 118, 255, 0.5)";
-  };
-  btn.onmouseleave = () => {
-    btn.style.backgroundColor = "#d0e2ff";
-    btn.style.color = "#2176FF";
-    btn.style.boxShadow = "0 2px 5px rgba(33, 118, 255, 0.2)";
-  };
+  btn.type = "button";
+  btn.className = "chat-row";
 
   // Nombre horizontal, icono de verificación al final y vista previa debajo.
   const personHeader = document.createElement("span");
@@ -135,9 +123,10 @@ function createConversationButton(friendId, userData, lastMessage) {
   const status = document.createElement("span");
   status.className = "conversation-status";
   if (userData.activeStatus !== false) {
-    status.classList.add(userData.online ? "online" : "offline");
-    status.title = userData.online ? "Activo" : "No activo";
-    status.setAttribute("aria-label", userData.online ? "Activo" : "No activo");
+    const active = isOnline(userData);
+    status.classList.add(active ? "online" : "offline");
+    status.title = active ? "Activo" : "No activo";
+    status.setAttribute("aria-label", active ? "Activo" : "No activo");
   } else {
     status.classList.add("status-hidden");
     status.setAttribute("aria-hidden", "true");
@@ -146,22 +135,35 @@ function createConversationButton(friendId, userData, lastMessage) {
   const conversationText = document.createElement("span");
   conversationText.className = "conversation-text";
   conversationText.append(personHeader, preview);
-  btn.append(status, conversationText);
+
+  // Foto o iniciales, con el punto de actividad encima.
+  const avatar = document.createElement("span");
+  avatar.className = "chat-row-avatar";
+  avatar.dataset.noTranslate = "";
+  avatar.style.background = avatarColor(friendId);
+  avatar.textContent = initialsOf(name);
+  if (userData.profile?.photo) {
+    const photo = document.createElement("img");
+    photo.alt = "";
+    photo.loading = "lazy";
+    photo.onerror = () => photo.remove();
+    photo.src = userData.profile.photo;
+    avatar.appendChild(photo);
+  }
+  avatar.appendChild(status);
+
+  const side = document.createElement("span");
+  side.className = "chat-row-side";
+  const time = document.createElement("time");
+  time.className = "chat-row-time";
+  time.textContent = shortDate(lastMessage?.timestamp);
+  side.appendChild(time);
+  btn.append(avatar, conversationText, side);
 
   // Badge icono para mensajes no leídos
   const badgeSpan = document.createElement("span");
   badgeSpan.className = "badge hidden";
-  badgeSpan.style.marginLeft = "10px";
-  badgeSpan.style.minWidth = "24px";
-  badgeSpan.style.textAlign = "center";
-  badgeSpan.style.fontSize = "14px";
-  badgeSpan.style.fontWeight = "700";
-  badgeSpan.style.backgroundColor = "#e63946";
-  badgeSpan.style.color = "white";
-  badgeSpan.style.borderRadius = "12px";
-  badgeSpan.style.padding = "2px 8px";
-  badgeSpan.style.userSelect = "none";
-  btn.appendChild(badgeSpan);
+  side.appendChild(badgeSpan);
 
   // Configurar badge inicial desde cache
   const initialUnread = noLeidosState.cachedUnreadMessagesPerUser[friendId] || 0;

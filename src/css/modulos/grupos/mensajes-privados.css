@@ -6,9 +6,13 @@
 .group-private-bar {
   display: flex;
   align-items: center;
+  flex: 0 0 auto;
   gap: 6px;
-  padding: 4px 8px 0;
-  min-height: 0;
+  padding: 8px 12px 0;
+  background: #fff;
+}
+[data-theme="dark"] .group-private-bar {
+  background: #182a48;
 }
 
 .group-private-bar.hidden {
@@ -18,13 +22,15 @@
 .group-private-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 14px;
+  box-sizing: border-box;
   border-radius: 999px;
   border: 1px solid rgba(33, 118, 255, 0.35);
   background: rgba(33, 118, 255, 0.08);
   color: #1d4ed8;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
   cursor: pointer;
@@ -34,10 +40,14 @@
 
 .group-private-chip input {
   margin: 0;
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   accent-color: #2176ff;
   cursor: pointer;
+}
+
+[data-theme="dark"] .group-private-chip {
+  color: #b9d5ff;
 }
 
 .group-private-chip:has(input:checked) {

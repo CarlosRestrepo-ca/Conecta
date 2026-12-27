@@ -128,6 +128,7 @@
           </button>
           <span id="themeModeLabel" aria-live="polite">Modo claro</span>
 
+          <button id="btnUsageGuide" class="settingsOption" type="button">🧭 Guía de uso</button>
                     <button id="btnManual" class="settingsOption" style="width: 100%; margin-bottom: 6px;">Manual de uso</button>
           <button id="btnOpenSettings" class="settingsOption" type="button">⚙️ Configuración</button>
           <button id="btnInviteFriend" class="settingsOption" type="button">🤝 Invitar amigo</button>
@@ -184,6 +185,58 @@
 </section>
 
 <!-- Modal términos y condiciones: el contenido se genera en script.js (español/inglés) y el estilo está en terms-modern.css. -->
+<dialog id="welcomeGuide" aria-labelledby="guideCount">
+  <form novalidate>
+    <div class="guide-top"><span id="guideCount">Paso 1 de 3</span><button id="guideLater" type="button">Más tarde</button></div>
+    <div class="guide-progress" aria-hidden="true"><i></i><i></i><i></i></div>
+    <section class="guide-step" data-guide-step="0">
+      <h2>¿Cómo te llamas?</h2>
+      <p>Tus compañeros te encontrarán por este nombre.</p>
+      <label for="guideName">Nombre y apellido
+        <input id="guideName" type="text" maxlength="80" autocomplete="name" placeholder="Ej.: María Pérez">
+      </label>
+    </section>
+    <section class="guide-step" data-guide-step="1" hidden>
+      <h2>Ponte una foto</h2>
+      <p>Así te reconocen en los chats y grupos.</p>
+      <label class="guide-photo" for="guidePhotoInput">
+        <span class="guide-photo-circle">
+          <img id="guidePhotoPreview" alt="Tu foto de perfil" hidden>
+          <svg id="guidePhotoEmpty" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.2L9 5.5h6L16.8 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.2" r="3.4"/></svg>
+        </span>
+        <span id="guidePhotoLabel">Elegir foto</span>
+        <input id="guidePhotoInput" type="file" accept="image/*">
+      </label>
+    </section>
+    <section class="guide-step" data-guide-step="2" hidden>
+      <h2>¿Qué estudias?</h2>
+      <p>Con esto podrás unirte a los grupos y CIPAS de tu carrera.</p>
+      <label for="guideCareer">Carrera <select id="guideCareer"></select></label>
+      <label for="guideSemester">Semestre <select id="guideSemester"></select></label>
+    </section>
+    <p id="guideError" role="alert"></p>
+    <div class="guide-actions">
+      <button id="guideBack" type="button" hidden>Atrás</button>
+      <button id="guideNext" type="submit">Continuar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="usageGuide" aria-labelledby="tourTitle" aria-describedby="tourText">
+  <div class="tour-hole" aria-hidden="true"></div>
+  <div class="tour-card">
+    <div class="tour-top"><span id="tourCount"></span><button id="tourSkip" type="button">Saltar guía</button></div>
+    <h2 id="tourTitle"></h2>
+    <p id="tourText"></p>
+    <ul id="tourList"></ul>
+    <div class="tour-bottom">
+      <div id="tourDots" class="tour-dots" aria-hidden="true"></div>
+      <button id="tourBack" type="button">Atrás</button>
+      <button id="tourNext" type="button">Siguiente</button>
+    </div>
+  </div>
+</dialog>
+
 <div id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle" aria-describedby="termsIntro" style="display:none; position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(15,23,42,0.6); z-index: 12000; justify-content: center; align-items: center; padding: 14px; box-sizing: border-box;">
   <div class="terms-panel">
     <header class="terms-header">
@@ -543,23 +596,33 @@
     </section>
 
         <section id="messagesSection" class="hidden" aria-label="Mensajes" tabindex="0">
+      <div id="messagesSidebar" class="messages-sidebar">
       <details id="messagesGroupsPanel" class="messages-groups-panel">
-                <summary>🎓 Grupos</summary>
+        <summary class="groups-entry">
+          <span class="groups-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6.5 8c0-3 2.9-5 6.5-5s6.5 2 6.5 5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.7 3.5 2.3 3.5 4.6"/></svg></span>
+          <span class="groups-entry-back" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span>
+          <span class="groups-entry-text"><strong>Grupos</strong><small>Crea, únete y administra tus grupos</small></span>
+          <span class="groups-entry-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+        </summary>
         <section id="cipasSection" class="cipas-section" aria-label="Grupos de CIPAS">
           <button id="cipasToggle" class="cipas-toggle" type="button" aria-expanded="false" aria-controls="cipasBody">
             <span class="cipas-toggle-icon" aria-hidden="true">🤝</span>
-            <span class="cipas-toggle-text"><strong>Grupos de CIPAS</strong><small>Conforma tu grupo de CIPAS obligatorio con estudiantes de tu carrera y ponte de acuerdo.</small></span>
+            <span class="cipas-toggle-text"><strong>Grupos de CIPAS</strong><small>Conforma tu CIPAS obligatorio con estudiantes de tu carrera.</small></span>
             <span class="cipas-chevron" aria-hidden="true">▾</span>
           </button>
           <div id="cipasBody" class="cipas-body" hidden>
-            <p class="cipas-intro">Aquí los estudiantes de tu carrera pueden conformar sus grupos de CIPAS obligatorios y coordinarse. Cada CIPAS tiene su propio chat: solo sus integrantes ven los mensajes.</p>
             <p id="cipasStatus" class="cipas-status" role="status" aria-live="polite"></p>
             <div id="cipasListView">
-              <form id="cipaForm" class="cipaui-create-form">
-                <h4>Crear CIPAS</h4>
-                <input id="cipaName" maxlength="60" required placeholder="Nombre personalizado del CIPAS" aria-label="Nombre del CIPAS">
-                <small class="cipas-rule">Mínimo 3 integrantes · máximo 5 por CIPAS. Solo estudiantes de tu carrera.</small>
-                <button type="submit">Crear CIPAS</button>
+              <p class="cipas-intro">Forma tu grupo obligatorio con <b>3 a 5 estudiantes</b> de tu carrera. Cada CIPAS tiene un chat privado.</p>
+              <button id="cipaCreateToggle" class="cipas-create-toggle" type="button" aria-expanded="false" aria-controls="cipaForm">Nueva CIPAS</button>
+              <form id="cipaForm" class="cipaui-create-form" hidden>
+                <label for="cipaName">Nombre de la CIPAS
+                  <input id="cipaName" minlength="3" maxlength="60" required autocomplete="off" placeholder="Ej.: Los Innovadores">
+                </label>
+                <div class="cipas-form-actions">
+                  <button id="cipaFormCancel" class="is-secondary" type="button">Cancelar</button>
+                  <button type="submit">Crear CIPAS</button>
+                </div>
               </form>
               <div id="cipasList" class="cipas-list" aria-live="polite"></div>
             </div>
@@ -570,8 +633,17 @@
             </div>
           </div>
         </section>
-                <form id="groupForm" class="messages-group-form">
-          <input id="groupName" maxlength="60" required placeholder="Nombre del grupo" aria-label="Nombre del grupo">
+        <div class="groups-toolbar">
+          <div class="groups-tabs" role="tablist" aria-label="Ver grupos">
+            <button id="groupsTabMine" type="button" role="tab" aria-selected="true" aria-controls="groupsList"><span>Mis grupos</span> <b id="groupsMineCount" class="groups-count"></b></button>
+            <button id="groupsTabExplore" type="button" role="tab" aria-selected="false" aria-controls="groupsList"><span>Explorar</span> <b id="groupsExploreCount" class="groups-count"></b></button>
+          </div>
+          <button id="groupCreateToggle" class="groups-create-toggle" type="button" aria-expanded="false" aria-controls="groupForm">Nuevo grupo</button>
+        </div>
+        <form id="groupForm" class="messages-group-form" hidden>
+          <label for="groupName">Nombre del grupo
+            <input id="groupName" maxlength="60" required autocomplete="off" placeholder="Ej.: Cálculo II - Parcial">
+          </label>
           <label for="groupCareer">Carrera
             <select id="groupCareer" required aria-label="Carrera del grupo">
               <option value="">Selecciona una carrera</option>
@@ -596,12 +668,22 @@
               <option value="X Semestre">X Semestre</option>
             </select>
           </label>
-          <button type="submit">Crear grupo</button>
+          <p class="groups-form-note">Se añadirá a los estudiantes registrados en esa carrera y semestre.</p>
+          <div class="groups-form-actions">
+            <button id="groupFormCancel" class="groups-form-cancel" type="button">Cancelar</button>
+            <button type="submit">Crear grupo</button>
+          </div>
         </form>
         <div id="groupsList" class="campus-list messages-groups-list" aria-live="polite"></div>
       </details>
-      <div id="cipaShortcuts" class="cipaui-shortcuts" aria-label="Accesos a los chats de mis CIPAS" hidden></div>
+      <section id="myGroupChats" class="my-group-chats" aria-labelledby="myGroupChatsTitle">
+        <h3 id="myGroupChatsTitle" class="messages-list-title">Mis grupos</h3>
+        <div id="cipaShortcuts" class="cipaui-shortcuts" aria-label="Accesos a los chats de mis CIPAS" hidden></div>
+        <div id="groupShortcuts" class="group-shortcuts" aria-label="Chats de mis grupos"></div>
+      </section>
+      <h3 class="messages-list-title messages-people-title">Conversaciones</h3>
       <div id="usersInMessages"></div>
+      </div>
       <div id="chatWindow" aria-label="Ventana de chat" hidden>
 
                 <div class="chat-header-bar">
@@ -767,6 +849,7 @@
                     <button id="btnTermsSettings" class="settings-card" type="button"><b>📄 Términos y condiciones</b><span>Consulta las condiciones de uso de CONECTA</span></button>
                     <button id="btnCampusFeatures" class="settings-card" type="button"><b>🎓 Comunidad universitaria</b><span>Eventos y moderación</span></button>
           <button id="btnAcademicPortals" class="settings-card" type="button"><b>📚 Portales académicos</b><span>Acceso a plataformas universitarias</span></button>
+          <button id="btnReports" class="settings-card" type="button" hidden><b>🚩 Reportes</b><span id="reportsSummary">Revisar lo que reportan los usuarios</span></button>
           <button id="btnTutors" class="settings-card" type="button" style="display:none"><b>🎓 Tutores</b><span>Verificar cuentas de tutores</span></button>
 
         </div>

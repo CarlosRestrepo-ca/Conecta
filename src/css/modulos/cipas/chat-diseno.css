@@ -1,0 +1,337 @@
+/* Chat de CIPAS con el mismo aspecto y uso que los demás chats: cabecera, integrantes, burbujas y barra de envío. */
+
+/* Cabecera: volver, nombre e integrantes en una sola fila. */
+#cipaChatView > .cipaui-chat-header {
+  gap: 10px !important;
+  padding: 10px 12px !important;
+}
+#cipaChatView .cipaui-chat-header button {
+  margin: 0;
+  box-shadow: none;
+  resize: none;
+}
+#cipaChatView .cipaui-chat-header #cipaChatBack,
+#cipaChatView .cipaui-chat-members-btn {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #edf5ff;
+  color: #2176ff;
+  cursor: pointer;
+}
+#cipaChatView .cipaui-chat-header #cipaChatBack {
+  align-content: center;
+  font-size: 0;
+  line-height: 0;
+}
+#cipaChatView .cipaui-chat-header #cipaChatBack::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  margin-left: 4px;
+  border-bottom: 3px solid currentColor;
+  border-left: 3px solid currentColor;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+#cipaChatView .cipaui-chat-members-btn[aria-expanded="true"] {
+  background: #2176ff;
+  color: #fff;
+}
+#cipaChatView .cipaui-chat-avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 20px;
+}
+#cipaChatView .cipaui-chat-header .cipaui-chat-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#cipaChatView .cipaui-chat-title,
+#cipaChatView .cipaui-chat-sub {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#cipaChatView .cipaui-chat-title {
+  font-size: 17px;
+  word-break: normal;
+}
+#cipaChatView .cipaui-chat-sub {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Integrantes */
+.cipaui-chat-members {
+  flex: 0 0 auto;
+  max-height: 45%;
+  padding: 12px 16px 14px;
+  overflow-y: auto;
+  border-bottom: 1px solid #e0ebf7;
+  background: #f7fbff;
+  color: #17233c;
+  font-size: 15px;
+}
+.cipaui-chat-members[hidden] {
+  display: none;
+}
+.cipaui-chat-members-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cipaui-chat-members-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cipaui-chat-member-initial {
+  display: grid;
+  flex: 0 0 34px;
+  place-items: center;
+  height: 34px;
+  border-radius: 50%;
+  background: #dceaff;
+  color: #1557c0;
+  font-weight: 700;
+}
+.cipaui-chat-member-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cipaui-chat-members-list small {
+  color: #58718c;
+  font-size: 13px;
+}
+
+/* Mensajes: legibles y agrupados por persona. */
+#cipaChatView .cipaui-chat-messages {
+  gap: 0;
+  border-radius: 0;
+  padding: 14px 12px;
+}
+#cipaChatView .cipaui-chat-row {
+  flex: 0 0 auto;
+  margin-top: 10px;
+}
+#cipaChatView .cipaui-chat-row.is-grouped {
+  margin-top: 3px;
+}
+#cipaChatView .cipaui-chat-day {
+  flex: 0 0 auto;
+  margin: 10px 0 2px;
+  font-size: 12px;
+}
+#cipaChatView .cipaui-bubble {
+  padding: 9px 13px 7px;
+  border-radius: 18px;
+  font-size: 15.5px;
+}
+#cipaChatView .is-mine .cipaui-bubble {
+  background: #1769e0;
+}
+#cipaChatView .cipaui-bubble-author {
+  font-size: 13px;
+}
+#cipaChatView .cipaui-bubble-time {
+  opacity: 0.85;
+}
+#cipaChatView .cipaui-bubble-media,
+#cipaChatView .cipaui-bubble-media:hover {
+  width: auto;
+  min-height: 0;
+  margin: 2px 0;
+  background: none;
+  box-shadow: none;
+  resize: none;
+  transform: none;
+}
+#cipaChatView .cipaui-bubble-media img {
+  width: 250px;
+  max-width: 100%;
+  height: auto;
+  max-height: 320px;
+}
+
+/* Nota de voz: el mismo reproductor de los chats personales. */
+#cipaChatView .audio-player-container {
+  width: min(250px, 62vw);
+}
+#cipaChatView .voice-audio-source {
+  display: none !important;
+}
+#cipaChatView .voice-play-button {
+  min-width: 42px;
+  min-height: 42px;
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+  resize: none;
+}
+#cipaChatView .is-mine .audio-player-container {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+#cipaChatView .is-mine .voice-play-button {
+  background: #fff !important;
+  color: #1765d1;
+}
+#cipaChatView .is-mine .voice-progress {
+  background: rgba(255, 255, 255, 0.4);
+}
+#cipaChatView .is-mine .voice-progress::-webkit-slider-thumb {
+  background: #fff;
+}
+#cipaChatView .is-mine .voice-times {
+  color: #fff;
+}
+
+/* Barra de envío: foto, micrófono, texto y enviar, en el mismo orden que los demás chats. */
+#cipaChatView .cipaui-chat-composer {
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+}
+#cipaChatView .cipaui-chat-composer button {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  resize: none;
+}
+#cipaChatView .cipaui-chat-icon-btn:not(.is-recording) {
+  border-color: transparent;
+  background: #edf5ff;
+  color: #2f6fd0;
+}
+#cipaChatView .cipaui-chat-icon-btn.is-recording,
+#cipaChatView .cipaui-chat-icon-btn.is-recording:hover:not(:disabled) {
+  background: #d92d3f;
+  color: #fff;
+}
+#cipaChatView .cipaui-chat-send {
+  background: #2176ff;
+  box-shadow: 0 4px 12px rgba(33, 118, 255, 0.25);
+}
+#cipaChatView .cipaui-chat-input {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-color: #dce4ef;
+  background: #f6f8fb;
+}
+#cipaChatView .cipaui-chat-rec-cancel,
+#cipaChatView .cipaui-chat-preview-remove {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  resize: none;
+}
+#cipaChatView .cipaui-chat-preview-name,
+#cipaChatView .cipaui-chat-rec-text {
+  font-size: 14px;
+}
+#cipaChatView button:focus-visible {
+  outline: 3px solid rgba(33, 118, 255, 0.45);
+  outline-offset: 2px;
+}
+
+/* Celular: con el chat abierto desaparecen los marcos y ocupa todo el ancho disponible. */
+@media (max-width: 720px) {
+  #cipasWindow.is-chat-open .cipas-window-content {
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  }
+  #cipasWindow.is-chat-open .cipas-window-content > .cipas-body {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-sizing: border-box;
+  }
+  #cipasWindow.is-chat-open .cipas-status {
+    display: none;
+  }
+  #cipasWindow #cipaChatView.cipaui-chat-view {
+    gap: 0;
+    width: 100%;
+    margin: 0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(37, 85, 150, 0.1);
+  }
+  #cipasWindow #cipaChatMessages {
+    border-radius: 0;
+  }
+  #cipasWindow #cipaChatView .cipaui-bubble {
+    max-width: 84%;
+  }
+}
+
+/* Tema oscuro */
+[data-theme="dark"] #cipasWindow #cipaChatView.cipaui-chat-view {
+  background: #102640;
+}
+[data-theme="dark"] #cipaChatView .cipaui-chat-header #cipaChatBack,
+[data-theme="dark"] #cipaChatView .cipaui-chat-members-btn:not([aria-expanded="true"]),
+[data-theme="dark"] #cipaChatView .cipaui-chat-icon-btn:not(.is-recording) {
+  background: #1d3a5e;
+  color: #bfe3ff;
+}
+[data-theme="dark"] #cipaChatView .cipaui-chat-header .cipaui-chat-info {
+  background: none;
+}
+[data-theme="dark"] .cipaui-chat-members {
+  border-color: rgba(90, 160, 255, 0.22);
+  background: #0d2038;
+  color: #e6f1ff;
+}
+[data-theme="dark"] .cipaui-chat-member-initial {
+  background: #1d3a5e;
+  color: #bfe3ff;
+}
+[data-theme="dark"] .cipaui-chat-members-list small {
+  color: #a9bdd6;
+}
+[data-theme="dark"] #cipaChatView .cipaui-bubble-author {
+  color: #8fc1ff;
+}
+[data-theme="dark"] #cipaChatView .is-other .audio-player-container {
+  border-color: #3c4c63;
+  background: #14263e !important;
+}
+[data-theme="dark"] #cipaChatView .is-other .voice-times {
+  color: #c6d4e6;
+}
+[data-theme="dark"] #cipaChatView .cipaui-chat-input {
+  background: #0a1729;
+}

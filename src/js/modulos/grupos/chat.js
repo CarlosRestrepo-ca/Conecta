@@ -13,7 +13,13 @@ import {
   query,
   serverTimestamp,
 } from "../../nucleo/supabase/index.js";
-import { appendEmpty, communityState, displayName, escapeText } from "../comunidad/comun.js";
+import {
+  appendEmpty,
+  communityState,
+  createOlderButton,
+  displayName,
+  escapeText,
+} from "../comunidad/comun.js";
 import { findVerifiedTutorIds, groupColor } from "./personas.js";
 import { bindGroupMessageGestures, closeGroupMessageMenu } from "./menu-mensaje.js";
 
@@ -26,6 +32,7 @@ let unsubscribeGroupMessages = null;
 export let activeGroupChatId = "";
 let activeGroupRecorder = null;
 let activeGroupMediaStream = null;
+const GROUP_PAGE_SIZE = 150;
 function stopGroupChat() {
   if (unsubscribeGroupMessages) unsubscribeGroupMessages();
   unsubscribeGroupMessages = null;
@@ -98,12 +105,24 @@ export function openGroupChat(groupId, groupName, container) {
       : [data.senderId, ...(data.allowedTutorIds || [])];
     return visible.includes(uid);
   };
+  // Se piden los más recientes; el botón de arriba amplía el historial.
+  let messageLimit = GROUP_PAGE_SIZE;
+  let heightBeforeOlder = 0;
   const renderGroupMessages = (snapshot) => {
     lastGroupSnapshot = snapshot;
     if (activeGroupChatId !== groupId) return;
     messages.replaceChildren();
     if (snapshot.empty) appendEmpty(messages, "Aún no hay mensajes en este grupo.");
-    snapshot.forEach((item) => {
+    if (snapshot.size >= messageLimit) {
+      messages.appendChild(
+        createOlderButton(() => {
+          heightBeforeOlder = messages.scrollHeight;
+          messageLimit += GROUP_PAGE_SIZE;
+          listenGroupMessages();
+        }),
+      );
+    }
+    [...snapshot.docs].reverse().forEach((item) => {
       const data = item.data();
       if (!canSeeGroupMessage(data)) return;
       if (data.hiddenFor?.includes(communityState.activeUser?.uid)) return;
@@ -176,7 +195,8 @@ export function openGroupChat(groupId, groupName, container) {
       }
       messages.appendChild(row);
     });
-    messages.scrollTop = messages.scrollHeight;
+    messages.scrollTop = messages.scrollHeight - heightBeforeOlder;
+    heightBeforeOlder = 0;
     // Si llegamos desde una notificación privada, enfoca y resalta ese mensaje.
     if (groupChatState.pendingFocusMessageId) {
       const target = messages.querySelector(
@@ -190,11 +210,19 @@ export function openGroupChat(groupId, groupName, container) {
       }
     }
   };
-  unsubscribeGroupMessages = onSnapshot(
-    query(collection(db, "campusGroups", groupId, "messages"), orderBy("createdAt", "asc"), limit(150)),
-    renderGroupMessages,
-    (error) => appendEmpty(messages, `No se pudo cargar el chat: ${error.message}`),
-  );
+  const listenGroupMessages = () => {
+    unsubscribeGroupMessages?.();
+    unsubscribeGroupMessages = onSnapshot(
+      query(
+        collection(db, "campusGroups", groupId, "messages"),
+        orderBy("createdAt", "desc"),
+        limit(messageLimit),
+      ),
+      renderGroupMessages,
+      (error) => appendEmpty(messages, `No se pudo cargar el chat: ${error.message}`),
+    );
+  };
+  listenGroupMessages();
   const form = chat.querySelector(".group-chat-form");
   const input = chat.querySelector(".group-chat-input");
 

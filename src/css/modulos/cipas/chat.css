@@ -6,34 +6,6 @@
   display: none !important;
 }
 
-/* Móvil: con "Grupos" abierto solo se ven las opciones de Grupos; se ocultan chats de personas, CIPAS y la ventana de chat. */
-@media (max-width: 720px) {
-  #messagesSection.messages-groups-open #usersInMessages,
-  #messagesSection.messages-groups-open #cipaShortcuts,
-  #messagesSection.messages-groups-open #chatWindow {
-    display: none !important;
-  }
-
-  /* Con "Grupos" abierto, la sección ocupa hasta el borde inferior de la pantalla, sin espacio vacío debajo. */
-  #messagesSection.messages-groups-open {
-    height: calc(100dvh - var(--app-header-height, 70px) - 8px) !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    margin: 4px 0 0 !important;
-    padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
-    box-sizing: border-box !important;
-    overflow-y: auto !important;
-    overscroll-behavior: contain;
-  }
-  #messagesSection.messages-groups-open .messages-groups-panel {
-    min-height: 100%;
-    margin-bottom: 0 !important;
-  }
-  #messagesSection.messages-groups-open .messages-groups-list {
-    margin-bottom: 0 !important;
-  }
-}
-
 /* Con un chat individual abierto en Mensajes, se oculta el acceso "Mis CIPAS" de la parte superior. */
 #messagesSection.messages-chat-open #cipaShortcuts {
   display: none !important;
@@ -414,14 +386,14 @@
 }
 
 /* Escritorio: ancho cómodo y centrado */
-@media (min-width: 601px) {
+@media (min-width: 721px) {
   #cipaChatView.cipaui-chat-view {
     height: min(74vh, 680px);
   }
 }
 
 /* Celular: el chat ocupa todo el espacio disponible hasta el borde inferior */
-@media (max-width: 600px) {
+@media (max-width: 720px) {
   #cipasWindow #cipaChatView.cipaui-chat-view {
     flex: 1 1 auto;
     height: auto;

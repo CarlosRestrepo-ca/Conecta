@@ -1,6 +1,6 @@
 // Notas de voz del chat.
 import { sendToChat, setChatBusy } from "./chat.js";
-import { formatTime, setChatNotice } from "./comun.js";
+import { formatTime, scrollChatToEnd, setChatNotice } from "./comun.js";
 import { cipasState, MAX_AUDIO_BYTES, MAX_AUDIO_SECONDS, ui } from "./estado.js";
 
 // ---------- Notas de voz ----------
@@ -29,6 +29,7 @@ function setRecordingUi(on) {
   ui.micBtn.setAttribute("aria-label", on ? "Detener y enviar nota de voz" : "Grabar nota de voz");
   ui.input.disabled = on;
   ui.photoBtn.disabled = on;
+  if (on) scrollChatToEnd();
 }
 
 export async function startRecording() {

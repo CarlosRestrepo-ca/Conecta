@@ -2,6 +2,7 @@
 import { activateTab } from "../../interfaz/navegacion.js";
 import { elements } from "../../nucleo/elementos.js";
 import { getCurrentUser } from "../../nucleo/estado.js";
+import { isOnline } from "../../nucleo/presencia.js";
 import { normalizeUserSearch } from "../../nucleo/utilidades.js";
 import { collection, db, doc, getDoc, getDocs } from "../../nucleo/supabase/index.js";
 import { openChat } from "../mensajes/chat.js";
@@ -63,7 +64,7 @@ export async function renderUsers(searchTerm = "") {
       spanName.setAttribute("role", "button");
       spanName.setAttribute("aria-label", `Ver perfil de ${displayName}`);
 
-      if (userData.online && userData.activeStatus !== false) {
+      if (isOnline(userData)) {
         const onlineCircle = document.createElement("span");
         onlineCircle.className = "online-indicator";
         onlineCircle.setAttribute("aria-label", "En línea");

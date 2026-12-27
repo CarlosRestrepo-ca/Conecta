@@ -19,8 +19,7 @@ body {
 
 /* Panel de acceso vertical, centrado y de ancho limitado en computadoras. */
 @media (min-width: 721px) {
-  #app:has(#authSection:not(.hidden)) #desktopSearch,
-  #app:has(#registerFullScreen:not(.hidden)) #desktopSearch {
+  #app:has(#authSection:not(.hidden)) #desktopSearch {
     display: none !important;
   }
 

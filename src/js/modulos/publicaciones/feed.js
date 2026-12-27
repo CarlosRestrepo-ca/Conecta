@@ -135,7 +135,6 @@ export function iniciarFeed() {
   postsMoreButton.type = "button";
   postsMoreButton.className = "load-more-button";
   postsMoreButton.textContent = "Cargar más publicaciones";
-  postsMoreButton.style.cssText = "display:block;margin:12px auto;padding:8px 16px;";
   postsMoreButton.hidden = true;
   postsMoreButton.addEventListener("click", () => {
     postsPageLimit += POSTS_PAGE_SIZE;

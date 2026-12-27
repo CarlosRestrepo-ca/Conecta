@@ -16,33 +16,86 @@ import {
   updateDoc,
 } from "../../nucleo/supabase/index.js";
 import { appendEmpty, communityState, displayName, escapeText } from "../comunidad/comun.js";
-import { findVerifiedTutorIds, getGroupUsers, personasState } from "./personas.js";
+import { findVerifiedTutorIds, getGroupUsers, avatarColor, initialsOf, personasState } from "./personas.js";
 import { groupChatState, closeGroupChat, openGroupChat } from "./chat.js";
 
-const groupConversationEntries = new Map();
-const conversationListObserver = $("usersInMessages")
-  ? new MutationObserver(() => {
-      const list = $("usersInMessages");
-      if (!list) return;
-      for (const entry of groupConversationEntries.values()) {
-        if (![...list.children].includes(entry)) list.appendChild(entry);
-      }
-    })
-  : null;
+let visibleTab = "mine";
+// Solo la carga más reciente escribe en la lista.
+let groupsLoadId = 0;
+
+// Muestra "Mis grupos" o "Explorar" y actualiza los contadores.
+function showGroupsTab(tab = visibleTab) {
+  visibleTab = tab;
+  const list = $("groupsList");
+  if (!list) return;
+  const cards = [...list.querySelectorAll(".messages-group-card")];
+  const mine = cards.filter((card) => card.dataset.member === "true").length;
+  $("groupsMineCount").textContent = mine || "";
+  $("groupsExploreCount").textContent = cards.length - mine || "";
+  $("groupsTabMine").setAttribute("aria-selected", String(tab === "mine"));
+  $("groupsTabExplore").setAttribute("aria-selected", String(tab === "explore"));
+  let shown = 0;
+  for (const card of cards) {
+    card.hidden = (card.dataset.member === "true") !== (tab === "mine");
+    if (!card.hidden) shown++;
+  }
+  list.querySelector(".groups-empty")?.remove();
+  if (shown || list.dataset.state !== "ready") return;
+  const empty = document.createElement("p");
+  empty.className = "groups-empty";
+  empty.textContent =
+    tab === "mine"
+      ? "Aún no estás en ningún grupo. Crea uno o búscalo en Explorar."
+      : "No hay más grupos para unirte por ahora.";
+  list.appendChild(empty);
+}
+
+// Abre o cierra el formulario; al abrirlo propone la carrera y el semestre del perfil.
+async function toggleGroupForm(open) {
+  const form = $("groupForm");
+  form.hidden = !open;
+  $("groupCreateToggle").setAttribute("aria-expanded", String(open));
+  $("groupCreateToggle").hidden = open;
+  if (!open || !communityState.activeUser) return;
+  $("groupName").focus();
+  try {
+    const snap = await getDoc(doc(db, "users", communityState.activeUser.uid));
+    const profile = snap.data()?.profile || {};
+    if (!$("groupCareer").value) $("groupCareer").value = profile.career || "";
+    if (!$("groupSemester").value) $("groupSemester").value = profile.semester || "";
+  } catch {
+    // Sin perfil a mano, la persona elige los dos campos.
+  }
+}
+
+// Círculo con las iniciales del grupo.
+function groupAvatar(id, name) {
+  const avatar = document.createElement("span");
+  avatar.className = "chat-row-avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.dataset.noTranslate = "";
+  avatar.style.background = avatarColor(id);
+  avatar.textContent = initialsOf(name);
+  return avatar;
+}
+
+const countText = (count) => `${count} integrante${count === 1 ? "" : "s"}`;
+
 // Carga los grupos, prepara las acciones de membresía y enlaza cada grupo con su chat.
 async function loadGroups() {
   const list = $("groupsList");
   if (!communityState.activeUser || !list) return;
   closeGroupChat();
   list.replaceChildren();
-  const conversationList = $("usersInMessages");
-  groupConversationEntries.clear();
-  conversationList?.querySelectorAll(".group-conversation-item").forEach((entry) => entry.remove());
+  list.dataset.state = "loading";
+  const loadId = ++groupsLoadId;
+  const shortcuts = $("groupShortcuts");
   try {
     const snap = await getDocs(
       query(collection(db, "campusGroups"), orderBy("createdAt", "desc"), limit(50)),
     );
-    if (snap.empty) return appendEmpty(list, "Aún no hay grupos.");
+    if (loadId !== groupsLoadId) return;
+    shortcuts?.replaceChildren();
     for (const item of snap.docs) {
       const group = item.data();
       // Los chats de CIPAS solo se muestran dentro de "Grupos de CIPAS" (para sus integrantes).
@@ -50,56 +103,66 @@ async function loadGroups() {
       const members = group.memberIds || [];
       const isMember = members.includes(communityState.activeUser.uid);
       const isCreator = group.createdBy === communityState.activeUser.uid;
-      if (isMember && conversationList) {
-        const groupEntry = document.createElement("button");
-        groupEntry.type = "button";
-        groupEntry.className = "group-conversation-item";
-        groupEntry.dataset.groupId = item.id;
-        const groupEntryName = document.createElement("strong");
-        groupEntryName.textContent = group.name || "Grupo";
-        const groupEntryMeta = document.createElement("small");
-        groupEntryMeta.textContent = `Chat grupal · ${members.length} integrantes`;
-        groupEntry.append(groupEntryName, groupEntryMeta);
-        groupEntry.onclick = () => openGroupChat(item.id, group.name || "Grupo", card);
-        groupConversationEntries.set(item.id, groupEntry);
-        conversationList.appendChild(groupEntry);
+      const groupName = group.name || "Grupo";
+      const studies = [group.career, group.semester].filter(Boolean).join(" · ") || group.category || "";
+      if (isMember && shortcuts) {
+        const entry = document.createElement("button");
+        entry.type = "button";
+        entry.className = "chat-row group-conversation-item";
+        entry.dataset.groupId = item.id;
+        entry.title = `Abrir chat de ${groupName}`;
+        const text = document.createElement("span");
+        text.className = "chat-row-text";
+        const name = document.createElement("strong");
+        name.className = "chat-row-name";
+        name.textContent = groupName;
+        const meta = document.createElement("small");
+        meta.className = "chat-row-meta";
+        meta.textContent = countText(members.length);
+        text.append(name, meta);
+        entry.append(groupAvatar(item.id, groupName), text);
+        entry.onclick = () => openGroupChat(item.id, groupName, card);
+        shortcuts.appendChild(entry);
       }
       const card = document.createElement("article");
       card.className = "campus-list-item messages-group-card";
       card.dataset.groupId = item.id;
+      card.dataset.member = String(isMember);
       const heading = document.createElement("div");
       heading.className = "messages-group-heading";
+      const headingText = document.createElement("div");
+      headingText.className = "messages-group-info";
       const title = document.createElement("strong");
-      title.textContent = group.name || "Grupo";
+      title.textContent = groupName;
+      const studiesLine = document.createElement("small");
+      studiesLine.textContent = studies;
+      headingText.append(title, studiesLine);
+      heading.append(groupAvatar(item.id, groupName), headingText);
       const menuButton = document.createElement("button");
       menuButton.type = "button";
       menuButton.className = "group-menu-toggle";
-      menuButton.textContent = "°°°";
-      menuButton.setAttribute("aria-label", `Opciones de ${group.name || "grupo"}`);
-      heading.append(title, menuButton);
-      const category = document.createElement("div");
-      category.className = "group-chip-row";
+      menuButton.textContent = "⋯";
+      menuButton.setAttribute("aria-label", `Opciones de ${groupName}`);
+      menuButton.setAttribute("aria-expanded", "false");
+      if (isMember) heading.append(menuButton);
+      const chips = document.createElement("div");
+      chips.className = "group-chip-row";
       const addChip = (text, kind) => {
         const chip = document.createElement("span");
         chip.className = `group-chip group-chip-${kind}`;
         chip.textContent = text;
-        category.appendChild(chip);
+        chips.appendChild(chip);
       };
-      if (group.career && group.semester) {
-        addChip(group.career, "career");
-        addChip(group.semester, "semester");
-      } else {
-        addChip(group.category || "—", "career");
-      }
-      addChip(`${members.length} integrantes`, "members");
+      addChip(countText(members.length), "members");
+      if (isCreator) addChip("Creado por ti", "owner");
       const controls = document.createElement("div");
       controls.className = "messages-group-actions";
       const join = document.createElement("button");
       join.type = "button";
-      join.textContent = isCreator ? "Grupo creado por ti" : isMember ? "Abandonar grupo" : "Unirme";
-      join.disabled = isCreator;
-      join.className = isMember && !isCreator ? "group-leave-btn" : "group-join-btn";
+      join.textContent = isMember ? "Abandonar grupo" : "Unirme";
+      join.className = isMember ? "danger-action" : "group-join-btn";
       join.onclick = async () => {
+        if (isMember && !confirm(`¿Abandonar el grupo “${groupName}”?`)) return;
         join.disabled = true;
         try {
           await runTransaction(db, async (transaction) => {
@@ -116,6 +179,7 @@ async function loadGroups() {
             } else latest.add(communityState.activeUser.uid);
             transaction.update(ref, { memberIds: [...latest] });
           });
+          visibleTab = "mine";
           loadGroups();
         } catch (error) {
           alert(`No se pudo actualizar el grupo: ${error.message}`);
@@ -123,14 +187,12 @@ async function loadGroups() {
           join.disabled = false;
         }
       };
-      controls.appendChild(join);
       const chatButton = document.createElement("button");
       chatButton.type = "button";
       chatButton.textContent = "Abrir chat";
-      chatButton.disabled = !isMember;
       chatButton.className = "group-open-btn";
       chatButton.onclick = () => openGroupChat(item.id, group.name || "Grupo", card);
-      controls.appendChild(chatButton);
+      controls.appendChild(isMember ? chatButton : join);
 
       const menu = document.createElement("div");
       menu.className = "group-management-menu hidden";
@@ -198,7 +260,10 @@ async function loadGroups() {
           alert(`No se pudo añadir al miembro: ${error.message}`);
         }
       };
-      menuButton.onclick = () => menu.classList.toggle("hidden");
+      menuButton.onclick = () => {
+        const open = !menu.classList.toggle("hidden");
+        menuButton.setAttribute("aria-expanded", String(open));
+      };
       if (isCreator) {
         const renameInput = document.createElement("input");
         renameInput.type = "text";
@@ -240,18 +305,14 @@ async function loadGroups() {
         };
         menu.appendChild(removeGroup);
       } else if (isMember) {
-        const leave = document.createElement("button");
-        leave.type = "button";
-        leave.textContent = "Abandonar grupo";
-        leave.onclick = () => join.click();
-        menu.appendChild(leave);
+        menu.appendChild(join);
       }
       const chat = document.createElement("section");
       chat.className = "group-chat-panel hidden";
       chat.innerHTML =
         '<header class="group-chat-header"><button class="group-chat-back" type="button" aria-label="Volver a conversaciones">‹</button><strong class="group-chat-title"></strong></header><div class="group-chat-messages" aria-live="polite"></div><div class="group-chat-attachment-preview"><img class="group-chat-image-preview hidden" alt="Vista previa de imagen"><audio class="group-chat-audio-preview hidden" controls></audio><button class="group-chat-clear-image hidden" type="button">Quitar imagen</button><button class="group-chat-clear-audio hidden" type="button">Quitar audio</button><small class="group-chat-media-status" role="status" aria-live="polite"></small></div><form class="group-chat-form"><label class="group-chat-attach" title="Enviar imagen" aria-label="Enviar imagen">🖼<input class="group-chat-image-input" type="file" accept="image/*"></label><button class="group-chat-record" type="button" aria-label="Grabar audio">🎙</button><input class="group-chat-input" maxlength="2000" autocomplete="off" placeholder="Escribe un mensaje…" aria-label="Mensaje al grupo"><button type="submit">Enviar</button></form>';
       chat.querySelector(".group-chat-back").onclick = closeGroupChat;
-      card.append(heading, category, controls, menu, chat);
+      card.append(heading, chips, controls, menu, chat);
       // Indicador discreto si el grupo tiene tutores verificados; un fallo no afecta la tarjeta.
       findVerifiedTutorIds(members)
         .then((tutors) => {
@@ -259,18 +320,27 @@ async function loadGroups() {
           const tutorChip = document.createElement("span");
           tutorChip.className = "group-tutor-chip";
           tutorChip.textContent = "✓ Tutor verificado";
-          category.appendChild(tutorChip);
+          chips.appendChild(tutorChip);
         })
         .catch(() => {});
       list.appendChild(card);
     }
+    list.dataset.state = "ready";
+    showGroupsTab();
   } catch (error) {
+    if (loadId !== groupsLoadId) return;
     appendEmpty(list, `No se pudieron cargar grupos: ${error.message}`);
   }
 }
 
 export function iniciarGrupos() {
-  conversationListObserver?.observe($("usersInMessages"), { childList: true });
+  $("groupsTabMine")?.addEventListener("click", () => showGroupsTab("mine"));
+  $("groupsTabExplore")?.addEventListener("click", () => showGroupsTab("explore"));
+  $("groupCreateToggle")?.addEventListener("click", () => toggleGroupForm(true));
+  $("groupFormCancel")?.addEventListener("click", () => {
+    $("groupForm").reset();
+    toggleGroupForm(false);
+  });
   $("groupForm")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!communityState.activeUser) return;
@@ -278,6 +348,8 @@ export function iniciarGrupos() {
     const career = escapeText($("groupCareer").value);
     const semester = escapeText($("groupSemester").value);
     if (!name || !career || !semester) return;
+    const submit = event.target.querySelector("button[type='submit']");
+    submit.disabled = true;
     try {
       personasState.groupUsersCache = null;
       const matchingUsers = (await getGroupUsers()).filter(
@@ -301,6 +373,8 @@ export function iniciarGrupos() {
         createdAt: serverTimestamp(),
       });
       event.target.reset();
+      toggleGroupForm(false);
+      visibleTab = "mine";
       loadGroups();
 
       const addedIds = memberIds.filter((uid) => uid !== communityState.activeUser.uid);
@@ -332,6 +406,8 @@ export function iniciarGrupos() {
       }
     } catch (error) {
       alert(`No se pudo crear el grupo: ${error.message}`);
+    } finally {
+      submit.disabled = false;
     }
   });
   $("btnMessages")?.addEventListener("click", loadGroups);

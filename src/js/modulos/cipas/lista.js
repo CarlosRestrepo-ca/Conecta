@@ -1,5 +1,6 @@
 // Tarjetas de cada grupo, integrantes y gestión.
 import { $ } from "../../nucleo/dom.js";
+import { avatarColor, initialsOf } from "../grupos/personas.js";
 import { openChat } from "./chat.js";
 import { acceptRequest, addMember, deleteCipa, leaveCipa, rejectRequest, requestJoin } from "./acciones.js";
 import { getCareerUsers } from "./datos.js";
@@ -27,7 +28,35 @@ export function renderList() {
     );
     return;
   }
-  cipasState.cipas.forEach((cipaItem) => list.appendChild(renderCard(cipaItem)));
+  // Primero mis CIPAS; después, las demás de la carrera.
+  const isMine = (cipaItem) => (cipaItem.memberIds || []).includes(cipasState.me.uid);
+  const sections = cipasState.isTutor
+    ? [["Todas las CIPAS", cipasState.cipas]]
+    : [
+        ["Mi CIPAS", cipasState.cipas.filter(isMine)],
+        ["Otras CIPAS de tu carrera", cipasState.cipas.filter((cipaItem) => !isMine(cipaItem))],
+      ];
+  sections
+    .filter(([, items]) => items.length)
+    .forEach(([title, items]) => {
+      list.append(el("h3", "cipas-list-title", title), ...items.map(renderCard));
+    });
+}
+
+// Cinco casillas: las ocupadas van llenas y la tercera marca el mínimo.
+function renderSeats(count) {
+  const box = el("div", "cipaui-seats");
+  box.setAttribute("role", "img");
+  box.setAttribute("aria-label", `${count} de ${MAX_MEMBERS} integrantes`);
+  for (let seat = 1; seat <= MAX_MEMBERS; seat++) {
+    box.append(el("i", `${seat <= count ? "is-taken" : ""}${seat > MIN_MEMBERS ? " is-extra" : ""}`.trim()));
+  }
+  return box;
+}
+
+function toggleManage(cipaItem) {
+  cipasState.managingId = cipasState.managingId === cipaItem.id ? null : cipaItem.id;
+  renderList();
 }
 
 function renderCard(cipaItem) {
@@ -37,99 +66,87 @@ function renderCard(cipaItem) {
   const isMember = members.includes(cipasState.me.uid);
   const isCreator = cipaItem.createdBy === cipasState.me.uid;
   const isFull = count >= MAX_MEMBERS;
+  const isOpen = cipasState.managingId === cipaItem.id;
   const status = statusFor(count);
+  const name = cipaItem.name || "CIPAS";
 
   const card = el("article", `cipaui-card${isMember ? " is-member" : ""}`);
   card.dataset.cipaId = cipaItem.id;
 
   const head = el("div", "cipaui-card-head");
-  head.append(
-    el("h3", "cipaui-name", cipaItem.name || "CIPAS"),
-    el("span", `cipaui-chip cipaui-chip-${status.kind}`, status.text),
+  const avatar = el("span", "chat-row-avatar", initialsOf(name));
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.dataset.noTranslate = "";
+  avatar.style.background = avatarColor(cipaItem.id);
+  const heading = el("div", "cipaui-heading");
+  heading.append(
+    el("h4", "cipaui-name", name),
+    el(
+      "p",
+      "cipaui-meta",
+      isCreator ? "Creada por ti" : `Creada por ${cipaItem.createdByName || "un estudiante"}`,
+    ),
   );
-
-  const meta = el(
-    "p",
-    "cipaui-meta",
-    `${cipaItem.career} · Creada por ${cipaItem.createdByName || "un estudiante"}`,
-  );
+  head.append(avatar, heading);
+  if (isMember && !cipasState.isTutor) {
+    const options = button("⋯", "cipaui-options", () => toggleManage(cipaItem));
+    options.setAttribute("aria-label", `Opciones de ${name}`);
+    options.setAttribute("aria-expanded", String(isOpen));
+    head.append(options);
+  }
 
   const countRow = el("div", "cipaui-count");
   countRow.append(
-    el("strong", "", `${count} / ${MAX_MEMBERS} integrantes`),
-    el("small", "", `Mínimo ${MIN_MEMBERS} · máximo ${MAX_MEMBERS}`),
+    el("strong", "", `${count} de ${MAX_MEMBERS} integrantes`),
+    el("span", `cipaui-chip cipaui-chip-${status.kind}`, status.text),
   );
-  const bar = el("div", "cipaui-progress");
-  bar.setAttribute("role", "progressbar");
-  bar.setAttribute("aria-valuemin", "0");
-  bar.setAttribute("aria-valuemax", String(MAX_MEMBERS));
-  bar.setAttribute("aria-valuenow", String(count));
-  const fill = el("span");
-  fill.style.width = `${(Math.min(count, MAX_MEMBERS) / MAX_MEMBERS) * 100}%`;
-  bar.append(fill);
-
-  card.append(head, meta, countRow, bar);
+  card.append(head, countRow, renderSeats(count));
 
   // Tutores verificados: solo ven la lista de integrantes, sin unirse ni gestionar.
   if (cipasState.isTutor) {
+    const isViewing = cipasState.viewingMembersId === cipaItem.id;
     card.append(
-      button(
-        cipasState.viewingMembersId === cipaItem.id ? "Ocultar integrantes" : "Ver integrantes",
-        "cipaui-btn cipaui-btn-primary",
-        () => {
-          cipasState.viewingMembersId = cipasState.viewingMembersId === cipaItem.id ? null : cipaItem.id;
-          renderList();
-        },
-      ),
+      button(isViewing ? "Ocultar integrantes" : "Ver integrantes", "cipaui-btn cipaui-btn-primary", () => {
+        cipasState.viewingMembersId = isViewing ? null : cipaItem.id;
+        renderList();
+      }),
     );
-    if (cipasState.viewingMembersId === cipaItem.id) card.append(renderMembersList(cipaItem));
+    if (isViewing) card.append(renderMembersList(cipaItem));
     return card;
   }
 
-  if (isCreator && requests.length) {
-    card.append(
-      el(
-        "span",
-        "cipaui-chip cipaui-chip-request",
-        `${requests.length} solicitud${requests.length === 1 ? "" : "es"} pendiente${requests.length === 1 ? "" : "s"}`,
-      ),
-    );
-  }
   if (isMember) {
     const names = memberNamesOf(cipaItem);
-    if (names.length) card.append(el("p", "cipaui-members", `Integrantes: ${names.join(", ")}`));
+    if (names.length) card.append(el("p", "cipaui-members", names.join(" · ")));
   }
 
   const actions = el("div", "cipaui-actions");
   if (isMember) {
     actions.append(button("Abrir chat", "cipaui-btn cipaui-btn-primary", () => openChat(cipaItem.id)));
-    if (isCreator) {
+    if (isCreator && requests.length && !isOpen) {
       actions.append(
         button(
-          cipasState.managingId === cipaItem.id ? "Cerrar gestión" : "Gestionar CIPAS",
-          "cipaui-btn",
-          () => {
-            cipasState.managingId = cipasState.managingId === cipaItem.id ? null : cipaItem.id;
-            renderList();
-          },
+          `Ver ${requests.length} solicitud${requests.length === 1 ? "" : "es"}`,
+          "cipaui-btn cipaui-btn-notice",
+          () => toggleManage(cipaItem),
         ),
       );
-      actions.append(button("Eliminar CIPAS", "cipaui-btn cipaui-btn-danger", () => deleteCipa(cipaItem)));
-    } else {
-      actions.append(button("Abandonar CIPAS", "cipaui-btn cipaui-btn-danger", () => leaveCipa(cipaItem)));
     }
   } else if (isFull) {
     actions.append(button("Cupo completo", "cipaui-btn", () => {}, true));
   } else if (requests.includes(cipasState.me.uid)) {
     actions.append(button("Solicitud enviada", "cipaui-btn", () => {}, true));
   } else {
-    actions.append(
-      button("Enviar solicitud para unirse", "cipaui-btn cipaui-btn-primary", () => requestJoin(cipaItem)),
-    );
+    actions.append(button("Solicitar unirme", "cipaui-btn cipaui-btn-primary", () => requestJoin(cipaItem)));
   }
   card.append(actions);
 
-  if (isCreator && cipasState.managingId === cipaItem.id) card.append(renderManage(cipaItem));
+  if (isOpen && isCreator) card.append(renderManage(cipaItem));
+  else if (isOpen && isMember) {
+    const box = el("div", "cipaui-manage");
+    box.append(button("Abandonar CIPAS", "cipaui-btn cipaui-btn-danger", () => leaveCipa(cipaItem)));
+    card.append(box);
+  }
   return card;
 }
 
@@ -154,14 +171,6 @@ function renderManage(cipaItem) {
   const full = count >= MAX_MEMBERS;
   const box = el("div", "cipaui-manage");
 
-  box.append(
-    el("h4", "cipaui-manage-title", "Gestionar integrantes"),
-    el(
-      "p",
-      "cipas-rule",
-      `Requisito: mínimo ${MIN_MEMBERS} y máximo ${MAX_MEMBERS} integrantes. Ahora: ${count} / ${MAX_MEMBERS}.`,
-    ),
-  );
   if (full)
     box.append(
       el("p", "cipaui-warning", "La CIPAS está completa: no puedes añadir ni aceptar más integrantes."),
@@ -179,7 +188,7 @@ function renderManage(cipaItem) {
     box.append(row);
   });
 
-  box.append(el("h5", "cipaui-subtitle", "Añadir integrante por nombre"));
+  box.append(el("h5", "cipaui-subtitle", "Añadir integrante"));
   const input = el("input", "cipaui-search");
   input.type = "search";
   input.placeholder = "Buscar estudiante de tu carrera";
@@ -192,6 +201,7 @@ function renderManage(cipaItem) {
   });
   box.append(input, suggestions);
   if (input.value.trim()) fillSuggestions(cipaItem, suggestions, input.value);
+  box.append(button("Eliminar CIPAS", "cipaui-btn cipaui-btn-danger", () => deleteCipa(cipaItem)));
   return box;
 }
 

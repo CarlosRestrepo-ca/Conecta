@@ -99,7 +99,7 @@ body.cipas-window-open #app > :not(header):not(.cipas-window) {
 }
 /* Celular: la ventana ocupa el alto restante bajo el encabezado y el chat llega al borde inferior.
    Se usan selectores con #cipasWindow para ganar prioridad sobre cipas.css (que carga después). */
-@media (max-width: 600px) {
+@media (max-width: 720px) {
   #cipasWindow.cipas-window {
     height: calc(100dvh - var(--cipas-header-h, var(--app-header-height, 116px)));
     min-height: 0;

@@ -87,8 +87,15 @@
 @import "./modulos/inicio/carga-movil.css";
 @import "./modulos/historias/menu-editor.css";
 @import "./modulos/cuenta/terminos.css";
+@import "./modulos/cuenta/primer-ingreso.css";
+@import "./modulos/cuenta/guia-de-uso.css";
 @import "./modulos/cipas/ventana.css";
 @import "./modulos/cipas/cipas.css";
 @import "./modulos/cipas/accesos.css";
 @import "./modulos/cipas/chat.css";
+@import "./modulos/mensajes/organizacion.css";
+@import "./modulos/mensajes/lista-y-grupos.css";
+@import "./modulos/cipas/chat-diseno.css";
+@import "./modulos/cipas/ventana-diseno.css";
+@import "./modulos/moderacion/reportes.css";
 @import "./modulos/perfil/editar-perfil.css";

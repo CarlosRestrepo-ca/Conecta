@@ -5,17 +5,25 @@ import { renderShortcuts, subscribeShortcuts } from "./accesos.js";
 import { buildChatShell, closeChat } from "./chat.js";
 import { createCipa } from "./acciones.js";
 import { loadMyProfile, subscribeCipas } from "./datos.js";
-import { setStatus } from "./comun.js";
+import { setStatus, showCareer } from "./comun.js";
 import { cipasState, MIN_MEMBERS } from "./estado.js";
+
+function toggleCreateForm(open) {
+  $("cipaForm").hidden = !open;
+  $("cipaCreateToggle").hidden = open;
+  $("cipaCreateToggle").setAttribute("aria-expanded", String(open));
+  if (open) $("cipaName").focus();
+}
 
 function updateCreateForm() {
   const form = $("cipaForm");
+  showCareer();
+  form.hidden = true;
+  $("cipaCreateToggle").hidden = cipasState.isTutor || !cipasState.profile?.career;
   if (cipasState.isTutor) {
-    if (form) form.hidden = true;
     setStatus("Vista de tutor: puedes ver las CIPAS creadas y la lista de sus integrantes.");
     return;
   }
-  if (form) form.hidden = false;
   const hasCareer = Boolean(cipasState.profile?.career);
   form?.querySelectorAll("input, button").forEach((control) => {
     control.disabled = !hasCareer;
@@ -67,6 +75,11 @@ export function iniciarCipas() {
     // En móvil, con "Grupos" abierto se ocultan los chats de personas, CIPAS y la ventana de chat.
     $("messagesSection")?.classList.toggle("messages-groups-open", event.target.open);
   });
+  $("cipaCreateToggle")?.addEventListener("click", () => toggleCreateForm(true));
+  $("cipaFormCancel")?.addEventListener("click", () => {
+    $("cipaForm").reset();
+    toggleCreateForm(false);
+  });
   $("cipaForm")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!cipasState.me || !cipasState.profile?.career)
@@ -78,6 +91,7 @@ export function iniciarCipas() {
     try {
       await createCipa(name);
       event.target.reset();
+      toggleCreateForm(false);
       setStatus(`CIPAS “${name}” creada. Añade integrantes hasta llegar al mínimo de ${MIN_MEMBERS}.`);
     } catch (error) {
       setStatus(`No se pudo crear la CIPAS: ${error.message}`, true);

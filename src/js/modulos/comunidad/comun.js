@@ -18,3 +18,16 @@ export function appendEmpty(parent, text) {
   message.textContent = text;
   parent.appendChild(message);
 }
+
+// Botón que carga los mensajes anteriores de un chat de grupo.
+export function createOlderButton(onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "older-messages-button";
+  button.textContent = "Ver mensajes anteriores";
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    onClick();
+  });
+  return button;
+}

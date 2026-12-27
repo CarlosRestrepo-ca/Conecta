@@ -42,15 +42,25 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  margin-top: 14px;
   color: #1e293b;
   font-family: inherit;
 }
 
-.acp-intro {
-  display: flex;
+/* Es un <header>: aquí se anulan los estilos generales del encabezado de la aplicación. */
+.acp-root > .acp-intro {
+  position: static !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex: 0 0 auto;
   align-items: center;
+  justify-content: flex-start;
   gap: 14px;
+  height: auto !important;
+  min-height: 0 !important;
   padding: 16px;
+  color: #1e293b;
+  text-align: left;
   border-radius: 18px;
   background: linear-gradient(135deg, #eaf2ff, #f5f9ff);
   border: 1px solid rgba(33, 118, 255, 0.14);
@@ -258,7 +268,8 @@
 [data-theme="dark"] .acp-root {
   color: #e2e8f0;
 }
-[data-theme="dark"] .acp-intro {
+[data-theme="dark"] .acp-root > .acp-intro {
+  color: #f1f5f9;
   background: linear-gradient(135deg, rgba(33, 118, 255, 0.18), rgba(30, 41, 59, 0.6));
   border-color: rgba(96, 165, 250, 0.22);
 }

@@ -14,7 +14,9 @@ import {
 } from "../../nucleo/supabase/index.js";
 import { startRecording, stopRecording } from "./chat-audio.js";
 import { handlePhotoPicked, renderPreview } from "./chat-fotos.js";
-import { el, formatTime, scrollChatToEnd, setChatNotice, setStatus } from "./comun.js";
+import { el, scrollChatToEnd, setChatNotice, setStatus } from "./comun.js";
+import { createOlderButton } from "../comunidad/comun.js";
+import { createVoicePlayer } from "../mensajes/burbuja.js";
 import { cipasState, MAX_MESSAGE_LENGTH, ui } from "./estado.js";
 
 // ---------- Chat de la CIPAS (solo integrantes) ----------
@@ -29,16 +31,29 @@ export function buildChatShell() {
   const back = el("button", "cipaui-chat-back", "‹");
   back.id = "cipaChatBack";
   back.type = "button";
-  back.setAttribute("aria-label", "Volver a la lista de CIPAS");
+  back.setAttribute("aria-label", "Volver");
   const avatar = el("span", "cipaui-chat-avatar", "🤝");
   avatar.setAttribute("aria-hidden", "true");
-  const info = el("div", "cipaui-chat-info");
+  const info = el("button", "cipaui-chat-info");
+  info.type = "button";
+  info.title = "Ver integrantes";
   ui.title = el("strong", "cipaui-chat-title");
   ui.title.id = "cipaChatTitle";
   ui.sub = el("small", "cipaui-chat-sub");
   ui.sub.id = "cipaChatSub";
   info.append(ui.title, ui.sub);
-  header.append(back, avatar, info);
+  ui.membersBtn = el("button", "cipaui-chat-members-btn");
+  ui.membersBtn.type = "button";
+  ui.membersBtn.title = "Ver integrantes";
+  ui.membersBtn.setAttribute("aria-label", "Ver integrantes");
+  ui.membersBtn.setAttribute("aria-expanded", "false");
+  ui.membersBtn.innerHTML =
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-7 1.7-7 4.5V20h14v-2.500C16 14.700 12.300 13 9 13zm7.500-2a3.500 3.500 0 1 0-1.700-6.600 5.900 5.900 0 0 1 0 6.200c.5.300 1.100.4 1.700.4zm1 2.200c1.300 1 2 2.400 2 4.300V20H22v-2.500c0-2.300-2.200-3.800-4.500-4.300z"/></svg>';
+  ui.members = el("div", "cipaui-chat-members");
+  ui.members.hidden = true;
+  info.addEventListener("click", toggleMembers);
+  ui.membersBtn.addEventListener("click", toggleMembers);
+  header.append(back, avatar, info, ui.membersBtn);
 
   ui.messages = el("div", "cipaui-chat-messages");
   ui.messages.id = "cipaChatMessages";
@@ -83,6 +98,7 @@ export function buildChatShell() {
   ui.input.type = "text";
   ui.input.maxLength = MAX_MESSAGE_LENGTH;
   ui.input.autocomplete = "off";
+  ui.input.enterKeyHint = "send";
   ui.input.placeholder = "Escribe un mensaje…";
   ui.input.setAttribute("aria-label", "Escribe un mensaje");
 
@@ -100,10 +116,10 @@ export function buildChatShell() {
   ui.sendBtn.innerHTML =
     '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12.5 2-12.5 2z"/></svg>';
 
-  form.append(ui.photoBtn, ui.input, ui.micBtn, ui.sendBtn);
-  view.append(header, ui.messages, ui.notice, ui.preview, ui.recording, ui.photoInput, form);
+  form.append(ui.photoBtn, ui.micBtn, ui.input, ui.sendBtn);
+  view.append(header, ui.members, ui.messages, ui.notice, ui.preview, ui.recording, ui.photoInput, form);
 
-  back.addEventListener("click", closeChat);
+  back.addEventListener("click", leaveChat);
   ui.photoBtn.addEventListener("click", () => ui.photoInput.click());
   ui.photoInput.addEventListener("change", () => {
     const file = ui.photoInput.files?.[0];
@@ -112,6 +128,36 @@ export function buildChatShell() {
   });
   ui.micBtn.addEventListener("click", () => (cipasState.recorder ? stopRecording(true) : startRecording()));
   form.addEventListener("submit", onChatSubmit);
+}
+
+// Vuelve al lugar desde el que se abrió: Mensajes o la lista de CIPAS.
+function leaveChat() {
+  const fromMessages = cipasState.openedFromMessages;
+  closeChat();
+  if (fromMessages) document.querySelector("#cipasWindow .cipas-window-back")?.click();
+}
+
+function toggleMembers() {
+  const show = ui.members.hidden;
+  ui.members.hidden = !show;
+  ui.membersBtn.setAttribute("aria-expanded", String(show));
+}
+
+function renderMembers(cipaItem) {
+  const list = el("ul", "cipaui-chat-members-list");
+  (cipaItem.memberIds || []).forEach((uid) => {
+    const name = cipaItem.memberNames?.[uid] || "Estudiante";
+    const item = el("li");
+    const initial = el("span", "cipaui-chat-member-initial", name.trim().charAt(0).toUpperCase());
+    initial.setAttribute("aria-hidden", "true");
+    item.append(initial, el("span", "cipaui-chat-member-name", name));
+    if (uid === cipasState.me?.uid) item.append(el("small", "", "Tú"));
+    else if (uid === cipaItem.createdBy) item.append(el("small", "", "Creó el grupo"));
+    list.append(item);
+  });
+  ui.members.replaceChildren(el("strong", "", "Integrantes"), list);
+  ui.members.hidden = true;
+  ui.membersBtn.setAttribute("aria-expanded", "false");
 }
 
 function setChatWindowMode(on) {
@@ -123,6 +169,23 @@ export function setChatBusy(busy) {
   if (ui.photoBtn) ui.photoBtn.disabled = busy;
 }
 
+// Se piden los mensajes más recientes; el botón de arriba amplía el historial.
+const CIPA_PAGE_SIZE = 200;
+let messageLimit = CIPA_PAGE_SIZE;
+let heightBeforeOlder = 0;
+function listenMessages() {
+  cipasState.chatUnsubscribe?.();
+  cipasState.chatUnsubscribe = onSnapshot(
+    query(
+      collection(db, "campusGroups", cipasState.chatId, "messages"),
+      orderBy("createdAt", "desc"),
+      limit(messageLimit),
+    ),
+    renderMessages,
+    (error) => setChatNotice(`No se pudo cargar el chat: ${error.message}`, true),
+  );
+}
+
 function renderMessages(snapshot) {
   const box = ui.messages;
   if (!box) return;
@@ -131,27 +194,44 @@ function renderMessages(snapshot) {
     box.append(el("p", "cipaui-chat-empty", "Aún no hay mensajes en esta CIPAS. ¡Escribe el primero!"));
     return;
   }
+  if (snapshot.size >= messageLimit) {
+    box.append(
+      createOlderButton(() => {
+        heightBeforeOlder = box.scrollHeight;
+        messageLimit += CIPA_PAGE_SIZE;
+        listenMessages();
+      }),
+    );
+  }
   let lastDay = "";
-  snapshot.docs.forEach((item) => {
+  let lastSender = "";
+  [...snapshot.docs].reverse().forEach((item) => {
     const message = item.data();
     const date = message.createdAt?.toDate?.() ?? null;
     const day = date ? date.toLocaleDateString("es", { day: "numeric", month: "long" }) : "";
     if (day && day !== lastDay) {
       box.append(el("div", "cipaui-chat-day", day));
       lastDay = day;
+      lastSender = "";
     }
-    box.append(renderBubble(message, date));
+    // Los mensajes seguidos de una misma persona se agrupan y muestran su nombre una sola vez.
+    box.append(renderBubble(message, date, message.uid === lastSender));
+    lastSender = message.uid;
   });
-  scrollChatToEnd();
+  if (heightBeforeOlder) {
+    box.scrollTop = box.scrollHeight - heightBeforeOlder;
+    heightBeforeOlder = 0;
+  } else scrollChatToEnd();
 }
 
-function renderBubble(message, date) {
+function renderBubble(message, date, grouped) {
   const mine = message.uid === cipasState.me?.uid;
-  const row = el("div", `cipaui-chat-row ${mine ? "is-mine" : "is-other"}`);
+  const row = el("div", `cipaui-chat-row ${mine ? "is-mine" : "is-other"}${grouped ? " is-grouped" : ""}`);
   const bubble = el("div", "cipaui-bubble");
-  if (!mine) bubble.append(el("span", "cipaui-bubble-author", message.senderName || "Estudiante"));
+  if (!mine && !grouped)
+    bubble.append(el("span", "cipaui-bubble-author", message.senderName || "Estudiante"));
   if (message.image) bubble.append(renderImage(message.image));
-  if (message.audio) bubble.append(renderAudio(message.audio, message.audioSeconds));
+  if (message.audio) bubble.append(createVoicePlayer(message.audio, message.audioSeconds));
   if (message.text) bubble.append(el("p", "cipaui-bubble-text", message.text));
   const time = el(
     "time",
@@ -176,18 +256,6 @@ function renderImage(src) {
   btn.append(img);
   btn.onclick = () => openLightbox(src);
   return btn;
-}
-
-function renderAudio(src, seconds) {
-  const wrap = el("div", "cipaui-bubble-audio");
-  if (seconds) wrap.append(el("small", "cipaui-bubble-audio-label", `Nota de voz · ${formatTime(seconds)}`));
-  const audio = el("audio");
-  audio.controls = true;
-  audio.preload = "metadata";
-  audio.src = src;
-  audio.setAttribute("aria-label", "Nota de voz");
-  wrap.append(audio);
-  return wrap;
 }
 
 function openLightbox(src) {
@@ -234,6 +302,8 @@ export async function sendToChat(currentChatId, payload) {
 async function onChatSubmit(event) {
   event.preventDefault();
   if (!cipasState.chatId || !cipasState.me) return;
+  // Mientras se graba, "Enviar" termina la nota de voz y la manda.
+  if (cipasState.recorder) return stopRecording(true);
   const text = ui.input.value.trim();
   if (!text && !cipasState.pendingImage) return;
   if (text.length > MAX_MESSAGE_LENGTH)
@@ -257,7 +327,7 @@ async function onChatSubmit(event) {
   }
 }
 
-export async function openChat(cipaId) {
+export async function openChat(cipaId, { fromMessages = false } = {}) {
   if (!cipasState.me) return setStatus("Inicia sesión para abrir el chat.", true);
   try {
     // Se vuelve a comprobar la membresía con datos frescos antes de mostrar mensajes.
@@ -270,7 +340,9 @@ export async function openChat(cipaId) {
     if (!data.chatId) return setStatus("Esta CIPAS aún no tiene chat.", true);
 
     closeChat();
+    cipasState.openedFromMessages = fromMessages;
     cipasState.chatCipaId = cipaId;
+    renderMembers(data);
     cipasState.chatId = data.chatId;
     ui.title.textContent = data.name || "CIPAS";
     const count = (data.memberIds || []).length;
@@ -278,15 +350,8 @@ export async function openChat(cipaId) {
     $("cipasListView").hidden = true;
     $("cipaChatView").hidden = false;
     setChatWindowMode(true);
-    cipasState.chatUnsubscribe = onSnapshot(
-      query(
-        collection(db, "campusGroups", cipasState.chatId, "messages"),
-        orderBy("createdAt", "asc"),
-        limit(200),
-      ),
-      renderMessages,
-      (error) => setChatNotice(`No se pudo cargar el chat: ${error.message}`, true),
-    );
+    messageLimit = CIPA_PAGE_SIZE;
+    listenMessages();
     setStatus("");
   } catch (error) {
     setStatus(`No se pudo abrir el chat: ${error.message}`, true);
@@ -300,6 +365,7 @@ export function closeChat() {
   cipasState.pendingImage = null;
   cipasState.chatCipaId = null;
   cipasState.chatId = null;
+  cipasState.openedFromMessages = false;
   const chatView = $("cipaChatView");
   if (chatView) chatView.hidden = true;
   const listView = $("cipasListView");

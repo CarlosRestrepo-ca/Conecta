@@ -1,44 +1,4 @@
 /* Las conversaciones de grupo se integran en la lista de chats y ocupan el panel al abrirse. */
-/* Conversaciones grupales integradas visualmente en la lista de chats. */
-.group-conversation-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 4px;
-  width: 100%;
-  min-height: 58px;
-  margin: 0;
-  padding: 10px 12px;
-  border: 1px solid #e1eaf6;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.82);
-  color: #24344f;
-  text-align: left;
-  cursor: pointer;
-}
-#usersInMessages .group-conversation-item {
-  min-height: 58px !important;
-  padding: 10px 12px !important;
-  border: 1px solid #e1eaf6 !important;
-  border-radius: 12px !important;
-  background: rgba(255, 255, 255, 0.82) !important;
-  color: #24344f !important;
-}
-.group-conversation-item strong {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.group-conversation-item small {
-  color: #71809a;
-  font-size: 11px;
-}
-#usersInMessages .group-conversation-item:hover,
-#usersInMessages .group-conversation-item:focus-visible {
-  background: #eaf2ff !important;
-}
 #messagesSection.group-chat-open {
   position: relative !important;
 }
@@ -120,14 +80,6 @@
 }
 #messagesSection.group-chat-open .group-chat-form button {
   min-height: 42px;
-}
-[data-theme="dark"] #usersInMessages .group-conversation-item {
-  background: #182a48 !important;
-  border-color: #40577e !important;
-  color: #f2f6ff !important;
-}
-[data-theme="dark"] .group-conversation-item small {
-  color: #b9c9e4;
 }
 [data-theme="dark"] #messagesSection.group-chat-open > .group-chat-panel,
 [data-theme="dark"] #messagesSection.group-chat-open .group-chat-header,

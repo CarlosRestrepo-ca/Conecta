@@ -1,0 +1,152 @@
+/* Panel "Reportes" de la cuenta administradora. */
+#btnReports[hidden] {
+  display: none !important;
+}
+
+.reports-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  color: #1e293b;
+  text-align: left;
+}
+
+.report-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.reports-panel button {
+  width: auto;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  resize: none;
+}
+
+.reports-panel .report-tab {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #d3e1f7;
+  border-radius: 12px;
+  background: #f5f9ff;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 700;
+}
+.reports-panel .report-tab.is-active {
+  border-color: #2176ff;
+  background: #2176ff;
+  color: #fff;
+}
+
+.report-status {
+  min-height: 0;
+  margin: 0;
+  color: #b91c1c;
+  font-size: 13px;
+}
+.report-status:empty {
+  display: none;
+}
+
+.report-list {
+  display: grid;
+  gap: 12px;
+}
+
+.report-card {
+  padding: 16px;
+  border: 1px solid #e1eaf6;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(33, 118, 255, 0.07);
+}
+.report-card.is-resolved {
+  opacity: 0.8;
+}
+
+.report-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.report-reason {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 700;
+}
+.report-date {
+  color: #64748b;
+  font-size: 13px;
+}
+.report-line {
+  margin: 4px 0;
+  font-size: 14px;
+}
+
+.reports-panel .report-person {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #1557c0;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.reports-panel .report-person:disabled {
+  color: #64748b;
+  text-decoration: none;
+  cursor: default;
+}
+
+.reports-panel .report-action {
+  margin-top: 10px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #eaf2ff;
+  color: #1557c0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.reports-panel button:focus-visible {
+  outline: 2px solid #2176ff;
+  outline-offset: 2px;
+}
+
+.report-empty {
+  margin: 16px 0;
+  color: #64748b;
+  text-align: center;
+}
+
+[data-theme="dark"] .reports-panel {
+  color: #f1f5f9;
+}
+[data-theme="dark"] .report-card {
+  border-color: #334155;
+  background: #1e293b;
+}
+[data-theme="dark"] .report-date,
+[data-theme="dark"] .report-empty {
+  color: #a9b8cf;
+}
+[data-theme="dark"] .reports-panel .report-person {
+  color: #9cc5ff;
+  background: none;
+}
+[data-theme="dark"] .reports-panel .report-action,
+[data-theme="dark"] .reports-panel .report-tab:not(.is-active) {
+  border-color: #40577e;
+  background: #263f68;
+  color: #cfe2ff;
+}

@@ -26,6 +26,12 @@ export function button(text, className, onClick, disabled = false) {
   return node;
 }
 
+// Carrera bajo el título de la ventana.
+export function showCareer() {
+  const career = $("cipasWindowCareer");
+  if (career) career.textContent = cipasState.isTutor ? "Vista de tutor" : cipasState.profile?.career || "";
+}
+
 export function setStatus(text, isError = false) {
   const status = $("cipasStatus");
   if (!status) return;
@@ -52,7 +58,8 @@ export function formatTime(totalSeconds) {
 export function statusFor(count) {
   if (count >= MAX_MEMBERS) return { kind: "full", text: "Completo" };
   if (count >= MIN_MEMBERS) return { kind: "ready", text: "Mínimo alcanzado" };
-  return { kind: "pending", text: `Faltan ${MIN_MEMBERS - count} para el mínimo` };
+  const missing = MIN_MEMBERS - count;
+  return { kind: "pending", text: `Falta${missing === 1 ? "" : "n"} ${missing} para el mínimo` };
 }
 
 export function memberNamesOf(cipaItem) {

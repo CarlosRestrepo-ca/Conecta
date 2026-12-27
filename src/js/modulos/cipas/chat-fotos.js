@@ -1,5 +1,5 @@
 // Fotos del chat: compresión y vista previa.
-import { el, setChatNotice } from "./comun.js";
+import { el, scrollChatToEnd, setChatNotice } from "./comun.js";
 import { cipasState, MAX_IMAGE_DATA_LENGTH, MAX_IMAGE_SIDE, MAX_PHOTO_BYTES, ui } from "./estado.js";
 
 // ---------- Fotos ----------
@@ -64,4 +64,5 @@ export function renderPreview() {
     renderPreview();
   };
   box.append(img, label, remove);
+  scrollChatToEnd();
 }

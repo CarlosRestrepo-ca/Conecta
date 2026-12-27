@@ -1,4 +1,5 @@
 // Botón flotante con las personas en línea.
+import { isOnline } from "../../nucleo/presencia.js";
 import {
   auth,
   collection,
@@ -14,6 +15,7 @@ const messagesSection = document.getElementById("messagesSection");
 const chatWindow = document.getElementById("chatWindow");
 let me = null;
 let unsubscribe = null;
+let candidates = [];
 let people = [];
 let panelOpen = false;
 let syncFrame = 0;
@@ -37,18 +39,21 @@ const headSub = el("small", "", "Activas ahora");
 const closeBtn = el("button", "online-panel-close", "×");
 const list = el("ul", "online-panel-list");
 // ---------- Visibilidad ----------
-function isChatOpen() {
+// Solo se muestra en la lista general de chats: no en Grupos, en CIPAS ni dentro de un chat.
+function isElsewhere() {
   const cipaChat = document.getElementById("cipaChatView");
   return Boolean(
     messagesSection?.classList.contains("messages-chat-open") ||
     messagesSection?.classList.contains("group-chat-open") ||
+    messagesSection?.classList.contains("messages-groups-open") ||
+    document.body.classList.contains("cipas-window-open") ||
     (chatWindow && !chatWindow.hidden) ||
     (cipaChat && !cipaChat.hidden),
   );
 }
 
 function shouldShow() {
-  return Boolean(me && messagesSection && !messagesSection.classList.contains("hidden") && !isChatOpen());
+  return Boolean(me && messagesSection && !messagesSection.classList.contains("hidden") && !isElsewhere());
 }
 
 function sync() {
@@ -143,19 +148,30 @@ function renderPeople() {
   });
 }
 
+// Vuelve a calcular quién sigue activo; solo repinta si cambió la lista.
+let shownKey = "";
+function refreshPeople() {
+  people = candidates
+    .filter((person) => isOnline(person.data))
+    .sort((a, b) => nameOf(a.data).localeCompare(nameOf(b.data), "es"));
+  const key = JSON.stringify(
+    people.map(({ uid, data }) => [uid, nameOf(data), data.profile?.photo, data.tutorVerified]),
+  );
+  if (key === shownKey) return;
+  shownKey = key;
+  renderPeople();
+}
+
 function subscribePeople() {
   const uid = me.uid;
   unsubscribe = onSnapshot(
     query(collection(db, "users"), where("online", "==", true)),
     (snapshot) => {
       if (!me || me.uid !== uid) return;
-      people = snapshot.docs
-        .filter(
-          (item) => item.id !== uid && item.data().online === true && item.data().activeStatus !== false,
-        )
-        .map((item) => ({ uid: item.id, data: item.data() }))
-        .sort((a, b) => nameOf(a.data).localeCompare(nameOf(b.data), "es"));
-      renderPeople();
+      candidates = snapshot.docs
+        .filter((item) => item.id !== uid)
+        .map((item) => ({ uid: item.id, data: item.data() }));
+      refreshPeople();
     },
     (error) => console.warn("No se pudieron cargar las personas en línea:", error),
   );
@@ -180,7 +196,7 @@ export function iniciarPersonasEnLinea() {
   card.append(head, list);
   panel.append(card);
   document.body.append(fab, panel);
-  [messagesSection, chatWindow, document.getElementById("cipaChatView")]
+  [document.body, messagesSection, chatWindow, document.getElementById("cipaChatView")]
     .filter(Boolean)
     .forEach((node) => observer.observe(node, { attributes: true, attributeFilter: ["class", "hidden"] }));
   fab.addEventListener("click", () => (panelOpen ? closePanel() : openPanel()));
@@ -195,12 +211,13 @@ export function iniciarPersonasEnLinea() {
     me = user ? { uid: user.uid } : null;
     unsubscribe?.();
     unsubscribe = null;
-    people = [];
-    renderPeople();
+    candidates = [];
+    refreshPeople();
     if (me) subscribePeople();
     closePanel();
     sync();
   });
   renderPeople();
   sync();
+  setInterval(refreshPeople, 60000);
 }

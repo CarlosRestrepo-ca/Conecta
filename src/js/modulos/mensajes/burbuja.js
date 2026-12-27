@@ -5,8 +5,8 @@ import { formatReadTimestamp } from "../../nucleo/utilidades.js";
 import { db, deleteDoc, doc } from "../../nucleo/supabase/index.js";
 import { chatState } from "./estado-chat.js";
 
-// Reproductor de notas de voz.
-function createVoicePlayer(url) {
+// Reproductor de notas de voz. Los audios recién grabados no siempre indican su duración: se usa la conocida.
+export function createVoicePlayer(url, knownSeconds = 0) {
   const audioContainer = document.createElement("div");
   audioContainer.className = "audio-player-container";
 
@@ -50,7 +50,7 @@ function createVoicePlayer(url) {
     return `${mins}:${secs}`;
   };
   const syncAudioProgress = () => {
-    const total = Number.isFinite(audioEl.duration) ? audioEl.duration : 0;
+    const total = Number.isFinite(audioEl.duration) ? audioEl.duration : knownSeconds;
     progress.max = String(total);
     progress.value = String(audioEl.currentTime || 0);
     elapsed.textContent = formatAudioTime(audioEl.currentTime);
@@ -90,6 +90,7 @@ function createVoicePlayer(url) {
   });
 
   playerDetails.append(progress, times);
+  syncAudioProgress();
   audioContainer.append(audioEl, playButton, playerDetails);
   return audioContainer;
 }
