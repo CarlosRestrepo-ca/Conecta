@@ -1,13 +1,20 @@
 // Avisa a las vistas cuando cambian los datos (onSnapshot).
 import { auth, authReady } from "./sesion.js";
-import { forgetPeople } from "./cache-usuarios.js";
+import { closeChannel, configureChannel, isLive, openChannel, updateChannel } from "./canal.js";
+import { isPeriodicOnly } from "./plan-en-vivo.js";
+import { refreshListeners } from "./puesta-al-dia.js";
 import { DocSnapshot, fetchRow, fetchRows, QuerySnapshot, refOf } from "./lecturas.js";
-import { supabase } from "./cliente.js";
 
 /* ---------- Tiempo real ---------- */
 const listeners = new Set();
-let channel = null;
-let channelWasJoined = false;
+// Cada cuánto se consulta lo que no llega en vivo. Los chats abiertos van más rápido.
+const TICK_MS = 4000;
+const FALLBACK_MS = 30000;
+const OPEN_CHAT_MS = 8000;
+const HIDDEN_MS = 90000;
+const CHAT_TABLES = new Set(["chat_messages", "campus_group_messages"]);
+// Con la pestaña oculta solo se sigue pendiente de mensajes y notificaciones.
+const WHILE_HIDDEN = new Set(["notifications", "chat_messages"]);
 const fieldOf = (row, field) => field.split(".").reduce((v, k) => v?.[k], row.data);
 const comparable = (v) => (v && typeof v === "object" && typeof v.__ts === "number" ? v.__ts : v);
 function matches(source, row) {
@@ -62,6 +69,7 @@ function emit(l, rows) {
   if (l.ready && !changes.length) return;
   l.rows = rows;
   l.ready = true;
+  if (l.source.filters.length) updateChannel();
   snapshot._changes = changes;
   safeCall(l.next, snapshot);
 }
@@ -72,6 +80,7 @@ async function reload(l) {
   l.loading = true;
   try {
     const rows = l.isDoc ? [await fetchRow(l.source)].filter(Boolean) : await fetchRows(l.source);
+    l.checkedAt = Date.now();
     if (!l.again) emit(l, rows);
   } catch (error) {
     if (l.active && !l.ready) {
@@ -99,7 +108,6 @@ export function refreshAfterWrite(op) {
 
 function onChange(payload) {
   const { table, eventType } = payload;
-  if (table === "users") forgetPeople();
   const fresh = eventType === "DELETE" ? null : payload.new;
   const id = (fresh || payload.old)?.id;
   const parentId = (fresh || payload.old)?.parent_id;
@@ -125,46 +133,62 @@ function onChange(payload) {
   });
 }
 
-function ensureChannel() {
-  if (channel) return;
-  const current = supabase.channel("conecta-db").on("postgres_changes", { event: "*", schema: "public" }, onChange);
-  channel = current;
-  current.subscribe((status) => {
-    if (channel !== current) return;
-    if (status === "SUBSCRIBED") {
-      channelWasJoined = true;
-      // Recupera lo que pudo cambiar mientras no había conexión.
-      listeners.forEach((l) => scheduleReload(l));
-    } else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-      channelWasJoined = false;
-    }
-  });
+async function refresh(list) {
+  const due = list.filter((l) => l.active && l.ready && !l.loading);
+  list.filter((l) => l.active && !l.ready).forEach((l) => scheduleReload(l));
+  if (!due.length) return;
+  due.forEach((l) => { l.checkedAt = Date.now(); });
+  try {
+    await refreshListeners(due, (l, rows, outdated) => {
+      if (!l.active || l.loading) return;
+      if (outdated) scheduleReload(l);
+      else emit(l, rows);
+    });
+  } catch (error) { console.warn("No se pudieron poner al día algunos datos:", error); }
+}
+
+// Cuánto puede pasar esta escucha sin consultarse. Infinito si los cambios le llegan solos.
+function waitOf(l) {
+  if (document.visibilityState === "hidden") return WHILE_HIDDEN.has(l.source.table) && !isLive(l) ? HIDDEN_MS : Infinity;
+  if (isLive(l) || isPeriodicOnly(l.source)) return l.source.every || (isPeriodicOnly(l.source) ? FALLBACK_MS * 4 : Infinity);
+  if (l.source.table === "chat_typing") return Infinity;
+  return l.source.max && CHAT_TABLES.has(l.source.table) ? OPEN_CHAT_MS : Math.min(FALLBACK_MS, l.source.every || FALLBACK_MS);
+}
+
+function tick() {
+  if (!auth.currentUser || navigator.onLine === false) return;
+  const now = Date.now();
+  const due = [...listeners].filter((l) => l.active && !l.loading && now - l.checkedAt >= waitOf(l) * l.pace);
+  if (due.length) refresh(due);
 }
 
 export function onSnapshot(source, ...args) {
   if (args[0] && typeof args[0] === "object") args = typeof args[0].next === "function" ? [args[0].next, args[0].error] : args.slice(1);
-  const l = { source, isDoc: source.type === "document", next: args[0], fail: args[1], rows: [], ready: false, active: true, loading: false, again: false, timer: 0 };
+  const l = { source, isDoc: source.type === "document", next: args[0], fail: args[1], rows: [], ready: false, active: true, loading: false, again: false, timer: 0, checkedAt: Date.now(), pace: 0.85 + Math.random() * 0.3 };
   listeners.add(l);
   authReady.then(() => {
     if (!l.active) return;
-    if (auth.currentUser) ensureChannel();
+    if (auth.currentUser) openChannel();
+    updateChannel();
     reload(l);
   });
-  return () => { l.active = false; clearTimeout(l.timer); listeners.delete(l); };
+  return () => { l.active = false; clearTimeout(l.timer); listeners.delete(l); updateChannel(); };
 }
 
 export function stopRealtime() {
   listeners.forEach((l) => { l.active = false; clearTimeout(l.timer); });
   listeners.clear();
-  if (channel) { const old = channel; channel = null; channelWasJoined = false; supabase.removeChannel(old); }
+  closeChannel();
 }
 
-// Al volver a la aplicación o recuperar la red, actualiza las vistas abiertas.
-const refreshAll = () => listeners.forEach((l) => scheduleReload(l));
-
 export function iniciarTiempoRealSupabase() {
-window.addEventListener("online", refreshAll);
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && !channelWasJoined) refreshAll();
-});
+  configureChannel({
+    getListeners: () => [...listeners],
+    onChange,
+    onCovered: (test) => refresh([...listeners].filter(test)),
+  });
+  // Al volver a la aplicación o recuperar la red, actualiza las vistas abiertas.
+  window.addEventListener("online", () => refresh([...listeners]));
+  document.addEventListener("visibilitychange", tick);
+  setInterval(tick, TICK_MS);
 }

@@ -1,21 +1,41 @@
-// Guarda por unos segundos la lista de personas y los datos privados que se pueden ver.
+// Guarda por unos segundos los datos privados que se pueden ver y las personas ya consultadas.
 import { supabase } from "./cliente.js";
 
+const TTL_MS = 60000;
+const CHUNK = 100;
+const PAGE = 1000;
 // Datos personales no públicos (correo, cumpleaños, estado civil): la base solo entrega los que puedes ver.
 let privateFields = new Map();
-let privateLoad = null;
-let privateLoadedAt = 0;
-export function loadPrivateFields() {
-  if (privateLoad && Date.now() - privateLoadedAt < 60000) return privateLoad;
-  privateLoadedAt = Date.now();
-  privateLoad = (async () => {
-    const { data, error } = await supabase.from("user_private").select("user_id,field,value").limit(1000);
-    if (error) { privateLoad = null; return; }
-    const next = new Map();
-    data.forEach((row) => next.set(row.user_id, { ...next.get(row.user_id), [row.field]: row.value }));
-    privateFields = next;
-  })();
-  return privateLoad;
+let privateAt = new Map();
+let generation = 0;
+
+function keep(rows, ids) {
+  const next = new Map(ids.map((id) => [id, {}]));
+  rows.forEach((row) => next.set(row.user_id, { ...next.get(row.user_id), [row.field]: row.value }));
+  next.forEach((fields, id) => privateFields.set(id, fields));
+}
+
+// Solo se piden los datos de las personas que se van a mostrar.
+export async function loadPrivateFields(ids) {
+  const now = Date.now();
+  const missing = [...new Set(ids)].filter((id) => now - (privateAt.get(id)?.at || 0) >= TTL_MS);
+  for (let i = 0; i < missing.length; i += CHUNK) {
+    const part = missing.slice(i, i + CHUNK);
+    const mine = generation;
+    const load = (async () => {
+      const rows = [];
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await supabase.from("user_private").select("user_id,field,value").in("user_id", part)
+          .order("user_id").order("field").range(from, from + PAGE - 1);
+        if (error) { part.forEach((id) => privateAt.delete(id)); return; }
+        rows.push(...data);
+        if (data.length < PAGE) break;
+      }
+      if (mine === generation) keep(rows, part);
+    })();
+    part.forEach((id) => privateAt.set(id, { at: now, load }));
+  }
+  await Promise.all([...new Set(ids.map((id) => privateAt.get(id)?.load))]);
 }
 
 export function withPrivateFields(uid, data) {
@@ -27,15 +47,22 @@ export function withPrivateFields(uid, data) {
   return data;
 }
 
-export const cacheUsuariosState = {
-// La lista completa de personas se pide desde muchas vistas: se comparte durante unos segundos.
-  peopleCache: null,
-  peopleCachedAt: 0,
-};
+// Personas consultadas hace poco: nombres y fotos se repiten mucho entre publicaciones, comentarios y chats.
+const people = new Map();
+export const rememberPerson = (id, load) => people.set(id, { at: Date.now(), load });
+export function recallPerson(id) {
+  const saved = people.get(id);
+  return saved && Date.now() - saved.at < TTL_MS * 2 ? saved.load : null;
+}
 
-export function forgetPeople() { cacheUsuariosState.peopleCache = null; }
+export function forgetUserData(id) {
+  if (id) { people.delete(id); privateAt.delete(id); return; }
+  people.clear();
+  privateAt = new Map();
+}
 
-export function forgetUserData() { forgetPeople(); privateLoad = null; }
-
-export function clearUserData() { forgetUserData(); privateFields = new Map(); }
-
+export function clearUserData() {
+  generation++;
+  forgetUserData();
+  privateFields = new Map();
+}

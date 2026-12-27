@@ -9,6 +9,7 @@ import {
   getDoc,
   getDocs,
   limit,
+  listClassmates,
   orderBy,
   query,
   runTransaction,
@@ -16,7 +17,7 @@ import {
   updateDoc,
 } from "../../nucleo/supabase/index.js";
 import { appendEmpty, communityState, displayName, escapeText } from "../comunidad/comun.js";
-import { findVerifiedTutorIds, getGroupUsers, avatarColor, initialsOf, personasState } from "./personas.js";
+import { findMembers, findVerifiedTutorIds, avatarColor, initialsOf } from "./personas.js";
 import { groupChatState, closeGroupChat, openGroupChat } from "./chat.js";
 
 let visibleTab = "mine";
@@ -214,14 +215,13 @@ async function loadGroups() {
         const term = memberSearch.value.trim().toLocaleLowerCase();
         if (term.length < 2) return;
         try {
-          const users = await getGroupUsers();
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          if (memberSearch.value.trim().toLocaleLowerCase() !== term) return;
+          const users = await findMembers(term, 20 + members.length);
+          if (memberSearch.value.trim().toLocaleLowerCase() !== term) return;
+          suggestions.replaceChildren();
           users
-            .filter(
-              (person) =>
-                person.uid !== communityState.activeUser.uid &&
-                !members.includes(person.uid) &&
-                `${person.name} ${person.username}`.toLocaleLowerCase().includes(term),
-            )
+            .filter((person) => person.uid !== communityState.activeUser.uid && !members.includes(person.uid))
             .slice(0, 6)
             .forEach((person) => {
               const option = document.createElement("button");
@@ -351,12 +351,9 @@ export function iniciarGrupos() {
     const submit = event.target.querySelector("button[type='submit']");
     submit.disabled = true;
     try {
-      personasState.groupUsersCache = null;
-      const matchingUsers = (await getGroupUsers()).filter(
-        (person) => person.career === career && person.semester === semester,
-      );
+      const classmates = await listClassmates(career, semester);
       const memberIds = [
-        ...new Set([communityState.activeUser.uid, ...matchingUsers.map((person) => person.uid)]),
+        ...new Set([communityState.activeUser.uid, ...classmates.map((person) => person.id)]),
       ];
       const creatorSnap = await getDoc(doc(db, "users", communityState.activeUser.uid));
       const creatorName = creatorSnap.exists()

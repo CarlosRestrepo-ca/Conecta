@@ -9,6 +9,7 @@ import {
   onSnapshot,
   orderBy,
   query,
+  refreshEvery,
 } from "../../nucleo/supabase/index.js";
 import { appendEmpty, communityState } from "../comunidad/comun.js";
 import { openStory, visorState } from "./visor.js";
@@ -79,7 +80,7 @@ export async function loadStories() {
         if (story.authorId === communityState.activeUser.uid) {
           views = document.createElement("small");
           views.className = "story-thumbnail-views";
-          views.textContent = `◉ ${Number(story.viewCount || 0)}`;
+          views.textContent = String(Number(story.viewCount || 0));
           button.appendChild(views);
         }
         button.addEventListener("click", () => openStory(index));
@@ -90,7 +91,7 @@ export async function loadStories() {
             (fresh) => {
               if (!fresh.exists()) return;
               const latest = Number(fresh.data().viewCount || 0);
-              views.textContent = `◉ ${latest}`;
+              views.textContent = String(latest);
               const active = visorState.activeStories.find((item) => item.id === story.id);
               if (active) active.viewCount = latest;
             },
@@ -127,7 +128,12 @@ export async function loadStories() {
 
 export function watchStories() {
   if (historiasState.unsubscribeStoryFeed) historiasState.unsubscribeStoryFeed();
-  const storiesQuery = query(collection(db, "stories"), orderBy("createdAt", "desc"), limit(60));
+  const storiesQuery = query(
+    collection(db, "stories"),
+    orderBy("createdAt", "desc"),
+    limit(60),
+    refreshEvery(5 * 60 * 1000),
+  );
   let firstSnapshot = true;
   let knownIds = new Set();
   historiasState.unsubscribeStoryFeed = onSnapshot(

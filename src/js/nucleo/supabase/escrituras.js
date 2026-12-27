@@ -23,7 +23,7 @@ async function commit(ops) {
   await authReady;
   const { error } = await supabase.rpc("fs_commit", { ops });
   if (error) throw toDataError(error);
-  if (ops.some((op) => op.t === "users")) forgetUserData();
+  ops.forEach((op) => { if (op.t === "users") forgetUserData(op.id); });
   ops.filter((op) => op.k !== "check").forEach(refreshAfterWrite);
 }
 

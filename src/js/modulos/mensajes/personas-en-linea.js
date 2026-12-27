@@ -5,11 +5,16 @@ import {
   collection,
   db,
   onAuthStateChanged,
+  limit,
   onSnapshot,
+  orderBy,
   query,
+  refreshEvery,
   where,
 } from "../../nucleo/supabase/index.js";
 
+// Con muchas personas conectadas se muestran las de actividad más reciente.
+const MAX_PEOPLE = 60;
 const DEFAULT_AVATAR = "./img/acceso.webp";
 const messagesSection = document.getElementById("messagesSection");
 const chatWindow = document.getElementById("chatWindow");
@@ -60,6 +65,9 @@ function sync() {
   const show = shouldShow();
   fab.classList.toggle("hidden", !show);
   if (!show) closePanel();
+  // Solo se consulta quién está en línea mientras se ve la lista de chats.
+  if (show && !unsubscribe) subscribePeople();
+  if (!show) stopPeople();
 }
 
 function scheduleSync() {
@@ -91,13 +99,13 @@ function closePanel() {
   }, 240);
 }
 
-// ---------- Datos en tiempo real ----------
+// ---------- Datos ----------
 function nameOf(data) {
   return data.profile?.name?.trim() || data.username || "Usuario";
 }
 
 function renderPeople() {
-  const count = people.length;
+  const count = people.length >= MAX_PEOPLE - 1 ? `${people.length}+` : people.length;
   fabCount.textContent = String(count);
   fab.classList.toggle("is-empty", count === 0);
   fab.setAttribute("aria-label", `Personas en línea: ${count}`);
@@ -162,10 +170,21 @@ function refreshPeople() {
   renderPeople();
 }
 
+function stopPeople() {
+  unsubscribe?.();
+  unsubscribe = null;
+}
+
 function subscribePeople() {
   const uid = me.uid;
   unsubscribe = onSnapshot(
-    query(collection(db, "users"), where("online", "==", true)),
+    query(
+      collection(db, "users"),
+      where("online", "==", true),
+      orderBy("lastActive", "desc"),
+      limit(MAX_PEOPLE),
+      refreshEvery(60000),
+    ),
     (snapshot) => {
       if (!me || me.uid !== uid) return;
       candidates = snapshot.docs
@@ -209,11 +228,9 @@ export function iniciarPersonasEnLinea() {
   });
   onAuthStateChanged(auth, (user) => {
     me = user ? { uid: user.uid } : null;
-    unsubscribe?.();
-    unsubscribe = null;
+    stopPeople();
     candidates = [];
     refreshPeople();
-    if (me) subscribePeople();
     closePanel();
     sync();
   });

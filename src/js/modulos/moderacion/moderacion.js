@@ -6,12 +6,13 @@ import {
   db,
   doc,
   getDoc,
+  getPeople,
   runTransaction,
   serverTimestamp,
   updateDoc,
 } from "../../nucleo/supabase/index.js";
-import { getGroupUsers } from "../grupos/personas.js";
-import { appendEmpty, communityState, escapeText } from "../comunidad/comun.js";
+import { findMembers } from "../grupos/personas.js";
+import { appendEmpty, communityState, displayName, escapeText } from "../comunidad/comun.js";
 
 // Los reportes se guardan como registros privados; los bloqueos se asocian a la cuenta que los crea.
 const moderationSearch = $("moderationUserSearch");
@@ -25,12 +26,12 @@ export async function renderBlockedUsers() {
     const snap = await getDoc(doc(db, "users", communityState.activeUser.uid));
     const blocked = snap.exists() ? snap.data().blockedUsers || [] : [];
     if (!blocked.length) return appendEmpty(list, "No has bloqueado usuarios.");
-    const people = await getGroupUsers();
+    const people = await getPeople(blocked);
     blocked.forEach((uid) => {
       const row = document.createElement("div");
       row.className = "campus-list-item";
       const label = document.createElement("span");
-      label.textContent = people.find((person) => person.uid === uid)?.name || "Usuario";
+      label.textContent = people.has(uid) ? displayName(people.get(uid).data()) : "Usuario";
       const unblock = document.createElement("button");
       unblock.textContent = "Desbloquear";
       unblock.onclick = async () => {
@@ -57,12 +58,13 @@ export function iniciarModeracion() {
     const term = moderationSearch.value.trim().toLocaleLowerCase();
     if (!term) return;
     try {
-      const people = await getGroupUsers();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      if (moderationSearch.value.trim().toLocaleLowerCase() !== term) return;
+      const people = await findMembers(term, 20);
+      if (moderationSearch.value.trim().toLocaleLowerCase() !== term) return;
+      moderationSuggestions.replaceChildren();
       const matches = people
-        .filter(
-          (person) =>
-            person.uid !== communityState.activeUser?.uid && person.name.toLocaleLowerCase().includes(term),
-        )
+        .filter((person) => person.uid !== communityState.activeUser?.uid)
         .sort(
           (first, second) =>
             Number(!first.name.toLocaleLowerCase().startsWith(term)) -

@@ -4,7 +4,7 @@ import { elements } from "../../nucleo/elementos.js";
 import { getCurrentUser } from "../../nucleo/estado.js";
 import { isOnline } from "../../nucleo/presencia.js";
 import { normalizeUserSearch } from "../../nucleo/utilidades.js";
-import { collection, db, doc, getDoc, getDocs } from "../../nucleo/supabase/index.js";
+import { db, doc, getDoc, getPeople, listPeople, searchPeople } from "../../nucleo/supabase/index.js";
 import { openChat } from "../mensajes/chat.js";
 import { noLeidosState } from "../mensajes/no-leidos.js";
 import { refreshFriendshipViews } from "../perfil/boton-amistad.js";
@@ -13,7 +13,10 @@ import { renderDisplayName } from "../perfil/insignias.js";
 import { acceptFriendRequest, cancelFriendRequest, sendFriendRequest } from "./solicitudes.js";
 
 // USERS LIST & FRIEND REQUESTS & CHAT BUTTONS
+const PAGE_SIZE = 40;
 let renderUsersRequestId = 0;
+let searchTimer = 0;
+
 export async function renderUsers(searchTerm = "") {
   const requestId = ++renderUsersRequestId;
   const normalizedSearchTerm = normalizeUserSearch(searchTerm);
@@ -24,10 +27,8 @@ export async function renderUsers(searchTerm = "") {
     return;
   }
   try {
-    const usersSnap = await getDocs(collection(db, "users"));
     const currentUserDoc = await getDoc(doc(db, "users", sessionUser.uid));
     if (requestId !== renderUsersRequestId) return;
-    elements.usersList.innerHTML = "";
     const currentUserData = currentUserDoc.exists() ? currentUserDoc.data() : {};
     const friends = currentUserData.friends || [];
     const blockedUsers = new Set(currentUserData.blockedUsers || []);
@@ -39,21 +40,18 @@ export async function renderUsers(searchTerm = "") {
     ];
     const incomingFriendRequests = currentUserData.friendRequests || [];
 
-    const usersFragment = document.createDocumentFragment();
-    for (const userDoc of usersSnap.docs) {
-      if (userDoc.id === sessionUser.uid || blockedUsers.has(userDoc.id)) continue;
+    // Primero quienes esperan respuesta; después el resto, por partes.
+    const shown = new Set();
+    const createRow = (userDoc) => {
+      if (shown.has(userDoc.id) || userDoc.id === sessionUser.uid || blockedUsers.has(userDoc.id))
+        return null;
+      shown.add(userDoc.id);
       const userData = userDoc.data();
       const profileName = String(userData.profile?.name || "").trim();
       const handle = String(
         userData.username || String(userData.email || "").split("@")[0] || "usuario",
       ).trim();
       const displayName = profileName || handle || "Usuario";
-      const searchableNames = [profileName, handle, String(userData.email || "").split("@")[0]]
-        .filter(Boolean)
-        .map(normalizeUserSearch);
-      if (normalizedSearchTerm && !searchableNames.some((name) => name.includes(normalizedSearchTerm)))
-        continue;
-
       const li = document.createElement("li");
       const identity = document.createElement("div");
       identity.className = "user-list-identity";
@@ -163,11 +161,29 @@ export async function renderUsers(searchTerm = "") {
         };
         li.appendChild(addBtn);
       }
-      usersFragment.appendChild(li);
-    }
+      return li;
+    };
 
-    if (requestId !== renderUsersRequestId) return;
-    elements.usersList.appendChild(usersFragment);
+    const addRows = (people) => elements.usersList.append(...people.map(createRow).filter(Boolean));
+    if (normalizedSearchTerm) {
+      const found = await searchPeople(normalizedSearchTerm, { max: PAGE_SIZE });
+      if (requestId !== renderUsersRequestId) return;
+      elements.usersList.innerHTML = "";
+      addRows(found);
+    } else {
+      const [requests, firstPage] = await Promise.all([
+        getPeople(incomingFriendRequests),
+        listPeople({ size: PAGE_SIZE }),
+      ]);
+      if (requestId !== renderUsersRequestId) return;
+      elements.usersList.innerHTML = "";
+      addRows([...requests.values(), ...firstPage]);
+      if (firstPage.length === PAGE_SIZE)
+        addMoreButton(
+          (from) => listPeople({ from, size: PAGE_SIZE }),
+          (people) => requestId === renderUsersRequestId && addRows(people),
+        );
+    }
     if (!elements.usersList.children.length) {
       const emptyMessage = document.createElement("li");
       emptyMessage.textContent = normalizedSearchTerm
@@ -184,6 +200,35 @@ export async function renderUsers(searchTerm = "") {
   }
 }
 
+// Botón para seguir viendo personas sin cargar toda la lista de una vez.
+function addMoreButton(loadPage, showPage) {
+  const item = document.createElement("li");
+  item.className = "users-more";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "load-more-button";
+  button.textContent = "Mostrar más personas";
+  let from = PAGE_SIZE;
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      const people = await loadPage(from);
+      from += PAGE_SIZE;
+      item.remove();
+      if (showPage(people) !== false && people.length === PAGE_SIZE) elements.usersList.append(item);
+    } catch (error) {
+      alert("No se pudieron cargar más personas: " + error.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  item.append(button);
+  elements.usersList.append(item);
+}
+
 export function iniciarListaAmigos() {
-  elements.searchUser.oninput = () => renderUsers(elements.searchUser.value);
+  elements.searchUser.oninput = () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderUsers(elements.searchUser.value), 300);
+  };
 }

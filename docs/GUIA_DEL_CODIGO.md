@@ -296,7 +296,8 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 
 | Archivo | Para qué sirve |
 | --- | --- |
-| `cache-usuarios.js` | Guarda por unos segundos la lista de personas y los datos privados que se pueden ver. |
+| `cache-usuarios.js` | Guarda por unos segundos las personas consultadas y los datos privados que se pueden ver. |
+| `canal.js` | Mantiene una sola conexión en vivo, con cupo limitado y pausas si no hay lugar. |
 | `cliente.js` | Crea la conexión con Supabase usando los datos de config.js. |
 | `cuentas.js` | Registro, inicio y cierre de sesión, y recuperación de contraseña. |
 | `errores.js` | Convierte los errores de la base de datos en mensajes claros para las personas. |
@@ -305,6 +306,9 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 | `lecturas.js` | Lee documentos y consultas de la base de datos. |
 | `limite-acceso.js` | Límite de acceso: 5 intentos fallidos y 30 segundos de espera. |
 | `nueva-contrasena.js` | Ventana para elegir una contraseña nueva al volver desde el correo. |
+| `personas.js` | Busca y consulta personas sin descargar la lista completa. |
+| `plan-en-vivo.js` | Decide qué cambios necesita recibir cada persona. |
+| `puesta-al-dia.js` | Descarga solo lo que cambió cuando no hay conexión en vivo. |
 | `referencias.js` | Construye referencias a tablas, documentos y consultas (collection, doc, query, where…). |
 | `sesion.js` | Mantiene la sesión actual y avisa cuando alguien entra o sale. |
 | `tiempo-real.js` | Avisa a las vistas cuando cambian los datos (onSnapshot). |

@@ -1,10 +1,6 @@
-// Personas disponibles, tutores y color de cada integrante.
-import { collection, db, doc, getDoc, getDocs } from "../../nucleo/supabase/index.js";
+// Búsqueda de personas, tutores y color de cada integrante.
+import { getPeople, searchPeople } from "../../nucleo/supabase/index.js";
 import { displayName } from "../comunidad/comun.js";
-
-export const personasState = {
-  groupUsersCache: null,
-};
 
 export function groupColor(uid) {
   let hash = 0;
@@ -39,26 +35,15 @@ export function initialsOf(name) {
   return letters.join("").toLocaleUpperCase("es") || "?";
 }
 
-export async function getGroupUsers() {
-  if (personasState.groupUsersCache) return personasState.groupUsersCache;
-  const snap = await getDocs(collection(db, "users"));
-  personasState.groupUsersCache = snap.docs.map((item) => {
-    const data = item.data();
-    return {
-      uid: item.id,
-      name: displayName(data),
-      username: data.username || "",
-      career: data.profile?.career || data.career || "",
-      semester: data.profile?.semester || data.semester || "",
-    };
-  });
-  return personasState.groupUsersCache;
-}
+const toMember = (person) => {
+  const data = person.data();
+  return { uid: person.id, name: displayName(data), username: data.username || "" };
+};
+
+export const findMembers = async (term, max = 12) => (await searchPeople(term, { max })).map(toMember);
 
 // Devuelve los IDs de los integrantes del grupo que son tutores verificados (users.tutorVerified).
 export async function findVerifiedTutorIds(memberIds) {
-  const snaps = await Promise.all(memberIds.map((uid) => getDoc(doc(db, "users", uid)).catch(() => null)));
-  return memberIds.filter(
-    (uid, index) => snaps[index]?.exists() && snaps[index].data().tutorVerified === true,
-  );
+  const people = await getPeople(memberIds).catch(() => new Map());
+  return memberIds.filter((uid) => people.get(uid)?.data().tutorVerified === true);
 }

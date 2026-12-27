@@ -2,11 +2,13 @@
 import { elements } from "../../nucleo/elementos.js";
 import { setImageWithFallback } from "../../nucleo/imagenes.js";
 import { getCurrentUser } from "../../nucleo/estado.js";
-import { collection, db, doc, getDoc, getDocs, updateDoc } from "../../nucleo/supabase/index.js";
+import { db, doc, getDoc, listPeople, updateDoc } from "../../nucleo/supabase/index.js";
 import { showUserInfo } from "../perfil/perfil-publico.js";
 import { renderDisplayName } from "../perfil/insignias.js";
 
 // Muestra únicamente usuarios que todavía no son amigos ni tienen una solicitud pendiente.
+const MAX_SUGGESTIONS = 30;
+const PAGE_SIZE = 60;
 let friendSuggestionsRenderId = 0;
 export async function renderFriendSuggestions() {
   const sessionUser = getCurrentUser();
@@ -21,30 +23,31 @@ export async function renderFriendSuggestions() {
     const blockedUsers = new Set(currentData.blockedUsers || []);
     const incomingRequests = new Set(currentData.friendRequests || []);
     const sentRequests = new Set(currentData.sentFriendRequests || []);
-    const usersSnap = await getDocs(collection(db, "users"));
-
     // También se revisa cada usuario para excluir solicitudes que ya le enviamos.
-    const candidates = usersSnap.docs
-      .filter((userDoc) => {
-        if (userDoc.id === sessionUser.uid || friends.has(userDoc.id) || blockedUsers.has(userDoc.id))
-          return false;
-        if (incomingRequests.has(userDoc.id) || sentRequests.has(userDoc.id)) return false;
+    const canSuggest = (userDoc) => {
+      if (userDoc.id === sessionUser.uid || friends.has(userDoc.id) || blockedUsers.has(userDoc.id))
+        return false;
+      if (incomingRequests.has(userDoc.id) || sentRequests.has(userDoc.id)) return false;
 
-        const userData = userDoc.data();
-        const otherFriends = new Set(userData.friends || []);
-        const otherIncomingRequests = new Set(userData.friendRequests || []);
-        const otherSentRequests = new Set(userData.sentFriendRequests || []);
+      const userData = userDoc.data();
+      const otherFriends = new Set(userData.friends || []);
+      const otherIncomingRequests = new Set(userData.friendRequests || []);
+      const otherSentRequests = new Set(userData.sentFriendRequests || []);
 
-        return (
-          !otherFriends.has(sessionUser.uid) &&
-          !otherIncomingRequests.has(sessionUser.uid) &&
-          !otherSentRequests.has(sessionUser.uid)
-        );
-      })
-      // Supabase no debería devolver el mismo documento dos veces, pero este
-      // filtro garantiza que la interfaz nunca repita una sugerencia.
-      .filter((userDoc, index, docs) => docs.findIndex((candidate) => candidate.id === userDoc.id) === index)
-      .slice(0, 30);
+      return (
+        !otherFriends.has(sessionUser.uid) &&
+        !otherIncomingRequests.has(sessionUser.uid) &&
+        !otherSentRequests.has(sessionUser.uid)
+      );
+    };
+    // Empieza por las cuentas más recientes y se detiene al completar las sugerencias.
+    const found = new Map();
+    for (let page = 0; page < 4 && found.size < MAX_SUGGESTIONS; page++) {
+      const people = await listPeople({ from: page * PAGE_SIZE, size: PAGE_SIZE, newest: true });
+      people.filter(canSuggest).forEach((person) => found.set(person.id, person));
+      if (people.length < PAGE_SIZE) break;
+    }
+    const candidates = [...found.values()].slice(0, MAX_SUGGESTIONS);
 
     // Si otra actualización terminó después, no debe volver a pintar la lista.
     if (renderId !== friendSuggestionsRenderId) return;

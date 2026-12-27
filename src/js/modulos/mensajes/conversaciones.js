@@ -10,6 +10,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  getPeople,
   limit,
   onSnapshot,
   orderBy,
@@ -201,7 +202,6 @@ export async function renderConversations() {
   elements.usersInMessages.style.display = "flex";
   elements.usersInMessages.replaceChildren();
   try {
-    const usersSnap = await getDocs(collection(db, "users"));
     const currentUserDoc = await getDoc(doc(db, "users", getCurrentUser().uid));
     if (!currentUserDoc.exists()) {
       elements.usersInMessages.textContent = "No se encontró tu perfil de usuario.";
@@ -220,6 +220,7 @@ export async function renderConversations() {
       return;
     }
 
+    const people = await getPeople(friends);
     // Obtener el último mensaje para ordenar y mostrarlo debajo del nombre.
     const friendsWithLastMsg = await Promise.all(
       friends.map(async (friendId) => {
@@ -264,7 +265,7 @@ export async function renderConversations() {
     // Render user buttons para conversaciones recientes con orden y estilos mejorados
     for (const friendData of friendsWithLastMsg) {
       const friendId = friendData.friendId;
-      const userDoc = usersSnap.docs.find((d) => d.id === friendId);
+      const userDoc = people.get(friendId);
       if (!userDoc) continue;
       const btn = createConversationButton(friendId, userDoc.data(), friendData.lastMessage);
       elements.usersInMessages.appendChild(btn);

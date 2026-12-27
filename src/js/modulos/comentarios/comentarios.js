@@ -10,17 +10,17 @@ import {
   doc,
   getDoc,
   getDocs,
+  listPeople,
   orderBy,
   query,
+  searchPeople,
   serverTimestamp,
   writeBatch,
 } from "../../nucleo/supabase/index.js";
 
 const MAX_MENTION_RESULTS = 6;
-const USERS_TTL_MS = 60000;
 const BATCH_LIMIT = 400;
 const VISIBLE_THREADS = 2;
-let usersCache = { at: 0, list: null };
 const norm = (value) =>
   String(value || "")
     .normalize("NFD")
@@ -39,23 +39,21 @@ function currentUser() {
   return auth.currentUser || window.currentUser || null;
 }
 
-// Lista de personas (nombre y usuario) para sugerir menciones; se reutiliza un minuto.
-async function loadUsers() {
-  if (usersCache.list && Date.now() - usersCache.at < USERS_TTL_MS) return usersCache.list;
-  const snap = await getDocs(collection(db, "users"));
-  const list = snap.docs
-    .map((userDoc) => {
-      const data = userDoc.data();
-      const profile = data.profile || {};
+// Personas (nombre y usuario) que coinciden con lo escrito después de la @.
+async function findUsers(term) {
+  const found = term
+    ? await searchPeople(term, { max: MAX_MENTION_RESULTS + 1 })
+    : await listPeople({ size: 12 });
+  return found
+    .map((person) => {
+      const data = person.data();
       return {
-        uid: userDoc.id,
-        name: String(profile.name || data.name || data.username || "").trim(),
+        uid: person.id,
+        name: String(data.profile?.name || data.name || data.username || "").trim(),
         username: String(data.username || "").trim(),
       };
     })
     .filter((user) => user.name);
-  usersCache = { at: Date.now(), list };
-  return list;
 }
 
 // Convierte el texto en nodos, resaltando únicamente las menciones guardadas del comentario.
@@ -175,6 +173,7 @@ function createComposer({ postId, placeholder, replyTo = null, onSent, onCancel 
   let searchId = 0;
 
   function closeMenu() {
+    searchId++;
     menu.hidden = true;
     menu.replaceChildren();
     trigger = null;
@@ -212,18 +211,16 @@ function createComposer({ postId, placeholder, replyTo = null, onSent, onCancel 
     const term = norm(match[2]);
     let users;
     try {
-      users = await loadUsers();
+      // Espera a que termine de escribir para no consultar por cada letra.
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      if (id !== searchId) return;
+      users = await findUsers(term);
     } catch {
       return closeMenu();
     }
     if (id !== searchId) return;
     const me = currentUser()?.uid;
-    results = users
-      .filter(
-        (user) =>
-          user.uid !== me && (!term || norm(user.name).includes(term) || norm(user.username).includes(term)),
-      )
-      .slice(0, MAX_MENTION_RESULTS);
+    results = users.filter((user) => user.uid !== me).slice(0, MAX_MENTION_RESULTS);
     activeIndex = 0;
     renderMenu();
   }

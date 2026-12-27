@@ -1,6 +1,6 @@
 // Lista de las personas que cumplen años en los próximos tres días.
 import { DEFAULT_AVATAR } from "../../nucleo/imagenes.js";
-import { auth, collection, db, getDocs, onAuthStateChanged } from "../../nucleo/supabase/index.js";
+import { auth, getPeople, onAuthStateChanged, peopleBornOn } from "../../nucleo/supabase/index.js";
 import { abrirFelicitacion } from "./cartas.js";
 
 const DIAS_DE_AVISO = 3;
@@ -29,6 +29,18 @@ export function proximoCumpleanos(fecha, hoy = new Date()) {
   let cuando = enAnio(hoy.getFullYear());
   if (cuando < inicio) cuando = enAnio(hoy.getFullYear() + 1);
   return { dias: Math.round((cuando - inicio) / 86400000), fecha: new Date(cuando) };
+}
+
+// Hoy y los tres días siguientes, como "MM-DD". Con el 28 de febrero se incluye a quien nació un 29.
+export function diasDeAviso(hoy = new Date()) {
+  const dias = [];
+  for (let i = 0; i <= DIAS_DE_AVISO; i++) {
+    const fecha = new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i));
+    const dia = fecha.toISOString().slice(5, 10);
+    dias.push(dia);
+    if (dia === "02-28" && !esBisiesto(fecha.getUTCFullYear())) dias.push("02-29");
+  }
+  return dias;
 }
 
 function cuentaAtras(dias) {
@@ -85,11 +97,10 @@ async function actualizar(user) {
   diaMostrado = new Date().toDateString();
   try {
     // La base de datos solo entrega las fechas que cada persona permite ver.
-    const usuarios = await getDocs(collection(db, "users"));
+    const usuarios = await getPeople([user.uid, ...(await peopleBornOn(diasDeAviso()))]);
     if (carga !== ultimaCarga) return;
-    const propios = usuarios.docs.find((item) => item.id === user.uid)?.data() || {};
-    const bloqueados = new Set(propios.blockedUsers || []);
-    const personas = usuarios.docs
+    const bloqueados = new Set(usuarios.get(user.uid)?.data().blockedUsers || []);
+    const personas = [...usuarios.values()]
       .filter((item) => item.id !== user.uid && !bloqueados.has(item.id))
       .map((item) => {
         const data = item.data();

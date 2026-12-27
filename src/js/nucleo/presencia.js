@@ -1,8 +1,8 @@
 // Decide quién está en línea y mantiene al día la propia presencia.
 import { auth, db, doc, getDoc, onAuthStateChanged, serverTimestamp, updateDoc } from "./supabase/index.js";
 
-const BEAT_MS = 2 * 60 * 1000;
-const FRESH_MS = 5 * 60 * 1000;
+const BEAT_MS = 3 * 60 * 1000;
+const FRESH_MS = 7 * 60 * 1000;
 let lastBeat = 0;
 
 // "online" puede quedarse activado si el navegador se cierra de golpe: solo cuenta con actividad reciente.

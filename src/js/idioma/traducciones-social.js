@@ -22,6 +22,7 @@ export const socialTranslations = {
   Todas: "All",
   "Escribe un comentario": "Write a comment",
   Historias: "Stories",
+  "Mostrar más personas": "Show more people",
   "Duran 24 horas": "They last 24 hours",
   "Crear historia": "Create story",
   "Tus compañeros podrán verla durante 24 horas": "Your classmates can see it for 24 hours",

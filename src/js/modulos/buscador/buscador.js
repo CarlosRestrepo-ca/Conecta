@@ -4,13 +4,13 @@ import { elements } from "../../nucleo/elementos.js";
 import { setImageWithFallback } from "../../nucleo/imagenes.js";
 import { appState, getCurrentUser } from "../../nucleo/estado.js";
 import { normalizeSearchText } from "../../nucleo/utilidades.js";
-import { collection, db, doc, getDoc, getDocs, updateDoc } from "../../nucleo/supabase/index.js";
+import { db, doc, getDoc, searchPeople, updateDoc } from "../../nucleo/supabase/index.js";
 import { showUserInfo } from "../perfil/perfil-publico.js";
 import { renderDisplayName } from "../perfil/insignias.js";
 
 // Búsqueda rápida del encabezado: nombres parciales y publicaciones por fecha.
 let globalSearchTimer;
-let globalUsersCache = null;
+let globalSearchId = 0;
 function clearGlobalSearchResults() {
   if (elements.globalSearchResults) elements.globalSearchResults.innerHTML = "";
 }
@@ -24,34 +24,23 @@ function renderGlobalSearchMessage(text) {
   elements.globalSearchResults.appendChild(message);
 }
 
-async function loadGlobalUsers() {
-  if (!globalUsersCache) {
-    const snapshot = await getDocs(collection(db, "users"));
-    globalUsersCache = snapshot.docs.map((userDoc) => ({ id: userDoc.id, data: userDoc.data() }));
-  }
-  return globalUsersCache;
-}
-
 async function searchGlobalPeople(value) {
   const term = normalizeSearchText(value);
   if (!term) {
+    globalSearchId++;
     clearGlobalSearchResults();
     return;
   }
 
   try {
-    const users = await loadGlobalUsers();
-    const matches = users
-      .filter(({ id, data }) => {
-        if (id === getCurrentUser()?.uid) return false;
-        const profileName = data.profile?.name || "";
-        const username = data.username || "";
-        if ((appState.profile?.blockedUsers || []).includes(id)) return false;
-        return (
-          normalizeSearchText(profileName).includes(term) || normalizeSearchText(username).includes(term)
-        );
-      })
-      .slice(0, 12);
+    const searchId = ++globalSearchId;
+    const hidden = new Set([getCurrentUser()?.uid, ...(appState.profile?.blockedUsers || [])]);
+    const matches = (await searchPeople(term, { max: 12 + hidden.size }))
+      .filter(({ id }) => !hidden.has(id))
+      .slice(0, 12)
+      .map((person) => ({ id: person.id, data: person.data() }));
+    // Si ya se escribió otra cosa, este resultado no se muestra.
+    if (searchId !== globalSearchId) return;
 
     if (!matches.length) {
       renderGlobalSearchMessage("No se encontraron personas.");
@@ -144,7 +133,7 @@ function setupGlobalSearch() {
   if (!elements.globalPersonSearch) return;
   elements.globalPersonSearch.addEventListener("input", () => {
     clearTimeout(globalSearchTimer);
-    globalSearchTimer = setTimeout(() => searchGlobalPeople(elements.globalPersonSearch.value), 120);
+    globalSearchTimer = setTimeout(() => searchGlobalPeople(elements.globalPersonSearch.value), 300);
   });
   elements.globalPersonSearch.addEventListener("focus", () => {
     if (elements.globalPersonSearch.value.trim()) searchGlobalPeople(elements.globalPersonSearch.value);

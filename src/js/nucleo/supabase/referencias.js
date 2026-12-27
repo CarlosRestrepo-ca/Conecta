@@ -36,12 +36,15 @@ export function doc(base, ...path) {
 export const where = (field, op, value) => ({ kind: "where", field, op, value });
 export const orderBy = (field, dir = "asc") => ({ kind: "order", field, dir });
 export const limit = (n) => ({ kind: "limit", n });
+// Cada cuánto se consulta una lista cuyos cambios no llegan (o no todos) en vivo.
+export const refreshEvery = (ms) => ({ kind: "every", ms });
 export function query(source, ...parts) {
   const next = { ...source, type: "query", filters: [...source.filters], orders: [...source.orders] };
   for (const part of parts) {
     if (part.kind === "where") next.filters.push(part);
     else if (part.kind === "order") next.orders.push(part);
     else if (part.kind === "limit") next.max = part.n;
+    else if (part.kind === "every") next.every = part.ms;
   }
   return next;
 }

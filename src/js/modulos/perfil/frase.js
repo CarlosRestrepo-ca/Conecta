@@ -1,14 +1,5 @@
 // Frase personal del perfil.
-import {
-  auth,
-  collection,
-  db,
-  doc,
-  getDoc,
-  getDocs,
-  onAuthStateChanged,
-  setDoc,
-} from "../../nucleo/supabase/index.js";
+import { auth, db, doc, getDoc, getPerson, onAuthStateChanged, setDoc } from "../../nucleo/supabase/index.js";
 
 const profileSection = document.getElementById("profileSection");
 const profilePreview = document.getElementById("profilePreview");
@@ -16,8 +7,6 @@ const profileTagline = document.getElementById("profileTagline");
 const profileTaglineDisplay = document.getElementById("profileTaglineDisplay");
 const userInfoSection = document.getElementById("userInfoSection");
 const userInfoName = document.getElementById("userInfoName");
-const userInfoUsername = document.getElementById("userInfoUsername");
-const userInfoEmail = document.getElementById("userInfoEmail");
 const userInfoTagline = document.getElementById("userInfoTagline");
 const profileTaglineCount = document.getElementById("profileTaglineCount");
 const defaultProfileTagline = "Comparte una frase sobre ti";
@@ -25,33 +14,13 @@ let userInfoTaglineLoad = 0;
 async function showPublicProfileTagline() {
   if (!userInfoSection || userInfoSection.classList.contains("hidden") || !userInfoTagline) return;
   const loadId = ++userInfoTaglineLoad;
-  const username = userInfoUsername?.textContent.trim().toLowerCase();
-  const email = userInfoEmail?.textContent.trim().toLowerCase();
-  const name = userInfoName?.textContent.trim().toLowerCase();
-  if (!username && !email && !name) return;
+  const uid = userInfoSection.dataset.userId;
+  if (!uid) return;
 
   try {
-    const usersSnapshot = await getDocs(collection(db, "users"));
+    const person = await getPerson(uid);
     if (loadId !== userInfoTaglineLoad) return;
-    const matchingUser = usersSnapshot.docs.find((userDoc) => {
-      const data = userDoc.data();
-      const profile = data.profile || {};
-      return (
-        (username &&
-          String(data.username || "")
-            .trim()
-            .toLowerCase() === username) ||
-        (email &&
-          String(data.email || "")
-            .trim()
-            .toLowerCase() === email) ||
-        (name &&
-          String(profile.name || data.name || "")
-            .trim()
-            .toLowerCase() === name)
-      );
-    });
-    const data = matchingUser?.data() || {};
+    const data = person?.data() || {};
     const tagline = String(data.profileTagline || data.profile?.tagline || "")
       .trim()
       .slice(0, 123);

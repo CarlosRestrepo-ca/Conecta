@@ -10,6 +10,7 @@ import {
   onSnapshot,
   orderBy,
   query,
+  refreshEvery,
 } from "../../nucleo/supabase/index.js";
 import { renderPost } from "./publicacion.js";
 
@@ -45,8 +46,13 @@ export async function startPostsListener() {
     unsubscribePosts = trackListener(
       "feed",
       onSnapshot(
-        // Bound the live feed so a large history cannot flood the client on every session.
-        query(collection(db, "posts"), orderBy("timestamp", "desc"), limit(postsPageLimit)),
+        // Lo nuevo llega al instante; las reacciones y vistas de los demás, cada minuto.
+        query(
+          collection(db, "posts"),
+          orderBy("timestamp", "desc"),
+          limit(postsPageLimit),
+          refreshEvery(60000),
+        ),
         (snapshot) => {
           elements.postsContainer.querySelector(":scope > .view-loading")?.remove();
           postsMoreButton.hidden = snapshot.size < postsPageLimit;

@@ -8,6 +8,7 @@ import {
   isAdmin,
   onAuthStateChanged,
   onSnapshot,
+  refreshEvery,
   query,
   serverTimestamp,
   updateDoc,
@@ -115,11 +116,12 @@ function tutorKeys(data) {
   return [profile.name, data.username].map(nameKey).filter(Boolean);
 }
 
-// Escucha en tiempo real a las cuentas verificadas.
+// Mantiene al día las cuentas verificadas.
 function startTutorListener() {
   if (unsubscribeTutors) return;
   unsubscribeTutors = onSnapshot(
-    query(collection(db, "users"), where("tutorVerified", "==", true)),
+    // Cambia muy poco: basta con revisarlo cada diez minutos.
+    query(collection(db, "users"), where("tutorVerified", "==", true), refreshEvery(10 * 60 * 1000)),
     (snapshot) => {
       verifiedKeys.clear();
       snapshot.docs.forEach((userDoc) => tutorKeys(userDoc.data()).forEach((key) => verifiedKeys.add(key)));

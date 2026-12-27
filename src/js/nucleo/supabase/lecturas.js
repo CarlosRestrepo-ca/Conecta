@@ -1,6 +1,6 @@
 // Lee documentos y consultas de la base de datos.
 import { authReady } from "./sesion.js";
-import { cacheUsuariosState, forgetPeople, loadPrivateFields, withPrivateFields } from "./cache-usuarios.js";
+import { loadPrivateFields, withPrivateFields } from "./cache-usuarios.js";
 import { doc } from "./referencias.js";
 import { decode, encode } from "./valores.js";
 import { DataError, toDataError } from "./errores.js";
@@ -40,7 +40,7 @@ const jsonPath = (field, asText) => {
   const last = parts.pop();
   return `${["data", ...parts].join("->")}${asText ? "->>" : "->"}${last}`;
 };
-function applyFilters(request, source) {
+export function applyFilters(request, source) {
   if (source.parentId !== null) request = request.eq("parent_id", source.parentId);
   for (const f of source.filters) {
     if (f.op === "==") {
@@ -57,20 +57,36 @@ function applyFilters(request, source) {
 const PAGE = 1000;
 export async function fetchRows(source) {
   await authReady;
-  if (source.table === "users") await loadPrivateFields();
   const rows = [];
   for (let from = 0; ; from += PAGE) {
     const count = source.max ? Math.min(PAGE, source.max - from) : PAGE;
     const { data, error } = await applyFilters(supabase.from(source.table).select("id,data,version"), source).range(from, from + count - 1);
     if (error) throw toDataError(error);
     rows.push(...data);
-    if (data.length < count || (source.max && rows.length >= source.max)) return rows;
+    if (data.length < count || (source.max && rows.length >= source.max)) break;
   }
+  if (source.table === "users") await loadPrivateFields(rows.map((row) => row.id));
+  return rows;
+}
+
+// Documentos concretos de una colección, en grupos para no alargar demasiado la petición.
+export async function fetchByIds(source, ids) {
+  await authReady;
+  if (source.table === "users") await loadPrivateFields(ids);
+  const found = new Map();
+  for (let i = 0; i < ids.length; i += 100) {
+    let request = supabase.from(source.table).select("id,data,version").in("id", ids.slice(i, i + 100));
+    if (source.parentId !== null) request = request.eq("parent_id", source.parentId);
+    const { data, error } = await request;
+    if (error) throw toDataError(error);
+    data.forEach((row) => found.set(row.id, row));
+  }
+  return found;
 }
 
 export async function fetchRow(ref) {
   await authReady;
-  if (ref.table === "users") await loadPrivateFields();
+  if (ref.table === "users") await loadPrivateFields([ref.id]);
   let request = supabase.from(ref.table).select("id,data,version").eq("id", ref.id);
   if (ref.parentId !== null) request = request.eq("parent_id", ref.parentId);
   const { data, error } = await request.maybeSingle();
@@ -79,14 +95,4 @@ export async function fetchRow(ref) {
 }
 
 export const getDoc = async (ref) => new DocSnapshot(ref, await fetchRow(ref));
-export async function getDocs(source) {
-  if (source.table !== "users" || source.filters.length || source.orders.length || source.max) return new QuerySnapshot(source, await fetchRows(source));
-  if (!cacheUsuariosState.peopleCache || Date.now() - cacheUsuariosState.peopleCachedAt > 20000) {
-    cacheUsuariosState.peopleCachedAt = Date.now();
-    const load = fetchRows(source);
-    cacheUsuariosState.peopleCache = load;
-    load.catch(() => { if (cacheUsuariosState.peopleCache === load) forgetPeople(); });
-  }
-  return new QuerySnapshot(source, await cacheUsuariosState.peopleCache);
-}
-
+export const getDocs = async (source) => new QuerySnapshot(source, await fetchRows(source));
