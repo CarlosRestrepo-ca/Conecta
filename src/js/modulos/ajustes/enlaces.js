@@ -29,11 +29,26 @@ export async function showInviteSettings() {
   };
 }
 
+const PORTALES = [
+  ["SIMA", "Aulas virtuales", "https://sima.unicartagena.edu.co/", "#2467d6"],
+  [
+    "SMA",
+    "Sistema de matrícula académica",
+    "https://sma.unicartagena.edu.co:8443/Smaix12/vista/mainMenu.jsp#",
+    "#1f9d55",
+  ],
+  ["SIMA Inglés", "Cursos de inglés", "https://ingles.unicartagena.edu.co/login/index.php", "#7a4fd0"],
+  ["Biblioteca", "Biblioteca virtual de la universidad", "https://unicartagena.edu.co/biblioteca", "#c2701a"],
+];
+
 export function showAcademicPortals() {
-  const portalLinkStyle =
-    "display:block;margin:12px 0;padding:16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;text-align:center;box-shadow:0 8px 18px rgba(20,40,70,.16);";
+  const icon =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6M19 5l-8.5 8.5M17 14v5H5V7h5"/></svg>';
   openSettingsDetail(
     "Portales académicos",
-    `<p>Selecciona el portal al que deseas ingresar:</p><a href="https://sima.unicartagena.edu.co/" target="_blank" rel="noopener noreferrer" style="${portalLinkStyle}background:#2176ff;">Acceso a SIMA</a><a href="https://sma.unicartagena.edu.co:8443/Smaix12/vista/mainMenu.jsp#" target="_blank" rel="noopener noreferrer" style="${portalLinkStyle}background:#15966b;">Acceso a SMA</a><a href="https://ingles.unicartagena.edu.co/login/index.php" target="_blank" rel="noopener noreferrer" style="${portalLinkStyle}background:#8b52c7;">Acceso a SIMA INGLÉS</a><a href="https://unicartagena.edu.co/biblioteca" target="_blank" rel="noopener noreferrer" style="${portalLinkStyle}background:#e67e22;">Biblioteca Virtual - UDC</a>`,
+    `<p>Selecciona el portal al que deseas ingresar:</p>${PORTALES.map(
+      ([name, description, url, color]) =>
+        `<a class="aj-opcion" href="${url}" target="_blank" rel="noopener noreferrer"><span class="aj-icono" style="--c:${color}" aria-hidden="true">${icon}</span><span class="aj-texto"><b>${name}</b><span>${description}</span></span></a>`,
+    ).join("")}`,
   );
 }

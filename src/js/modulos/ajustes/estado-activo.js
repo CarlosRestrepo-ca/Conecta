@@ -9,7 +9,7 @@ export async function showActiveStatusSettings() {
   const enabled = data.activeStatus !== false;
   openSettingsDetail(
     "Estado activo",
-    `<p>Cuando lo desactives, otras personas no podrán ver si estás en línea o tu última actividad.</p><label><input id="activeStatusToggle" type="checkbox" ${enabled ? "checked" : ""} style="width:auto;display:inline-block;margin-right:8px;"> Mostrar mi estado activo</label><button class="settings-action" id="saveActiveStatus">Guardar estado</button>`,
+    `<p>Cuando lo desactives, otras personas no podrán ver si estás en línea o tu última actividad.</p><label class="aj-opcion"><span class="aj-texto"><b>Mostrar mi estado activo</b></span><input id="activeStatusToggle" class="aj-interruptor" type="checkbox" role="switch" ${enabled ? "checked" : ""}></label><button class="settings-action" id="saveActiveStatus">Guardar estado</button>`,
   );
   document.getElementById("saveActiveStatus").onclick = async () => {
     const activeStatus = document.getElementById("activeStatusToggle").checked;

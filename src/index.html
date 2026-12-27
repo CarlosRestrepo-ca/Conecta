@@ -116,8 +116,14 @@
             <button id="btnMessages" title="Mensajes" class="navBtn" aria-label="Mensajes"></button>
       <div id="settingsContainer" style="position: relative;">
         <button id="btnSettings" title="Ajustes" class="navBtn" aria-label="Ajustes"></button>
-        <div id="settingsMenu" class="hidden" style="position: absolute; top: 38px; right: 0; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-radius: 6px; width: 200px; user-select: none; z-index: 10000; padding: 10px; box-sizing: border-box;">
-                    <button id="btnThemeToggle" type="button" role="switch" aria-checked="false" aria-label="Modo claro" title="Alternar modo claro y oscuro">
+        <div id="settingsMenu" class="hidden">
+          <button id="menuProfileCard" class="aj-cuenta" type="button" aria-label="Ver mi perfil">
+            <img id="menuProfilePhoto" alt="">
+            <span class="aj-texto"><b id="menuProfileName" data-no-translate></b><span>Ver mi perfil</span></span>
+          </button>
+          <div class="aj-apariencia">
+            <span class="aj-texto"><b>Apariencia</b><span id="themeModeLabel" aria-live="polite">Modo claro</span></span>
+            <button id="btnThemeToggle" type="button" role="switch" aria-checked="false" aria-label="Modo claro" title="Alternar modo claro y oscuro">
             <span class="theme-switch__end-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span>
             <span class="theme-switch__end-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/><path d="m17.8 4 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5Z"/></svg></span>
             <span class="theme-switch__stars" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -126,25 +132,15 @@
               <svg class="theme-switch__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/><path d="m17.8 4 .5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5Z"/></svg>
             </span>
           </button>
-          <span id="themeModeLabel" aria-live="polite">Modo claro</span>
-
-          <button id="btnUsageGuide" class="settingsOption" type="button">🧭 Guía de uso</button>
-                    <button id="btnManual" class="settingsOption" style="width: 100%; margin-bottom: 6px;">Manual de uso</button>
-          <button id="btnOpenSettings" class="settingsOption" type="button">⚙️ Configuración</button>
-          <button id="btnInviteFriend" class="settingsOption" type="button">🤝 Invitar amigo</button>
-          <button id="btnAssistance" class="settingsOption" style="
-              width: 100%;
-              background-color: #e63946;
-              color: white;
-              font-weight: 600;
-              padding: 10px;
-              border: none;
-              border-radius: 6px;
-              cursor: pointer;
-              user-select: none;
-              margin-top: 6px;
-            " aria-label="Solicitar asistencia vía WhatsApp">Asistencia</button>
-                     <button id="btnLogout" class="settingsOption" type="button">
+          </div>
+          <button id="btnOpenSettings" class="settingsOption" type="button"><span class="aj-icono" style="--c:#2467d6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></span><span>Configuración</span></button>
+          <button id="btnInviteFriend" class="settingsOption" type="button"><span class="aj-icono" style="--c:#7a4fd0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.8"/><path d="M2.5 20c0-3.8 2.9-6 6.5-6s6.5 2.2 6.5 6M19 8v6M16 11h6"/></svg></span><span>Invitar amigo</span></button>
+          <hr>
+          <button id="btnUsageGuide" class="settingsOption" type="button"><span class="aj-icono" style="--c:#0f8f86" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.3 5.3-5.3 2.3 2.3-5.3z"/></svg></span><span>Guía de uso</span></button>
+          <button id="btnManual" class="settingsOption" type="button"><span class="aj-icono" style="--c:#c2701a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14C17 4.5 14 5 12 6.5zM12 6.5v14"/></svg></span><span>Manual de uso</span></button>
+          <button id="btnAssistance" class="settingsOption" type="button"><span class="aj-icono" style="--c:#1f9d55" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.3A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M9.7 9.3a2.4 2.4 0 1 1 3.5 2.1c-.8.4-1.2.9-1.2 1.7M12 15.5v.1"/></svg></span><span>Asistencia por WhatsApp</span></button>
+          <hr>
+          <button id="btnLogout" class="settingsOption" type="button">
              <span class="logout-label">Cerrar sesión</span>
              <span class="logout-scene" aria-hidden="true">
                <svg class="logout-door" viewBox="0 0 28 36" fill="none">
@@ -851,20 +847,32 @@
       <div class="settings-modal-backdrop" data-close-settings="true"></div>
       <div class="settings-panel">
         <button id="closeSettingsBtn" class="settings-close" type="button" aria-label="Cerrar configuración">×</button>
-        <div class="settings-panel-heading"><span>⚙️</span><div><small>Preferencias de tu cuenta</small><h2 id="settingsModalTitle">Configuración</h2></div></div>
-        <div class="settings-grid">
-          <button id="btnLanguageSettings" class="settings-card" type="button"><b>🌐 Configuración de idioma</b><span>Español o English</span></button>
-          <button id="btnPrivacyPolicies" class="settings-card" type="button"><b>🛡️ Políticas de privacidad</b><span>Consulta cómo protegemos tus datos</span></button>
-          <button id="btnActiveStatus" class="settings-card" type="button"><b>🟢 Estado activo</b><span id="activeStatusSummary">Visible para tus amigos</span></button>
-          <button id="btnPushSettings" class="settings-card" type="button"><b>🔔 Notificaciones</b><span>Avisos en este dispositivo</span></button>
-          <button id="btnAccountPrivacy" class="settings-card" type="button"><b>🔒 Privacidad de la cuenta</b><span>Controla quién ve tu información</span></button>
-          <button id="btnInviteFriendFromSettings" class="settings-card" type="button"><b>🤝 Invitar amigo</b><span>Copia o comparte el enlace de CONECTA</span></button>
-                    <button id="btnTermsSettings" class="settings-card" type="button"><b>📄 Términos y condiciones</b><span>Consulta las condiciones de uso de CONECTA</span></button>
-                    <button id="btnCampusFeatures" class="settings-card" type="button"><b>🎓 Comunidad universitaria</b><span>Eventos y moderación</span></button>
-          <button id="btnAcademicPortals" class="settings-card" type="button"><b>📚 Portales académicos</b><span>Acceso a plataformas universitarias</span></button>
-          <button id="btnReports" class="settings-card" type="button" hidden><b>🚩 Reportes</b><span id="reportsSummary">Revisar lo que reportan los usuarios</span></button>
-          <button id="btnTutors" class="settings-card" type="button" style="display:none"><b>🎓 Tutores</b><span>Verificar cuentas de tutores</span></button>
-
+        <div class="aj-portada">
+          <div><h2 id="settingsModalTitle">Configuración</h2><p>Preferencias de tu cuenta</p></div>
+          <svg class="aj-engranes" viewBox="0 0 190 120" aria-hidden="true" focusable="false"><defs><linearGradient id="ajAzul" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#cfe3ff"/><stop offset=".5" stop-color="#5f9df5"/><stop offset="1" stop-color="#1d4fae"/></linearGradient><linearGradient id="ajAzulc" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2f6fd6"/><stop offset=".5" stop-color="#8fbcff"/><stop offset="1" stop-color="#dcebff"/></linearGradient><linearGradient id="ajOro" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".5" stop-color="#eeb545"/><stop offset="1" stop-color="#96600f"/></linearGradient><linearGradient id="ajOroc" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a96f18"/><stop offset=".5" stop-color="#f3c761"/><stop offset="1" stop-color="#fff3c8"/></linearGradient></defs><g transform="translate(74 58) scale(0.95) rotate(8)"><g transform="translate(0 7)" fill="#0a2458"><path d="M-9-52h18l4 18h-26z" transform="rotate(0)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(45)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(90)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(135)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(180)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(225)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(270)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(315)"/><circle r="38"/></g><g fill="url(#ajAzul)"><path d="M-9-52h18l4 18h-26z" transform="rotate(0)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(45)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(90)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(135)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(180)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(225)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(270)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(315)"/><circle r="38"/></g><circle r="25" fill="#0d2f74" opacity=".35"/><circle r="21" fill="url(#ajAzulc)"/><circle r="9" fill="#0b2359"/></g><g transform="translate(143 78) scale(0.62) rotate(24)"><g transform="translate(0 7)" fill="#0a2458"><path d="M-9-52h18l4 18h-26z" transform="rotate(0)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(45)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(90)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(135)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(180)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(225)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(270)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(315)"/><circle r="38"/></g><g fill="url(#ajOro)"><path d="M-9-52h18l4 18h-26z" transform="rotate(0)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(45)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(90)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(135)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(180)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(225)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(270)"/><path d="M-9-52h18l4 18h-26z" transform="rotate(315)"/><circle r="38"/></g><circle r="25" fill="#0d2f74" opacity=".35"/><circle r="21" fill="url(#ajOroc)"/><circle r="9" fill="#0b2359"/></g></svg>
+        </div>
+        <div class="aj-grupos">
+          <section class="aj-grupo"><h3>Cuenta y privacidad</h3><div class="settings-grid">
+            <button id="btnAccountPrivacy" class="settings-card" type="button"><span class="aj-icono" style="--c:#2467d6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2"/></svg></span><span class="aj-texto"><b>Privacidad de la cuenta</b><span>Controla quién ve tu información</span></span></button>
+            <button id="btnActiveStatus" class="settings-card" type="button"><span class="aj-icono" style="--c:#1f9d55" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M6.5 17.5a7.8 7.8 0 0 1 0-11M17.5 6.5a7.8 7.8 0 0 1 0 11"/></svg></span><span class="aj-texto"><b>Estado activo</b><span id="activeStatusSummary">Visible para tus amigos</span></span></button>
+          </div></section>
+          <section class="aj-grupo"><h3>Preferencias</h3><div class="settings-grid">
+            <button id="btnLanguageSettings" class="settings-card" type="button"><span class="aj-icono" style="--c:#0f8f86" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z"/></svg></span><span class="aj-texto"><b>Idioma</b><span id="languageSummary">Español</span></span></button>
+            <button id="btnPushSettings" class="settings-card" type="button"><span class="aj-icono" style="--c:#d0442c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10zM10 20a2.2 2.2 0 0 0 4 0"/></svg></span><span class="aj-texto"><b>Notificaciones</b><span id="pushSummary">Avisos en este dispositivo</span></span></button>
+          </div></section>
+          <section class="aj-grupo"><h3>Universidad</h3><div class="settings-grid">
+            <button id="btnCampusFeatures" class="settings-card" type="button"><span class="aj-icono" style="--c:#7a4fd0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V16c0 1.5 3 2.8 6 2.8s6-1.3 6-2.8v-4.5"/></svg></span><span class="aj-texto"><b>Comunidad universitaria</b><span>Eventos y moderación</span></span></button>
+            <button id="btnAcademicPortals" class="settings-card" type="button"><span class="aj-icono" style="--c:#c2701a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M9.5 14.5 12 12l2.5 2.5M12 12v4.5"/></svg></span><span class="aj-texto"><b>Portales académicos</b><span>Acceso a plataformas universitarias</span></span></button>
+          </div></section>
+          <section class="aj-grupo"><h3>Acerca de CONECTA</h3><div class="settings-grid">
+            <button id="btnInviteFriendFromSettings" class="settings-card" type="button"><span class="aj-icono" style="--c:#c23a69" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.8"/><path d="M2.5 20c0-3.8 2.9-6 6.5-6s6.5 2.2 6.5 6M19 8v6M16 11h6"/></svg></span><span class="aj-texto"><b>Invitar amigo</b><span>Copia o comparte el enlace de CONECTA</span></span></button>
+            <button id="btnPrivacyPolicies" class="settings-card" type="button"><span class="aj-icono" style="--c:#3c6e8f" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3 7.8 7.5 9.5 4.5-1.7 7.5-5 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></svg></span><span class="aj-texto"><b>Políticas de privacidad</b><span>Consulta cómo protegemos tus datos</span></span></button>
+            <button id="btnTermsSettings" class="settings-card" type="button"><span class="aj-icono" style="--c:#5b6880" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 12.5h7M9 16.5h5"/></svg></span><span class="aj-texto"><b>Términos y condiciones</b><span>Consulta las condiciones de uso de CONECTA</span></span></button>
+          </div></section>
+          <section class="aj-grupo aj-admin"><h3>Administración</h3><div class="settings-grid">
+            <button id="btnReports" class="settings-card" type="button" hidden><span class="aj-icono" style="--c:#d0442c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4.5c5-2.5 8 2.5 14 0v9.5c-6 2.5-9-2.5-14 0"/></svg></span><span class="aj-texto"><b>Reportes</b><span id="reportsSummary">Revisar lo que reportan los usuarios</span></span></button>
+            <button id="btnTutors" class="settings-card" type="button" style="display:none"><span class="aj-icono" style="--c:#2467d6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.8 2.6 1.9 3.2-.1.9 3.1 2.6 1.9-1.1 3 1.1 3-2.6 1.9-.9 3.1-3.2-.1L12 22.4l-2.6-1.9-3.2.1-.9-3.1-2.6-1.9 1.1-3-1.1-3 2.6-1.9.9-3.1 3.2.1z"/><path d="m8.7 12.7 2.3 2.2 4.3-4.5"/></svg></span><span class="aj-texto"><b>Tutores</b><span>Verificar cuentas de tutores</span></span></button>
+          </div></section>
         </div>
       </div>
     </section>
@@ -873,6 +881,7 @@
       <div class="settings-modal-backdrop" data-close-settings-detail="true"></div>
       <div class="settings-detail-panel">
         <button id="closeSettingsDetailBtn" class="settings-close" type="button" aria-label="Cerrar ventana">×</button>
+        <button id="settingsDetailBack" class="aj-volver" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Configuración</span></button>
         <h2 id="settingsDetailTitle"></h2>
         <div id="settingsDetailContent"></div>
       </div>

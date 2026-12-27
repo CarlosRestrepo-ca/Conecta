@@ -307,6 +307,7 @@ function openTutorsPanel() {
 
   title.textContent = "Tutores";
   content.replaceChildren(buildPanel());
+  document.getElementById("settingsDetailBack").hidden = settingsModal?.classList.contains("hidden") ?? true;
   settingsModal?.classList.add("hidden");
   detailModal.classList.remove("hidden");
   loadUsers();

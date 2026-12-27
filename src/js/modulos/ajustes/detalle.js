@@ -17,6 +17,8 @@ export function openSettingsDetail(title, content) {
   elements.settingsDetailContent.innerHTML = content;
   const panel = elements.settingsDetailModal?.querySelector(".settings-detail-panel");
   panel?.classList.toggle("privacy-policy-panel", title === "Políticas de privacidad");
+  // Si se llegó desde Configuración, se puede volver a ella.
+  document.getElementById("settingsDetailBack").hidden = elements.settingsModal.classList.contains("hidden");
   elements.settingsModal.classList.add("hidden");
   elements.settingsDetailModal.classList.remove("hidden");
 }

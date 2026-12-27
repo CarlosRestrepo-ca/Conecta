@@ -112,6 +112,7 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 | `menu.js` | Menú de ajustes y conexión de cada botón con su panel. |
 | `politicas.js` | Políticas de privacidad en español e inglés. |
 | `privacidad.js` | Quién puede ver el cumpleaños, el estado civil y el correo. |
+| `resumen.js` | Datos reales que muestran el menú de ajustes y la ventana de Configuración. |
 
 ### Amigos · `js/modulos/amigos/`
 

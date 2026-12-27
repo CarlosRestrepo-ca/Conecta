@@ -8,6 +8,7 @@ import { showActiveStatusSettings } from "./estado-activo.js";
 import { showLanguageSettings } from "./idioma.js";
 import { showAccountPrivacy } from "./privacidad.js";
 import { closeSettingsDetail } from "./detalle.js";
+import { showMenuProfile, updateSettingsSummaries } from "./resumen.js";
 
 // El sonido de las reacciones se genera localmente con Web Audio desde index.html.
 
@@ -27,7 +28,9 @@ export function iniciarMenuAjustes() {
     e.stopPropagation();
     const wasOpen = !elements.settingsMenu.classList.contains("hidden");
     closeAllOpenWindows();
-    if (!wasOpen) elements.settingsMenu.classList.remove("hidden");
+    if (wasOpen) return;
+    elements.settingsMenu.classList.remove("hidden");
+    showMenuProfile();
   };
   document.body.addEventListener("click", (event) => {
     if (elements.settingsMenu.classList.contains("hidden")) return;
@@ -39,9 +42,16 @@ export function iniciarMenuAjustes() {
       return;
     elements.settingsMenu.classList.add("hidden");
   });
-  elements.btnOpenSettings.onclick = () => {
-    elements.settingsMenu.classList.remove("hidden");
+  const openSettings = () => {
+    elements.settingsMenu.classList.add("hidden");
     elements.settingsModal.classList.remove("hidden");
+    updateSettingsSummaries();
+  };
+  elements.btnOpenSettings.onclick = openSettings;
+  document.getElementById("menuProfileCard").onclick = () => elements.btnProfile.click();
+  document.getElementById("settingsDetailBack").onclick = () => {
+    closeSettingsDetail();
+    openSettings();
   };
   elements.btnInviteFriend.onclick = showInviteSettings;
   elements.btnInviteFriendFromSettings.onclick = showInviteSettings;
@@ -59,9 +69,11 @@ export function iniciarMenuAjustes() {
     if (event.target.dataset.closeSettingsDetail) closeSettingsDetail();
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !elements.settingsDetailModal.classList.contains("hidden")) {
-      closeSettingsDetail();
-    }
+    if (event.key !== "Escape") return;
+    if (!elements.settingsDetailModal.classList.contains("hidden")) closeSettingsDetail();
+    else if (!elements.settingsModal.classList.contains("hidden"))
+      elements.settingsModal.classList.add("hidden");
+    else elements.settingsMenu.classList.add("hidden");
   });
   btnAssistance.addEventListener("click", () => {
     window.open(
