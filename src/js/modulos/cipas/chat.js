@@ -17,6 +17,15 @@ import { handlePhotoPicked, renderPreview } from "./chat-fotos.js";
 import { el, scrollChatToEnd, setChatNotice, setStatus } from "./comun.js";
 import { createOlderButton } from "../comunidad/comun.js";
 import { createVoicePlayer } from "../mensajes/burbuja.js";
+import {
+  bindFilePicker,
+  createFileCard,
+  createFileControls,
+  removeChatFiles,
+  uploadChatFile,
+} from "../grupos/adjuntos.js";
+import { addLinkPreview, writeLinkedText } from "../grupos/enlaces.js";
+import { bindGroupMessageGestures, createMoreButton } from "../grupos/menu-mensaje.js";
 import { cipasState, MAX_MESSAGE_LENGTH, ui } from "./estado.js";
 
 // ---------- Chat de la CIPAS (solo integrantes) ----------
@@ -91,7 +100,7 @@ export function buildChatShell() {
   ui.photoBtn.setAttribute("aria-label", "Adjuntar foto");
   ui.photoBtn.title = "Adjuntar foto";
   ui.photoBtn.innerHTML =
-    '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>';
+    '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5 11 16.51 14.5 12 19 18H5l3.5-4.5ZM8 8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/></svg>';
 
   ui.input = el("input", "cipaui-chat-input");
   ui.input.id = "cipaChatInput";
@@ -114,10 +123,23 @@ export function buildChatShell() {
   ui.sendBtn.setAttribute("aria-label", "Enviar");
   ui.sendBtn.title = "Enviar";
   ui.sendBtn.innerHTML =
-    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12.5 2-12.5 2z"/></svg>';
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>';
 
-  form.append(ui.photoBtn, ui.micBtn, ui.input, ui.sendBtn);
-  view.append(header, ui.members, ui.messages, ui.notice, ui.preview, ui.recording, ui.photoInput, form);
+  const file = createFileControls("cipaui-chat-icon-btn");
+  form.append(ui.photoBtn, file.button, ui.micBtn, ui.input, ui.sendBtn);
+  view.append(
+    header,
+    ui.members,
+    ui.messages,
+    ui.notice,
+    ui.preview,
+    file.preview,
+    ui.recording,
+    ui.photoInput,
+    form,
+  );
+  ui.filePicker = bindFilePicker(view, (text) => setChatNotice(text, Boolean(text)));
+  bindGroupMessageGestures(ui.messages);
 
   back.addEventListener("click", leaveChat);
   ui.photoBtn.addEventListener("click", () => ui.photoInput.click());
@@ -190,6 +212,12 @@ function renderMessages(snapshot) {
   const box = ui.messages;
   if (!box) return;
   box.replaceChildren();
+  const chatId = cipasState.chatId;
+  box.messageMenu = {
+    messages: new Map(snapshot.docs.map((item) => [item.id, item.data()])),
+    refOf: (id) => doc(db, "campusGroups", chatId, "messages", id),
+    isOpen: () => cipasState.chatId === chatId,
+  };
   if (snapshot.empty) {
     box.append(el("p", "cipaui-chat-empty", "Aún no hay mensajes en esta CIPAS. ¡Escribe el primero!"));
     return;
@@ -207,6 +235,7 @@ function renderMessages(snapshot) {
   let lastSender = "";
   [...snapshot.docs].reverse().forEach((item) => {
     const message = item.data();
+    if (message.hiddenFor?.includes(cipasState.me?.uid)) return;
     const date = message.createdAt?.toDate?.() ?? null;
     const day = date ? date.toLocaleDateString("es", { day: "numeric", month: "long" }) : "";
     if (day && day !== lastDay) {
@@ -215,7 +244,7 @@ function renderMessages(snapshot) {
       lastSender = "";
     }
     // Los mensajes seguidos de una misma persona se agrupan y muestran su nombre una sola vez.
-    box.append(renderBubble(message, date, message.uid === lastSender));
+    box.append(renderBubble(item.id, message, date, message.uid === lastSender));
     lastSender = message.uid;
   });
   if (heightBeforeOlder) {
@@ -224,22 +253,37 @@ function renderMessages(snapshot) {
   } else scrollChatToEnd();
 }
 
-function renderBubble(message, date, grouped) {
+function renderBubble(id, message, date, grouped) {
   const mine = message.uid === cipasState.me?.uid;
   const row = el("div", `cipaui-chat-row ${mine ? "is-mine" : "is-other"}${grouped ? " is-grouped" : ""}`);
+  row.dataset.messageId = id;
   const bubble = el("div", "cipaui-bubble");
+  if (message.deletedForAll) {
+    row.classList.add("is-deleted");
+    bubble.append(el("small", "group-chat-deleted", "🚫 Mensaje eliminado"));
+    row.append(bubble);
+    return row;
+  }
   if (!mine && !grouped)
     bubble.append(el("span", "cipaui-bubble-author", message.senderName || "Estudiante"));
   if (message.image) bubble.append(renderImage(message.image));
   if (message.audio) bubble.append(createVoicePlayer(message.audio, message.audioSeconds));
-  if (message.text) bubble.append(el("p", "cipaui-bubble-text", message.text));
+  if (message.filePath) bubble.append(createFileCard(message));
+  if (message.text) {
+    const text = el("p", "cipaui-bubble-text");
+    const holder = el("div");
+    const link = writeLinkedText(text, message.text);
+    holder.append(text);
+    bubble.append(holder);
+    if (link) addLinkPreview(holder, link, ui.messages);
+  }
   const time = el(
     "time",
     "cipaui-bubble-time",
     date ? date.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" }) : "…",
   );
   if (date) time.dateTime = date.toISOString();
-  bubble.append(time);
+  bubble.append(time, createMoreButton(id, ui.messages));
   row.append(bubble);
   return row;
 }
@@ -295,6 +339,7 @@ export async function sendToChat(currentChatId, payload) {
     image: payload.image || "",
     audio: payload.audio || "",
     audioSeconds: payload.audioSeconds || 0,
+    ...payload.file,
     createdAt: serverTimestamp(),
   });
 }
@@ -305,21 +350,29 @@ async function onChatSubmit(event) {
   // Mientras se graba, "Enviar" termina la nota de voz y la manda.
   if (cipasState.recorder) return stopRecording(true);
   const text = ui.input.value.trim();
-  if (!text && !cipasState.pendingImage) return;
+  if (!text && !cipasState.pendingImage && !ui.filePicker.file) return;
   if (text.length > MAX_MESSAGE_LENGTH)
     return setChatNotice(`El mensaje puede tener máximo ${MAX_MESSAGE_LENGTH} caracteres.`, true);
   setChatBusy(true);
+  const chatId = cipasState.chatId;
+  const image = cipasState.pendingImage?.dataUrl;
+  let file = null;
   try {
-    if (cipasState.pendingImage) {
-      await sendToChat(cipasState.chatId, { type: "image", image: cipasState.pendingImage.dataUrl, text });
-      cipasState.pendingImage = null;
-      renderPreview();
-    } else {
-      await sendToChat(cipasState.chatId, { type: "text", text });
+    if (ui.filePicker.file) {
+      setChatNotice("Subiendo archivo…");
+      file = await uploadChatFile(ui.filePicker.file, chatId);
     }
+    await sendToChat(chatId, { type: file ? "file" : image ? "image" : "text", image, text, file });
+    file = null;
+    // Si se cambió de chat durante la subida, no se toca lo que haya escrito allí.
+    if (cipasState.chatId !== chatId) return;
+    cipasState.pendingImage = null;
+    renderPreview();
+    ui.filePicker.clear();
     ui.input.value = "";
     setChatNotice("");
   } catch (error) {
+    removeChatFiles(file?.filePath);
     setChatNotice(`No se pudo enviar el mensaje: ${error.message}`, true);
   } finally {
     setChatBusy(false);
@@ -373,6 +426,7 @@ export function closeChat() {
   setChatWindowMode(false);
   if (ui.messages) ui.messages.replaceChildren();
   if (ui.input) ui.input.value = "";
+  ui.filePicker?.clear();
   setChatNotice("");
   renderPreview();
 }

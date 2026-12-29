@@ -2,7 +2,9 @@
 import { activateTab, previousTab } from "../../interfaz/navegacion.js";
 import { elements } from "../../nucleo/elementos.js";
 import { getCurrentUser } from "../../nucleo/estado.js";
-import { collection, db, limit, onSnapshot, orderBy, query } from "../../nucleo/supabase/index.js";
+import { collection, db, doc, limit, onSnapshot, orderBy, query } from "../../nucleo/supabase/index.js";
+import { formatReadTimestamp } from "../../nucleo/utilidades.js";
+import { bindGroupMessageGestures } from "../grupos/menu-mensaje.js";
 import { markMessagesAsRead } from "./enviar.js";
 import { setupVoiceRecorder } from "./grabadora.js";
 import { createMessageBubble } from "./burbuja.js";
@@ -28,6 +30,7 @@ export function clearChatMessages() {
   elements.chatImageClearBtn.style.display = "none";
   elements.chatImageInput.value = "";
   elements.chatForm.classList.remove("has-image");
+  chatState.filePicker?.clear();
 }
 
 export async function openChat(name, friendId) {
@@ -90,6 +93,7 @@ export async function openChat(name, friendId) {
 
   if (chatState.chatPagedFriendId !== friendId) {
     chatState.chatPagedFriendId = friendId;
+    chatState.filePicker?.clear();
     chatState.chatMessageLimit = CHAT_PAGE_SIZE;
   }
   chatState.unsubscribeMessages = onSnapshot(
@@ -109,12 +113,21 @@ export async function openChat(name, friendId) {
         };
         chatFragment.appendChild(olderButton);
       }
+      elements.chatMessages.messageMenu = {
+        messages: new Map(snapshot.docs.map((item) => [item.id, item.data()])),
+        refOf: (id) => doc(db, "chats", chatId, "messages", id),
+        isOpen: () => chatState.chatWithUser === friendId,
+        details: (msg) => `Enviado: ${formatReadTimestamp(msg.timestamp)}`,
+        erase: true,
+      };
       // La consulta es descendente para paginar; se muestra en orden cronológico.
       snapshot.docs
         .slice()
         .reverse()
         .forEach((docSnap) => {
-          chatFragment.appendChild(createMessageBubble(docSnap.id, docSnap.data()));
+          const msg = docSnap.data();
+          if (msg.hiddenFor?.includes(getCurrentUser()?.uid)) return;
+          chatFragment.appendChild(createMessageBubble(docSnap.id, msg));
         });
       elements.chatMessages.appendChild(chatFragment);
       elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
@@ -133,6 +146,7 @@ export function iniciarChat() {
     activateTab("messages");
     openChat(name, friendId);
   };
+  bindGroupMessageGestures(elements.chatMessages);
   if (elements.closeChatBtn) {
     elements.closeChatBtn.onclick = () => {
       clearChatMessages();

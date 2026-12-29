@@ -21,7 +21,9 @@ import {
   escapeText,
 } from "../comunidad/comun.js";
 import { findVerifiedTutorIds, groupColor } from "./personas.js";
-import { bindGroupMessageGestures, closeGroupMessageMenu } from "./menu-mensaje.js";
+import { bindGroupMessageGestures, closeGroupMessageMenu, createMoreButton } from "./menu-mensaje.js";
+import { bindFilePicker, createFileCard, removeChatFiles, uploadChatFile } from "./adjuntos.js";
+import { addLinkPreview, writeLinkedText } from "./enlaces.js";
 
 export const groupChatState = {
   pendingFocusMessageId: "",
@@ -59,6 +61,7 @@ export function closeGroupChat() {
     audioPreview?.classList.add("hidden");
     activeGroupChatPanel.querySelector(".group-chat-clear-image")?.classList.add("hidden");
     activeGroupChatPanel.querySelector(".group-chat-clear-audio")?.classList.add("hidden");
+    activeGroupChatPanel.querySelector(".group-chat-file-preview")?.classList.add("hidden");
     const status = activeGroupChatPanel.querySelector(".group-chat-media-status");
     if (status) status.textContent = "";
   }
@@ -94,7 +97,12 @@ export function openGroupChat(groupId, groupName, container) {
   let lastGroupSnapshot = null;
   // Datos de los mensajes renderizados y permisos, usados por el menú de mantener presionado.
   const renderedMessages = new Map();
-  messages.groupMessageContext = { groupId, renderedMessages, canModerate: () => groupPrivacy.isTutor };
+  messages.messageMenu = {
+    messages: renderedMessages,
+    refOf: (id) => doc(db, "campusGroups", groupId, "messages", id),
+    isOpen: () => activeGroupChatId === groupId,
+    canModerate: () => groupPrivacy.isTutor,
+  };
   // Un mensaje privado solo se muestra al remitente y a los destinatarios listados en visibleTo.
   const canSeeGroupMessage = (data) => {
     if (!data.onlyForTutor) return true;
@@ -148,8 +156,9 @@ export function openGroupChat(groupId, groupName, container) {
       if (data.text) {
         const text = document.createElement("div");
         text.className = "group-chat-message-text";
-        text.textContent = data.text;
+        const link = writeLinkedText(text, data.text);
         body.appendChild(text);
+        if (link) addLinkPreview(body, link, messages);
       }
       const imageUrl = data.imageUrl || data.image;
       if (imageUrl) {
@@ -161,6 +170,7 @@ export function openGroupChat(groupId, groupName, container) {
         image.addEventListener("click", () => window.open(imageUrl, "_blank", "noopener,noreferrer"));
         body.appendChild(image);
       }
+      if (data.filePath) body.appendChild(createFileCard(data));
       const audioUrl = data.audioUrl || data.audio || data.voiceUrl;
       if (audioUrl) {
         const audio = document.createElement("audio");
@@ -179,7 +189,7 @@ export function openGroupChat(groupId, groupName, container) {
         badge.title = "Este mensaje solo es visible para el remitente y el tutor verificado";
         row.append(badge);
       }
-      row.append(author, body);
+      row.append(author, body, createMoreButton(item.id, messages));
       // El tutor puede responder en privado al estudiante que le escribió.
       if (data.onlyForTutor && groupPrivacy.isTutor && data.senderId !== communityState.activeUser?.uid) {
         const replyBtn = document.createElement("button");
@@ -270,6 +280,14 @@ export function openGroupChat(groupId, groupName, container) {
   const audioPreview = chat.querySelector(".group-chat-audio-preview");
   const recordButton = chat.querySelector(".group-chat-record");
   const mediaStatus = chat.querySelector(".group-chat-media-status");
+  const filePicker = bindFilePicker(chat, (text) => {
+    mediaStatus.textContent = text;
+  });
+  const showRecording = (active) => {
+    recordButton.classList.toggle("is-recording", active);
+    recordButton.setAttribute("aria-label", active ? "Detener grabación" : "Grabar audio");
+  };
+  showRecording(false);
   let selectedImage = null;
   let recordedAudio = null;
   let recordingLimitTimer = null;
@@ -310,7 +328,7 @@ export function openGroupChat(groupId, groupName, container) {
   recordButton.onclick = async () => {
     if (activeGroupRecorder?.state === "recording") {
       activeGroupRecorder.stop();
-      recordButton.textContent = "🎙 Grabar audio";
+      showRecording(false);
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
@@ -343,15 +361,15 @@ export function openGroupChat(groupId, groupName, container) {
           mediaStatus.textContent = "Audio listo para enviar.";
         }
         if (activeGroupRecorder === recorder) activeGroupRecorder = null;
-        recordButton.textContent = "🎙 Grabar audio";
+        showRecording(false);
       };
       recorder.start();
       recordingLimitTimer = setTimeout(() => {
         if (recorder.state === "recording") recorder.stop();
-        recordButton.textContent = "🎙 Grabar audio";
+        showRecording(false);
         mediaStatus.textContent = "Grabación detenida al llegar a 60 segundos.";
       }, 60000);
-      recordButton.textContent = "■ Detener grabación";
+      showRecording(true);
       mediaStatus.textContent = "Grabando… vuelve a pulsar para detener (máximo 60 segundos).";
     } catch (error) {
       mediaStatus.textContent = `No se pudo acceder al micrófono: ${error.message}`;
@@ -365,13 +383,14 @@ export function openGroupChat(groupId, groupName, container) {
     event.preventDefault();
     const text = escapeText(input.value);
     if (
-      (!text && !selectedImage && !recordedAudio) ||
+      (!text && !selectedImage && !recordedAudio && !filePicker.file) ||
       !communityState.activeUser ||
       activeGroupChatId !== groupId
     )
       return;
     const send = form.querySelector("button[type='submit']");
     send.disabled = true;
+    let uploadedPath = "";
     try {
       const groupSnap = await getDoc(doc(db, "campusGroups", groupId));
       if (
@@ -394,6 +413,11 @@ export function openGroupChat(groupId, groupName, container) {
           type: recordedAudio.type || "audio/webm",
         });
         media.audioUrl = await uploadGroupChatMedia(audioFile, "video");
+      }
+      if (filePicker.file) {
+        mediaStatus.textContent = "Subiendo archivo…";
+        Object.assign(media, await uploadChatFile(filePicker.file, groupId));
+        uploadedPath = media.filePath;
       }
       // Metadatos de privacidad: solo remitente y tutores (o el estudiante destinatario de una respuesta privada).
       const wantsPrivate =
@@ -432,6 +456,7 @@ export function openGroupChat(groupId, groupName, container) {
         ...privacy,
         createdAt: serverTimestamp(),
       });
+      uploadedPath = "";
       // Aviso genérico a los tutores (sin contenido ni nombre del mensaje privado).
       if (privacy.onlyForTutor && !groupPrivacy.target) {
         const groupTitle = chat.querySelector(".group-chat-title")?.textContent || "grupo";
@@ -461,6 +486,7 @@ export function openGroupChat(groupId, groupName, container) {
       refreshPrivateBar();
       selectedImage = null;
       recordedAudio = null;
+      filePicker.clear();
       imageInput.value = "";
       if (imagePreview.src.startsWith("blob:")) URL.revokeObjectURL(imagePreview.src);
       imagePreview.removeAttribute("src");
@@ -473,6 +499,9 @@ export function openGroupChat(groupId, groupName, container) {
       chat.querySelector(".group-chat-clear-audio").classList.add("hidden");
       mediaStatus.textContent = "";
     } catch (error) {
+      mediaStatus.textContent = "";
+      // El mensaje no salió: no deja el archivo suelto en el almacén.
+      removeChatFiles(uploadedPath);
       alert(`No se pudo enviar el mensaje: ${error.message}`);
     } finally {
       send.disabled = false;

@@ -205,9 +205,11 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 
 | Archivo | Para qué sirve |
 | --- | --- |
+| `adjuntos.js` | Documentos PDF y Word de todos los chats: subir, descargar y borrar. |
 | `chat.js` | Chat grupal con archivos, audios y mensajes privados al tutor. |
+| `enlaces.js` | Enlaces multicolor y su vista previa en todos los chats. |
 | `lista.js` | Lista de grupos, integrantes y creación de grupos. |
-| `menu-mensaje.js` | Menú de un mensaje grupal: responder o eliminar. |
+| `menu-mensaje.js` | Menú de un mensaje en todos los chats: copiar o eliminar. |
 | `personas.js` | Personas disponibles, tutores y color de cada integrante. |
 
 ### Historias · `js/modulos/historias/`

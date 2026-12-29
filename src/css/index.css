@@ -70,6 +70,7 @@
 @import "./modulos/mensajes/personas-en-linea.css";
 @import "./modulos/comentarios/comentarios.css";
 @import "./modulos/grupos/mensajes-privados.css";
+@import "./modulos/grupos/archivos-y-enlaces.css";
 @import "./modulos/ajustes/privacidad-cuenta.css";
 @import "./modulos/perfil/tutores.css";
 @import "./modulos/inicio/desplazamiento.css";

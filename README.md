@@ -55,3 +55,7 @@ Apache 2.0. Ver [LICENSE](LICENSE).
 Los avisos llegan aunque CONECTA esté cerrada. La base de datos detecta cada novedad (`supabase/migrations/20261226000500_avisos_push.sql`) y llama a la función `supabase/functions/enviar-avisos`, que los envía cifrados a cada dispositivo. Las claves se crean solas en el servidor.
 
 Para activarlos en un proyecto nuevo: despliega la función con `supabase functions deploy enviar-avisos --no-verify-jwt` y guarda su dirección con la línea `update private.push_config…` que aparece al principio de la migración.
+
+## Archivos y enlaces en los chats
+
+Los PDF y Word (máximo 10 MB) se guardan en el almacén privado `archivos-chats`, que crea `supabase/migrations/20261229000100_archivos_en_chats.sql`. La vista previa de los enlaces la prepara la función `supabase/functions/vista-previa`; en un proyecto nuevo se despliega con `supabase functions deploy vista-previa --no-verify-jwt` (la función comprueba la sesión por su cuenta).

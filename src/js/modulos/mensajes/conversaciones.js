@@ -50,11 +50,7 @@ export async function refreshConversationPreviews() {
       );
       if (!person) continue;
 
-      const chatId = [sessionUser.uid, person.uid].sort().join("_");
-      const messagesSnap = await getDocs(
-        query(collection(db, "chats", chatId, "messages"), orderBy("timestamp", "desc"), limit(1)),
-      );
-      const lastMessage = messagesSnap.docs[0]?.data();
+      const lastMessage = await getLastMessageData(person.uid);
       const preview = document.createElement("span");
       preview.className = "conversation-preview";
       preview.textContent = getConversationPreview(lastMessage);
@@ -72,9 +68,11 @@ async function getLastMessageData(friendId) {
   try {
     const chatId = [sessionUser.uid, friendId].sort().join("_");
     const messagesSnap = await getDocs(
-      query(collection(db, "chats", chatId, "messages"), orderBy("timestamp", "desc"), limit(1)),
+      query(collection(db, "chats", chatId, "messages"), orderBy("timestamp", "desc"), limit(10)),
     );
-    return messagesSnap.empty ? null : messagesSnap.docs[0].data();
+    // Los mensajes que esta persona eliminó para sí misma no cuentan como último mensaje.
+    const messages = messagesSnap.docs.map((item) => item.data());
+    return messages.find((message) => !message.hiddenFor?.includes(sessionUser.uid)) || null;
   } catch {
     return null;
   }
@@ -84,7 +82,15 @@ function getConversationPreview(message) {
   if (!message) return "Sin mensajes aún";
   // La dirección de una carta de cumpleaños no aporta nada en la vista previa.
   const text = message.message?.replace(/\s*https?:\/\/\S*birthday-letter=\S*/g, "");
-  const content = text || (message.image ? "📷 Imagen" : message.audio ? "🎤 Nota de voz" : "Mensaje");
+  const content =
+    text ||
+    (message.image
+      ? "📷 Imagen"
+      : message.audio
+        ? "🎤 Nota de voz"
+        : message.filePath
+          ? "📄 Documento"
+          : "Mensaje");
   return `${message.sender === getCurrentUser()?.uid ? "Tú: " : ""}${content}`;
 }
 

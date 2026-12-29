@@ -1,4 +1,4 @@
-// Envía mensajes e imágenes y marca los recibidos como leídos.
+// Envía mensajes, imágenes y documentos, y marca los recibidos como leídos.
 import { elements } from "../../nucleo/elementos.js";
 import { getCurrentUser } from "../../nucleo/estado.js";
 import { uploadFile } from "../../nucleo/archivos.js";
@@ -14,6 +14,7 @@ import {
   updateDoc,
   where,
 } from "../../nucleo/supabase/index.js";
+import { bindFilePicker, createFileControls, removeChatFiles, uploadChatFile } from "../grupos/adjuntos.js";
 import { chatState } from "./estado-chat.js";
 
 // Marca mensajes como leídos
@@ -64,33 +65,56 @@ export function iniciarEnviar() {
     elements.chatImageInput.value = "";
     elements.chatForm.classList.remove("has-image");
   };
-  // Envío mensaje con o sin imagen
+  // Clip para documentos, con su ficha y su aviso debajo del campo de texto.
+  const file = createFileControls("chat-file-label");
+  const fileStatus = document.createElement("small");
+  fileStatus.className = "chat-file-status";
+  fileStatus.setAttribute("role", "status");
+  elements.chatInput.before(file.button);
+  elements.chatForm.append(file.preview, fileStatus);
+  const notifyFile = (text) => {
+    fileStatus.textContent = text;
+  };
+  chatState.filePicker = bindFilePicker(elements.chatForm, notifyFile);
+  const sendButton = elements.chatForm.querySelector("button[type='submit']");
 
+  // Envío mensaje con o sin imagen o documento
   elements.chatForm.onsubmit = async (e) => {
     e.preventDefault();
     if (!getCurrentUser() || !chatState.chatWithUser) return;
     const text = elements.chatInput.value.trim();
-    if (!text && !chatState.chatImageData) return;
-
+    if ((!text && !chatState.chatImageData && !chatState.filePicker.file) || sendButton.disabled) return;
+    // El destinatario se fija antes de subir archivos: se puede cambiar de chat mientras tanto.
+    const receiver = chatState.chatWithUser;
+    const chatId = [getCurrentUser().uid, receiver].sort().join("_");
+    let uploaded = null;
+    sendButton.disabled = true;
     try {
       let imageUrl = null;
       if (chatState.chatImageData) {
         imageUrl = await uploadFile(chatState.chatImageData, "image");
       }
 
-      const chatId = [getCurrentUser().uid, chatState.chatWithUser].sort().join("_");
+      if (chatState.filePicker.file) {
+        notifyFile("Subiendo archivo…");
+        uploaded = await uploadChatFile(chatState.filePicker.file, chatId);
+      }
       const messagesCol = collection(db, "chats", chatId, "messages");
 
       await addDoc(messagesCol, {
         sender: getCurrentUser().uid,
-        receiver: chatState.chatWithUser,
+        receiver,
         message: text || "",
         image: imageUrl || null,
+        ...uploaded,
         timestamp: serverTimestamp(),
         read: false,
         readTimestamp: null,
       });
 
+      uploaded = null;
+      if (chatState.chatWithUser !== receiver) return;
+      chatState.filePicker.clear();
       elements.chatInput.value = "";
       chatState.chatImageData = null;
       elements.chatImagePreview.style.display = "none";
@@ -99,7 +123,11 @@ export function iniciarEnviar() {
       elements.chatImageInput.value = "";
       elements.chatForm.classList.remove("has-image");
     } catch (e) {
+      notifyFile("");
+      removeChatFiles(uploaded?.filePath);
       alert("Error enviando mensaje: " + e.message);
+    } finally {
+      sendButton.disabled = false;
     }
   };
 }

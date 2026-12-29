@@ -1,0 +1,466 @@
+/* Barra de escritura de los grupos, y documentos, enlaces y opciones de mensaje de todos los chats. */
+#messagesSection.group-chat-open .group-chat-form {
+  gap: 8px;
+}
+#messagesSection.group-chat-open
+  .group-chat-form
+  :is(.group-chat-attach, .group-chat-record, button[type="submit"]) {
+  display: inline-flex;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 50%;
+  background: #eff5ff;
+  box-shadow: none;
+  color: #3978d8;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    transform 0.18s ease;
+}
+#messagesSection.group-chat-open .group-chat-form :is(.group-chat-attach, .group-chat-record):hover {
+  background: #dceaff;
+}
+#messagesSection.group-chat-open .group-chat-form svg {
+  width: 21px;
+  height: 21px;
+  fill: currentColor;
+  pointer-events: none;
+}
+#messagesSection.group-chat-open .group-chat-form button[type="submit"] {
+  background: #2176ff;
+  box-shadow: 0 4px 12px rgba(33, 118, 255, 0.25);
+  color: #fff;
+}
+#messagesSection.group-chat-open .group-chat-form button[type="submit"]:hover {
+  background: #145fcf;
+}
+#messagesSection.group-chat-open .group-chat-form button[type="submit"]:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+#messagesSection.group-chat-open .group-chat-form .group-chat-record.is-recording {
+  background: #e54858;
+  box-shadow: 0 0 0 5px rgba(229, 72, 88, 0.16);
+  color: #fff;
+}
+#messagesSection.group-chat-open
+  .group-chat-form
+  :is(button, .group-chat-attach):is(:focus-visible, :focus-within) {
+  outline: 3px solid rgba(33, 118, 255, 0.35);
+  outline-offset: 2px;
+}
+#messagesSection.group-chat-open .group-chat-form input.group-chat-input {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #dce4ef;
+  border-radius: 999px;
+  background: #f6f8fb;
+  color: #253249;
+  font-size: 16px;
+}
+.group-chat-file-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  opacity: 0;
+  cursor: pointer;
+}
+.group-chat-file-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 6px 6px 6px 12px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #eef4ff;
+  color: #24446f;
+  font-size: 13px;
+}
+.group-chat-file-preview.hidden {
+  display: none;
+}
+.group-chat-file-preview span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group-chat-file-preview button {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #d5e4fd;
+  color: #24446f;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Botón de opciones de cada mensaje */
+.group-chat-message:not(.is-deleted) {
+  position: relative;
+  padding-right: 32px;
+}
+.group-message-more {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 50%;
+  background: transparent !important;
+  box-shadow: none;
+  color: #5b6f8f;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.group-message-more:is(:hover, :focus-visible) {
+  background: rgba(33, 118, 255, 0.18) !important;
+}
+
+/* Documentos */
+.group-file-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(280px, 100%);
+  margin: 6px 0 2px;
+  padding: 9px 10px;
+  box-sizing: border-box;
+  border: 1px solid #d5e2f5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: none;
+  color: #20304a;
+  text-align: left;
+  cursor: pointer;
+}
+.group-file-card:is(:hover, :focus-visible) {
+  border-color: #2176ff;
+}
+.group-file-card:disabled {
+  opacity: 0.6;
+}
+.group-file-icon {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  height: 44px;
+  border-radius: 8px;
+  background: #1f5fbf;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.group-file-card.is-pdf .group-file-icon {
+  background: #c62f3b;
+}
+.group-file-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.group-file-info strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.group-file-info small {
+  color: #5d6d86;
+  font-size: 12px;
+}
+.group-file-download {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  fill: #2176ff;
+}
+
+/* Enlaces multicolor */
+@keyframes groupLinkColors {
+  to {
+    background-position: -300% 0;
+  }
+}
+.group-chat-link {
+  background: linear-gradient(90deg, #d0177a, #7a2fe0, #1565e0, #067f74, #b85400, #d0177a) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #1565e0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #1565e0;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  animation: groupLinkColors 9s linear infinite;
+}
+.group-link-card {
+  display: block;
+  width: min(280px, 100%);
+  margin: 6px 0 2px;
+  overflow: hidden;
+  border: 1px solid #d5e2f5;
+  border-radius: 12px;
+  background: #fff;
+  color: #20304a;
+  text-decoration: none;
+}
+.group-link-card:is(:hover, :focus-visible) {
+  border-color: #2176ff;
+}
+.group-link-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 560 / 292;
+  object-fit: cover;
+  background: #e7eef9;
+}
+.group-link-info {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px 10px;
+}
+.group-link-info > * {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.group-link-info small {
+  color: #5d6d86;
+  font-size: 11px;
+}
+.group-link-info strong {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.group-link-info span {
+  color: #4c5c75;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* CIPAS y chats privados: mismo clip y mismas tarjetas. */
+.chat-file-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.chat-file-button svg {
+  width: 21px;
+  height: 21px;
+  fill: currentColor;
+  pointer-events: none;
+}
+.chat-file-button:focus-within {
+  outline: 3px solid rgba(33, 118, 255, 0.35);
+  outline-offset: 2px;
+}
+#cipaChatView > .group-chat-file-preview {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  margin: 6px 12px 0;
+}
+#cipaChatView .cipaui-chat-composer label.cipaui-chat-icon-btn {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+#chatForm {
+  grid-template-columns: 42px 42px 42px minmax(0, 1fr) 44px;
+}
+#chatForm .chat-file-label {
+  grid-column: 2;
+  grid-row: 1;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #eff5ff;
+  color: #3978d8;
+}
+#chatForm .chat-file-label:hover {
+  background: #dceaff;
+}
+#chatForm .chat-mic-button {
+  grid-column: 3;
+}
+#chatInput {
+  grid-column: 4;
+}
+#chatForm button[type="submit"] {
+  grid-column: 5;
+}
+#chatForm button[type="submit"]:disabled {
+  opacity: 0.55;
+}
+#chatForm .group-chat-file-preview {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  justify-self: start;
+  min-width: 0;
+  margin: 0;
+}
+#chatForm .chat-file-status {
+  grid-column: 1 / -1;
+  grid-row: 5;
+  color: #5d6d86;
+  font-size: 12px;
+}
+#chatForm .chat-file-status:empty {
+  display: none;
+}
+#chatMessages .message {
+  padding-right: 34px !important;
+}
+#cipaChatView .cipaui-chat-row:not(.is-deleted) .cipaui-bubble {
+  position: relative;
+  padding-right: 34px;
+}
+:is(#chatMessages .message, #cipaChatView .cipaui-chat-row) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:is(#chatMessages .message.sent, #cipaChatView .is-mine) .group-message-more {
+  color: #fff;
+}
+:is(#chatMessages, #cipaChatView) .group-link-card img {
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Sobre las burbujas azules se usan tonos claros para que el enlace se lea. */
+:is(#chatMessages .message.sent, #cipaChatView .is-mine) .group-chat-link {
+  background-image: linear-gradient(90deg, #ffe98a, #ffd0ec, #c9ffe9, #ffffff, #ffd9b0, #ffe98a);
+  text-decoration-color: #fff;
+}
+
+/* Tema oscuro */
+[data-theme="dark"]
+  #messagesSection.group-chat-open
+  .group-chat-form
+  :is(.group-chat-attach, .group-chat-record):not(.is-recording) {
+  background: #263f68;
+  color: #b9d5ff;
+}
+[data-theme="dark"] #messagesSection.group-chat-open .group-chat-form input.group-chat-input {
+  border-color: #40577e;
+  background: #101b31;
+  color: #f2f6ff;
+}
+[data-theme="dark"] #chatForm .chat-file-label {
+  background: #263f68;
+  color: #b9d5ff;
+}
+[data-theme="dark"] .group-message-more {
+  color: #b9c9e4;
+}
+[data-theme="dark"] :is(.group-file-card, .group-link-card) {
+  border-color: #40577e;
+  background: #182a48;
+  color: #f2f6ff;
+}
+[data-theme="dark"] :is(.group-file-info small, .group-link-info small, .group-link-info span) {
+  color: #b9c9e4;
+}
+[data-theme="dark"] .group-chat-link {
+  background-image: linear-gradient(90deg, #ff8ac6, #c3a1ff, #8dbdff, #6fe0d2, #ffc27a, #ff8ac6);
+  text-decoration-color: #8dbdff;
+}
+/* Las burbujas recibidas del chat privado son claras también en el tema oscuro. */
+[data-theme="dark"] #chatMessages .message.received .group-message-more {
+  color: #4a5c7a;
+}
+[data-theme="dark"] #chatMessages .message.received .group-chat-link {
+  background-image: linear-gradient(90deg, #d0177a, #7a2fe0, #1565e0, #067f74, #b85400, #d0177a);
+  text-decoration-color: #1565e0;
+}
+
+@media (max-width: 480px) {
+  #messagesSection.group-chat-open .group-chat-form {
+    gap: 6px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+  #messagesSection.group-chat-open
+    .group-chat-form
+    :is(.group-chat-attach, .group-chat-record, button[type="submit"]) {
+    flex-basis: 38px;
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+  }
+  #messagesSection.group-chat-open .group-chat-form input.group-chat-input {
+    padding: 0 12px;
+  }
+  #chatForm {
+    grid-template-columns: 38px 38px 38px minmax(0, 1fr) 40px;
+    gap: 6px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+  #chatForm :is(.chatImageLabel, .chat-file-label, .chat-mic-button) {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+  }
+  #chatInput {
+    padding: 0 12px;
+  }
+  #cipaChatView .cipaui-chat-composer {
+    gap: 6px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+  #cipaChatView .cipaui-chat-composer :is(button, label.cipaui-chat-icon-btn) {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+  }
+  #cipaChatView .cipaui-chat-input {
+    padding: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .group-chat-link {
+    animation: none;
+  }
+}

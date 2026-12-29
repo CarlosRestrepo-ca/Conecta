@@ -12,6 +12,7 @@ import {
   setDoc,
 } from "../../nucleo/supabase/index.js";
 import { refreshConversationPreviews } from "./conversaciones.js";
+import { removeChatFiles } from "../grupos/adjuntos.js";
 import { chatState } from "./estado-chat.js";
 
 function getChatId(friendId = chatState.chatWithUser) {
@@ -55,6 +56,7 @@ export function renderChatOptions() {
       return;
     try {
       const messagesSnap = await getDocs(collection(db, "chats", getChatId(), "messages"));
+      await removeChatFiles(...messagesSnap.docs.map((message) => message.data().filePath));
       await Promise.all(messagesSnap.docs.map((message) => deleteDoc(message.ref)));
       menu.classList.add("hidden");
       elements.chatMessages.innerHTML = "";

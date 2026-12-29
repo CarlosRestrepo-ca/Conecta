@@ -2,7 +2,10 @@
 import { openImageLightbox } from "../../interfaz/visor-imagenes.js";
 import { getCurrentUser } from "../../nucleo/estado.js";
 import { formatReadTimestamp } from "../../nucleo/utilidades.js";
-import { db, deleteDoc, doc } from "../../nucleo/supabase/index.js";
+import { elements } from "../../nucleo/elementos.js";
+import { createFileCard } from "../grupos/adjuntos.js";
+import { addLinkPreview, writeLinkedText } from "../grupos/enlaces.js";
+import { createMoreButton } from "../grupos/menu-mensaje.js";
 import { chatState } from "./estado-chat.js";
 
 // Reproductor de notas de voz. Los audios recién grabados no siempre indican su duración: se usa la conocida.
@@ -95,83 +98,6 @@ export function createVoicePlayer(url, knownSeconds = 0) {
   return audioContainer;
 }
 
-// Mantener pulsado un mensaje propio permite eliminarlo.
-function addDeleteOnLongPress(msgDiv, messageId) {
-  let pressTimer = null;
-  msgDiv.addEventListener("pointerdown", () => {
-    pressTimer = setTimeout(() => {
-      const shouldDelete = confirm("¿Eliminar este mensaje?");
-      if (shouldDelete) {
-        const chatId = [getCurrentUser().uid, chatState.chatWithUser].sort().join("_");
-        deleteDoc(doc(db, "chats", chatId, "messages", messageId)).catch(() => {
-          alert("No se pudo eliminar el mensaje.");
-        });
-      }
-    }, 700);
-  });
-  msgDiv.addEventListener("pointerup", () => {
-    if (pressTimer) {
-      clearTimeout(pressTimer);
-      pressTimer = null;
-    }
-  });
-  msgDiv.addEventListener("pointerleave", () => {
-    if (pressTimer) {
-      clearTimeout(pressTimer);
-      pressTimer = null;
-    }
-  });
-}
-
-// Mantener pulsado un mensaje recibido muestra su hora de envío.
-function addTimestampOnLongPress(msgDiv, msg) {
-  let pressTimer = null;
-  let tooltipDiv = null;
-
-  function showTimestamp() {
-    if (tooltipDiv) return;
-    tooltipDiv = document.createElement("div");
-    tooltipDiv.textContent = `Enviado: ${formatReadTimestamp(msg.timestamp)}`;
-    tooltipDiv.style.position = "absolute";
-    tooltipDiv.style.backgroundColor = "rgba(0,0,0,0.75)";
-    tooltipDiv.style.color = "white";
-    tooltipDiv.style.padding = "4px 8px";
-    tooltipDiv.style.borderRadius = "6px";
-    tooltipDiv.style.fontSize = "12px";
-    tooltipDiv.style.top = "-28px";
-    tooltipDiv.style.right = "0";
-    tooltipDiv.style.whiteSpace = "nowrap";
-    tooltipDiv.style.zIndex = "1000";
-    msgDiv.style.position = "relative";
-    msgDiv.appendChild(tooltipDiv);
-  }
-
-  function hideTimestamp() {
-    if (tooltipDiv) {
-      tooltipDiv.remove();
-      tooltipDiv = null;
-    }
-  }
-
-  msgDiv.addEventListener("pointerdown", () => {
-    pressTimer = setTimeout(() => {
-      showTimestamp();
-    }, 700);
-  });
-
-  msgDiv.addEventListener("pointerup", () => {
-    clearTimeout(pressTimer);
-    pressTimer = null;
-    hideTimestamp();
-  });
-
-  msgDiv.addEventListener("pointerleave", () => {
-    clearTimeout(pressTimer);
-    pressTimer = null;
-    hideTimestamp();
-  });
-}
-
 // Burbuja de un mensaje con su texto, imagen o nota de voz.
 export function createMessageBubble(messageId, msg) {
   const msgDiv = document.createElement("div");
@@ -237,12 +163,19 @@ export function createMessageBubble(messageId, msg) {
     msgDiv.appendChild(img);
   }
 
+  if (msg.filePath) msgDiv.appendChild(createFileCard(msg));
+
   // Texto si existe
   if (msg.message) {
     const msgText = document.createElement("div");
-    msgText.textContent = msg.message;
-    msgText.style.marginTop = msg.audio || msg.image ? "6px" : "0";
+    const link = writeLinkedText(msgText, msg.message);
+    msgText.style.marginTop = msg.audio || msg.image || msg.filePath ? "6px" : "0";
     msgDiv.appendChild(msgText);
+    if (link) {
+      const preview = document.createElement("div");
+      msgDiv.appendChild(preview);
+      addLinkPreview(preview, link, elements.chatMessages);
+    }
   }
 
   // Mostrar leído y fecha solo para mensajes enviados
@@ -259,7 +192,6 @@ export function createMessageBubble(messageId, msg) {
     msgDiv.appendChild(readTime);
   }
 
-  if (msg.sender === getCurrentUser()?.uid) addDeleteOnLongPress(msgDiv, messageId);
-  else addTimestampOnLongPress(msgDiv, msg);
+  msgDiv.appendChild(createMoreButton(messageId, elements.chatMessages));
   return msgDiv;
 }

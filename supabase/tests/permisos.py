@@ -154,5 +154,42 @@ t('admin atiende reporte',c(A,dict(t='user_reports',id='rp',k='create',data=dict
 t('reporte ajeno no se cambia',c(A,up('user_reports','rp',S('status','open'))),bad)
 q(None,"alter function net.http_post rename to http_roto"); t('si falla el aviso, el mensaje se envía',c(B,msg('pm9',B,A,message='y'))+q(None,"select count(*) from public.chat_messages where id='pm9'"),lambda g:g.endswith('1'))
 
+# Documentos del chat grupal: grupo con A (autor), B (tutor) y D (estudiante); C no pertenece.
+D4="dddddddd-0000-0000-0000-000000000000"
+q(None,f"insert into auth.users(id,email) values('{D4}','d@unicartagena.edu.co') on conflict do nothing")
+q(None,"insert into public.campus_groups(id,data) values('ga','"+json.dumps(dict(createdBy=A,memberIds=[A,B,D4]))+"')")
+q(None,f"update public.users set data=data||'{{\"tutorVerified\":true}}' where id='{B}'")
+sube=lambda u,p:q(u,f"insert into storage.objects(bucket_id,name) values('archivos-chats','{p}')")
+ve=lambda u,p:q(u,f"select count(*) from storage.objects where name='{p}'")
+uno=lambda g:g=='1'; cero=lambda g:g=='0'
+p1,p2=f'ga/{A}/1.pdf',f'ga/{A}/2.pdf'
+t('sube',sube(A,p1),good); t('sube privado',sube(A,p2),good)
+t('sube ajeno al grupo',sube(C,f'ga/{C}/1.pdf'),bad); t('sube en nombre de otro',sube(D4,f'ga/{A}/3.pdf'),bad)
+t('sin mensaje no se ve',ve(D4,p1),cero)
+gm=lambda i,p,**d:dict(t='campus_group_messages',parent='ga',id=i,k='create',data=dict(authorId=A,filePath=p,fileName='x.pdf',fileSize=1,**d))
+t('mensaje con archivo',c(A,gm('f1',p1)),good); t('mensaje privado',c(A,gm('f2',p2,visibleTo=[A,B])),good)
+t('integrante ve',ve(D4,p1),uno); t('extraño no ve',ve(C,p1),cero); t('privado: tutor ve',ve(B,p2),uno); t('privado: otro no ve',ve(D4,p2),cero)
+robo=dict(t='campus_group_messages',parent='ga',id='f3',k='create',data=dict(authorId=D4,filePath=p2))
+t('copiar la ruta no da acceso',c(D4,robo) and ve(D4,p2),cero)
+borra=lambda u,p:q(u,f"with d as (delete from storage.objects where name='{p}' returning 1) select count(*) from d")
+t('otro no borra archivo',borra(D4,p1),cero)
+quita=dict(t='campus_group_messages',parent='ga',id='f1',k='update',fields=[S('deletedForAll',True),S('text','')]+[dict(p=[x],k='delete') for x in('filePath','fileName','fileSize')])
+t('otro no borra mensaje',c(D4,quita),bad); t('dejar el archivo puesto',c(A,{**quita,'fields':quita['fields'][:2]}),bad)
+t('tutor borra archivo',borra(B,p2),uno); t('autor borra archivo',borra(A,p1),uno); t('autor borra mensaje',c(A,quita),good)
+# Chat privado entre A y B (B es tutor); D es ajeno.
+pc=f'{A}_{B}'; p4,p5=f'{pc}/{A}/4.pdf',f'{pc}/{A}/5.pdf'
+t('privado sube',sube(A,p4),good); t('privado sube 2',sube(A,p5),good); t('ajeno no sube',sube(D4,f'{pc}/{D4}/1.pdf'),bad); t('ruta solo uid',sube(D4,f'{D4}/{D4}/1.pdf'),bad)
+cm2=lambda i,p:dict(t='chat_messages',parent=pc,id=i,k='create',data=dict(sender=A,receiver=B,message='',read=False,filePath=p))
+t('mensaje privado con archivo',c(A,cm2('x4',p4)),good); t('receptor ve',ve(B,p4),uno); t('sin mensaje no ve',ve(B,p5),cero); t('ajeno no ve',ve(D4,p4),cero)
+oc=lambda u:dict(t='chat_messages',parent=pc,id='x4',k='update',fields=[S('hiddenFor',[u,'zz'])])
+t('autor oculta para si',c(A,oc(A)),good); t('receptor oculta para si',c(B,oc(B)),good); t('ajeno no oculta',c(D4,oc(D4)),bad)
+t('solo se agrega cada uno',q(None,"select data->'hiddenFor' from public.chat_messages where id='x4'"),lambda g:'zz' not in g and A in g and B in g)
+leer=dict(t='chat_messages',parent=pc,id='x4',k='update',fields=[S('read',True)])
+t('autor no marca leido',c(A,leer),bad); t('receptor marca leido',c(B,leer),good); t('autor no edita',c(A,{**leer,'fields':[S('message','z')]}),bad)
+t('ajeno no borra archivo privado',borra(D4,p4),cero); t('receptor borra archivo',borra(B,p4),uno)
+# CIPAS guarda el autor en uid.
+p6=f'ga/{A}/6.pdf'
+t('cipas archivo',sube(A,p6),good); t('cipas mensaje',c(A,dict(t='campus_group_messages',parent='ga',id='c6',k='create',data=dict(uid=A,image='',audio='',filePath=p6))),good); t('cipas integrante ve',ve(D4,p6),uno)
+t('cipas borra para todos',c(A,dict(t='campus_group_messages',parent='ga',id='c6',k='update',fields=[S('deletedForAll',True),S('text','')]+[dict(p=[x],k='delete') for x in('image','audio','filePath')])),good)
 print('Fallos:',fallos)
 sys.exit(1 if fallos else 0)
