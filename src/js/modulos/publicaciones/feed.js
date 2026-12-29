@@ -103,7 +103,7 @@ export async function startPostsListener() {
 }
 
 // Las publicaciones nuevas entran en su lugar (arriba) y no al final de la lista.
-function placeByDate(post) {
+export function placeByDate(post) {
   const time = (item) => item._postData?.timestamp?.toMillis?.() || 0;
   const older = [...elements.postsContainer.querySelectorAll(":scope > .post")].find(
     (item) => item !== post && time(item) < time(post),
@@ -132,6 +132,12 @@ function updatePost(existingPost, postData) {
       }
       return;
     }
+  }
+
+  // Mientras el autor edita el texto no se redibuja, para no borrar lo que está escribiendo.
+  if (existingPost.classList.contains("is-editing")) {
+    existingPost._postData = postData;
+    return;
   }
 
   const postId = existingPost.id.replace(/^post_/, "");

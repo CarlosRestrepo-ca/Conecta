@@ -238,7 +238,10 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 | `estado-chat.js` | Estado del chat abierto, compartido por los módulos de mensajes. |
 | `grabadora.js` | Graba y envía notas de voz. |
 | `no-leidos.js` | Contador general de mensajes sin leer. |
-| `opciones-chat.js` | Opciones del chat: borrar mensajes y confirmaciones de lectura. |
+| `opciones-chat.js` | Menú del chat (°°°): lo compartido, el fondo, confirmaciones de lectura y borrar mensajes. |
+| `panel-chat.js` | Panel que se abre dentro del chat. |
+| `compartidos.js` | Archivos, enlaces e imágenes compartidos en un chat. |
+| `fondo-chat.js` | Colores y figuras de fondo del chat; los colores están en `css/modulos/mensajes/fondo-chat.css`. |
 | `personas-en-linea.js` | Botón flotante con las personas en línea. |
 
 ### Moderacion · `js/modulos/moderacion/`
@@ -246,6 +249,7 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 | Archivo | Para qué sirve |
 | --- | --- |
 | `moderacion.js` | Reportar y bloquear personas. |
+| `reportes.js` | Panel de la cuenta administradora con los reportes de personas y publicaciones. |
 
 ### Notificaciones · `js/modulos/notificaciones/`
 
@@ -276,8 +280,10 @@ GitHub ejecuta estas comprobaciones en cada cambio.
 | `efectos-reaccion.js` | Animación y sonido al reaccionar. |
 | `enlace-directo.js` | Abre una publicación desde un enlace compartido o una notificación. |
 | `feed.js` | Lista de publicaciones en tiempo real con paginación. |
-| `partes.js` | Partes de una publicación: menú, fecha, texto, video e imágenes. |
+| `opciones.js` | Menú de una publicación (°°°): copiar enlace, editar, eliminar o reportar. |
+| `partes.js` | Partes de una publicación: compartir, fecha, texto, video e imágenes. |
 | `publicacion.js` | Arma una publicación completa a partir de sus partes. |
+| `reportar.js` | Ventana para reportar una publicación. |
 | `reacciones.js` | Botones de reaccionar, comentar y compartir, y quién reaccionó. |
 
 ### Núcleo · `js/nucleo/`

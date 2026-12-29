@@ -24,6 +24,12 @@ function toUrl(link) {
   }
 }
 
+// Direcciones de todos los enlaces de un texto, sin repetir.
+export function findLinks(value) {
+  const urls = [...String(value || "").matchAll(LINK)].map((match) => toUrl(trimLink(match[0])));
+  return [...new Set(urls)].filter((url) => url && !url.includes("birthday-letter="));
+}
+
 function openIn(link, url) {
   link.href = url;
   link.target = "_blank";

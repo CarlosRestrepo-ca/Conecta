@@ -152,6 +152,16 @@ t('cumple nadie lo ejecuta a mano',q(A,"select private.avisar_cumpleanos()"),bad
 t('push carta sin enlace',c(B,msg('pmc',B,A,message='Beto te envió una carta\nhttps://x.co/#birthday-letter=abc'))+aviso(A),lambda g:'te envió una carta' in g and 'birthday-letter' not in g)
 t('admin atiende reporte',c(A,dict(t='user_reports',id='rp',k='create',data=dict(reporterUid=A,reportedUid=B)))+c(C,up('user_reports','rp',S('status','resolved')),email='admin@example.com'),good)
 t('reporte ajeno no se cambia',c(A,up('user_reports','rp',S('status','open'))),bad)
+# Editar el texto de una publicación, reportarla y personalizar el fondo de un chat
+t('publicación para reportar',c(A,dict(t='posts',id='pr',k='create',data=dict(authorId=A,text='hola',privacy='public'),fields=[N('timestamp')])),good)
+t('autor edita texto',c(A,up('posts','pr',S('text','nuevo'),N('editedAt'))),good)
+t('otro no edita texto',c(B,up('posts','pr',S('text','x'),N('editedAt'))),bad)
+rep=lambda u,de:c(u,dict(t='user_reports',id=f'post_pr_{de}',k='set',data=dict(reporterUid=de,reportedUid=A,postId='pr',reason='spam',status='open'),fields=[N('createdAt')]))
+t('reporta publicación',rep(B,B),good); t('no reporta por otro',rep(B,A),bad)
+t('admin ve el reporte',q(C,"select count(*) from public.user_reports where data->>'postId'='pr'",email='admin@example.com'),lambda g:g=='1')
+t('el autor no ve quién lo reportó',q(A,"select count(*) from public.user_reports where data->>'postId'='pr'"),lambda g:g=='0')
+fondo=lambda u:c(u,dict(t='chat_settings',id=ch,k='merge',fields=[S(f'background_{u}',dict(color='menta',figures=True))]))
+t('guarda su fondo',fondo(A),good); t('ajeno no cambia el chat',fondo(C),bad)
 q(None,"alter function net.http_post rename to http_roto"); t('si falla el aviso, el mensaje se envía',c(B,msg('pm9',B,A,message='y'))+q(None,"select count(*) from public.chat_messages where id='pm9'"),lambda g:g.endswith('1'))
 
 # Documentos del chat grupal: grupo con A (autor), B (tutor) y D (estudiante); C no pertenece.

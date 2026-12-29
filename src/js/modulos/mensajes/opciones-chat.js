@@ -1,4 +1,5 @@
-// Opciones del chat: borrar mensajes y confirmaciones de lectura.
+// Opciones del chat (°°°): lo compartido, el fondo, confirmaciones de lectura y borrar mensajes.
+import { icono } from "../../interfaz/iconos.js";
 import { elements } from "../../nucleo/elementos.js";
 import { getCurrentUser } from "../../nucleo/estado.js";
 import {
@@ -13,7 +14,9 @@ import {
 } from "../../nucleo/supabase/index.js";
 import { refreshConversationPreviews } from "./conversaciones.js";
 import { removeChatFiles } from "../grupos/adjuntos.js";
+import { openSharedPanel } from "./compartidos.js";
 import { chatState } from "./estado-chat.js";
+import { openBackgroundPanel } from "./fondo-chat.js";
 
 function getChatId(friendId = chatState.chatWithUser) {
   const user = getCurrentUser();
@@ -39,6 +42,29 @@ export function renderChatOptions() {
   button.setAttribute("aria-label", "Opciones del chat");
   const menu = document.createElement("div");
   menu.className = "chat-options-menu hidden";
+  button.setAttribute("aria-expanded", "false");
+  const toggle = (open) => {
+    menu.classList.toggle("hidden", !open);
+    button.setAttribute("aria-expanded", String(open));
+    document[open ? "addEventListener" : "removeEventListener"]("click", closeOutside, true);
+  };
+  const closeOutside = (event) => {
+    if (!container.contains(event.target)) toggle(false);
+  };
+  const panelOption = (name, label, action) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.innerHTML = `${icono(name)}<span>${label}</span>`;
+    option.onclick = () => {
+      toggle(false);
+      action();
+    };
+    return option;
+  };
+  const shared = panelOption("archivos", "Archivos, enlaces e imágenes", () =>
+    openSharedPanel(elements.chatWithName.textContent),
+  );
+  const background = panelOption("pincel", "Personalizar chat", openBackgroundPanel);
   const deleteAll = document.createElement("button");
   deleteAll.type = "button";
   deleteAll.textContent = "Eliminar todo el chat";
@@ -58,7 +84,7 @@ export function renderChatOptions() {
       const messagesSnap = await getDocs(collection(db, "chats", getChatId(), "messages"));
       await removeChatFiles(...messagesSnap.docs.map((message) => message.data().filePath));
       await Promise.all(messagesSnap.docs.map((message) => deleteDoc(message.ref)));
-      menu.classList.add("hidden");
+      toggle(false);
       elements.chatMessages.innerHTML = "";
       refreshConversationPreviews();
     } catch (error) {
@@ -79,17 +105,13 @@ export function renderChatOptions() {
       receipts.textContent = chatState.chatReadReceiptsDisabled
         ? "Activar confirmaciones de lectura"
         : "Desactivar confirmaciones de lectura";
-      menu.classList.add("hidden");
+      toggle(false);
     } catch (error) {
       chatState.chatReadReceiptsDisabled = !chatState.chatReadReceiptsDisabled;
       alert("No se pudo actualizar esta opción: " + error.message);
     }
   };
-  menu.append(deleteAll, receipts);
-  button.onclick = (event) => {
-    event.stopPropagation();
-    menu.classList.toggle("hidden");
-  };
+  menu.append(shared, background, receipts, deleteAll);
+  button.onclick = () => toggle(menu.classList.contains("hidden"));
   container.append(button, menu);
-  document.addEventListener("click", () => menu.classList.add("hidden"), { once: true });
 }

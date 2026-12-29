@@ -150,3 +150,38 @@
   background: #263f68;
   color: #cfe2ff;
 }
+
+/* Publicación reportada y avisos de reportes pendientes */
+.report-post {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-left: 3px solid #7fb0ff;
+  border-radius: 8px;
+  background: #f3f7fd;
+}
+.report-post p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+.report-details {
+  overflow-wrap: anywhere;
+}
+[data-theme="dark"] .report-post {
+  background: #17263f;
+}
+:is(#btnSettings, #btnReports).con-reportes {
+  position: relative;
+}
+:is(#btnSettings, #btnReports).con-reportes::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #e0322b;
+}

@@ -5,14 +5,8 @@ import { showUserInfo } from "../perfil/perfil-publico.js";
 import { renderDisplayName } from "../perfil/insignias.js";
 import { mountPoll } from "../encuestas/en-publicacion.js";
 import { renderCommentsSystem } from "../comentarios/comentarios.js";
-import {
-  appendPostVideo,
-  createPostDate,
-  createPostImages,
-  createPostMenu,
-  createPostText,
-  sharePost,
-} from "./partes.js";
+import { appendPostVideo, createPostDate, createPostImages, createPostText, sharePost } from "./partes.js";
+import { createPostMenu } from "./opciones.js";
 import { createReactionBar } from "./reacciones.js";
 
 export async function renderPost(postId, postData, target = elements.postsContainer, idPrefix = "") {
@@ -47,8 +41,16 @@ export async function renderPost(postId, postData, target = elements.postsContai
   postDiv.append(header);
 
   // En las encuestas la pregunta ya aparece en el recuadro de votación.
-  if (postData.text?.trim() && postData.text.trim() !== postData.poll?.question?.trim())
-    postDiv.append(createPostText(postData.text));
+  const textBox = document.createElement("div");
+  textBox.className = "pb-texto";
+  postDiv.showText = () => {
+    const { text, poll } = postDiv._postData;
+    textBox.replaceChildren();
+    if (text?.trim() && text.trim() !== poll?.question?.trim()) textBox.append(createPostText(text));
+    heading.querySelector(".post-date")?.replaceWith(createPostDate(postDiv._postData));
+  };
+  postDiv.append(textBox);
+  postDiv.showText();
   if (postData.video) appendPostVideo(postDiv, postId, postData);
 
   // Soporta publicaciones nuevas con varias fotos y las antiguas con un solo campo image.
@@ -63,7 +65,7 @@ export async function renderPost(postId, postData, target = elements.postsContai
   const reactionBar = createReactionBar(postDiv, postId, {
     onComment: () => comments.focus(),
     onShowComments: () => comments.toggle(),
-    onShare: () => sharePost(postId, postData),
+    onShare: () => sharePost(postId, postDiv._postData),
   });
 
   // Comentarios, menciones @ y respuestas.

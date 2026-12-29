@@ -101,5 +101,8 @@
 @import "./modulos/perfil/editar-perfil.css";
 @import "./modulos/cumpleanos/cumpleanos.css";
 @import "./modulos/publicaciones/publicaciones-diseno.css";
+@import "./modulos/publicaciones/editar-y-reportar.css";
+@import "./modulos/mensajes/panel-chat.css";
+@import "./modulos/mensajes/fondo-chat.css";
 @import "./modulos/historias/historias-diseno.css";
 @import "./modulos/perfil/perfil-publico-diseno.css";

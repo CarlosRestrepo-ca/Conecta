@@ -1,0 +1,145 @@
+/* Editar el texto de una publicación y ventana para reportarla. */
+.pb-editada::before {
+  content: "· ";
+}
+.post.is-editing .pb-texto {
+  display: none;
+}
+.pb-editor {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0 16px 14px;
+  background: none;
+  box-shadow: none;
+}
+:is(.pb-editor, .pb-reporte).pb-editor textarea,
+.pb-reporte.pb-reporte textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 74px;
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--sc-linea);
+  border-radius: 12px;
+  background: var(--sc-suave);
+  color: var(--sc-tinta);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: none;
+}
+:is(.pb-editor, .pb-reporte) textarea:focus-visible {
+  border-color: #1f6bf0;
+  outline: 3px solid rgb(31 107 240 / 22%);
+}
+.pb-editor-aviso,
+.pb-reporte .pb-reporte-aviso {
+  margin: 0;
+  color: #c0322b;
+  font-size: 13.5px;
+}
+[data-theme="dark"] :is(.pb-editor-aviso, .pb-reporte .pb-reporte-aviso) {
+  color: #ff9d96;
+}
+.pb-editor-aviso:empty,
+.pb-reporte-aviso:empty {
+  display: none;
+}
+.pb-editor-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.pb-editor-botones.pb-editor-botones.pb-editor-botones button {
+  width: auto;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sc-suave);
+  color: var(--sc-tinta);
+  box-shadow: none;
+  font-size: 14.5px;
+  font-weight: 700;
+  resize: none;
+}
+.pb-editor-botones.pb-editor-botones.pb-editor-botones :is(button[type="submit"], .is-principal) {
+  background: #1f6bf0;
+  color: #fff;
+}
+.pb-editor-botones button:disabled {
+  opacity: 0.6;
+}
+.pb-reporte {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 18px;
+  overflow-y: auto;
+  border: 1px solid var(--sc-linea);
+  border-radius: 20px;
+  background: var(--sc-tarjeta);
+  color: var(--sc-tinta);
+  text-align: left;
+}
+.pb-reporte::backdrop {
+  background: rgb(8 20 45 / 55%);
+}
+.pb-reporte form {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.pb-reporte h3 {
+  margin: 0;
+  color: inherit;
+  font-size: 18px;
+}
+.pb-reporte p {
+  margin: 0;
+  color: var(--sc-gris);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.pb-reporte fieldset {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pb-reporte legend {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.pb-reporte label {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 8px;
+  border-radius: 10px;
+  color: var(--sc-tinta);
+  font-size: 15px;
+  cursor: pointer;
+}
+.pb-reporte label:has(:checked) {
+  background: var(--sc-suave);
+}
+.pb-reporte input[type="radio"] {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  accent-color: #1f6bf0;
+}

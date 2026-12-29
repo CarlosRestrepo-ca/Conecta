@@ -1,12 +1,13 @@
-// Panel de la cuenta administradora para revisar los reportes de usuarios.
+// Panel de la cuenta administradora para revisar los reportes de personas y publicaciones.
 import {
   auth,
   collection,
   db,
   doc,
-  getDocs,
+  getPeople,
   isAdmin,
   limit,
+  onSnapshot,
   onAuthStateChanged,
   orderBy,
   query,
@@ -15,18 +16,22 @@ import {
 } from "../../nucleo/supabase/index.js";
 import { closeSettingsDetail, openSettingsDetail } from "../ajustes/detalle.js";
 import { showUserInfo } from "../perfil/perfil-publico.js";
+import { goToPost } from "../publicaciones/enlace-directo.js";
 
 const REASONS = {
   harassment: "Acoso",
   spam: "Spam",
   unsafe: "Contenido inapropiado",
+  false_info: "Información falsa",
   other: "Otro",
 };
 const button = document.getElementById("btnReports");
 const summary = document.getElementById("reportsSummary");
 let reports = [];
+let loaded = false;
 let names = new Map();
 let filter = "open";
+let stopListening = null;
 
 function el(tag, className = "", text = "") {
   const node = document.createElement(tag);
@@ -38,23 +43,36 @@ function el(tag, className = "", text = "") {
 const isOpen = (report) => report.status !== "resolved";
 const nameOf = (uid) => names.get(uid) || "Usuario eliminado";
 
-async function loadReports() {
-  const [reportsSnap, usersSnap] = await Promise.all([
-    getDocs(query(collection(db, "userReports"), orderBy("createdAt", "desc"), limit(200))),
-    getDocs(collection(db, "users")),
-  ]);
-  reports = reportsSnap.docs.map((item) => ({ id: item.id, ...item.data() }));
-  names = new Map(
-    usersSnap.docs.map((item) => {
-      const data = item.data();
-      return [item.id, data.profile?.name?.trim() || data.username || "Usuario"];
-    }),
+// Los reportes nuevos llegan en vivo mientras la cuenta administradora usa la aplicación.
+function listenReports() {
+  stopListening?.();
+  stopListening = onSnapshot(
+    query(collection(db, "userReports"), orderBy("createdAt", "desc"), limit(200)),
+    async (snap) => {
+      reports = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+      updateSummary();
+      const people = await getPeople(reports.flatMap((item) => [item.reportedUid, item.reporterUid]));
+      names = new Map(
+        [...people].map(([uid, person]) => {
+          const data = person.data();
+          return [uid, data.profile?.name?.trim() || data.username || "Usuario"];
+        }),
+      );
+      loaded = true;
+      renderPanel();
+    },
+    (error) => {
+      const root = document.getElementById("reportsPanel");
+      root?.replaceChildren(el("p", "report-empty", "No se pudieron cargar los reportes: " + error.message));
+    },
   );
-  updateSummary();
 }
 
 function updateSummary() {
   const pending = reports.filter(isOpen).length;
+  // Punto rojo en Ajustes y número en la opción "Reportes".
+  document.getElementById("btnSettings")?.classList.toggle("con-reportes", pending > 0);
+  button.classList.toggle("con-reportes", pending > 0);
   if (summary)
     summary.textContent = pending
       ? `${pending} ${pending === 1 ? "pendiente" : "pendientes"} de revisar`
@@ -73,6 +91,22 @@ function personButton(uid) {
   return person;
 }
 
+// Texto de la publicación reportada, tal como estaba al reportarla, y acceso a ella.
+function postDetails(report) {
+  const box = el("div", "report-post");
+  const text = el("p", "", report.postText || "Publicación sin texto.");
+  if (report.postText) text.dataset.noTranslate = "";
+  const open = el("button", "report-person", "Ver publicación");
+  open.type = "button";
+  open.addEventListener("click", () => {
+    closeSettingsDetail();
+    document.getElementById("settingsMenu")?.classList.add("hidden");
+    goToPost(report.postId);
+  });
+  box.append(text, open);
+  return box;
+}
+
 function reportCard(report, status) {
   const card = el("article", `report-card${isOpen(report) ? "" : " is-resolved"}`);
   const top = el("div", "report-top");
@@ -87,7 +121,10 @@ function reportCard(report, status) {
     ),
   );
   const reported = el("p", "report-line");
-  reported.append(el("span", "", "Reportado: "), personButton(report.reportedUid));
+  reported.append(
+    el("span", "", report.postId ? "Publicación de: " : "Reportado: "),
+    personButton(report.reportedUid),
+  );
   const reporter = el("p", "report-line");
   reporter.append(el("span", "", "Lo reportó: "), personButton(report.reporterUid));
   const action = el("button", "report-action", isOpen(report) ? "Marcar como atendido" : "Volver a abrir");
@@ -109,13 +146,22 @@ function reportCard(report, status) {
       status.textContent = "No se pudo guardar: " + error.message;
     }
   });
-  card.append(top, reported, reporter, action);
+  card.append(top, reported);
+  if (report.postId) card.append(postDetails(report));
+  if (report.details) {
+    const details = el("p", "report-line report-details");
+    const words = el("q", "", report.details);
+    words.dataset.noTranslate = "";
+    details.append(el("span", "", "Comentario: "), words);
+    card.append(details);
+  }
+  card.append(reporter, action);
   return card;
 }
 
 function renderPanel() {
   const root = document.getElementById("reportsPanel");
-  if (!root) return;
+  if (!root || !loaded) return;
   const pending = reports.filter(isOpen);
   const done = reports.filter((report) => !isOpen(report));
   const tabs = el("div", "report-tabs");
@@ -148,19 +194,14 @@ function renderPanel() {
   root.replaceChildren(tabs, status, list);
 }
 
-async function showReports() {
+function showReports() {
   filter = "open";
   openSettingsDetail(
     "Reportes",
     '<div id="reportsPanel" class="reports-panel"><p class="report-empty" role="status">Cargando reportes…</p></div>',
   );
-  try {
-    await loadReports();
-    renderPanel();
-  } catch (error) {
-    const root = document.getElementById("reportsPanel");
-    root?.replaceChildren(el("p", "report-empty", "No se pudieron cargar los reportes: " + error.message));
-  }
+  if (loaded) renderPanel();
+  else listenReports();
 }
 
 export function iniciarReportes() {
@@ -169,9 +210,13 @@ export function iniciarReportes() {
   // El botón es una comodidad: los permisos reales los comprueba la base de datos.
   onAuthStateChanged(auth, async (user) => {
     button.hidden = true;
+    stopListening?.();
+    stopListening = null;
     reports = [];
+    loaded = false;
+    updateSummary();
     if (!user || !(await isAdmin()) || auth.currentUser?.uid !== user.uid) return;
     button.hidden = false;
-    loadReports().catch((error) => console.warn("No se pudieron cargar los reportes:", error));
+    listenReports();
   });
 }

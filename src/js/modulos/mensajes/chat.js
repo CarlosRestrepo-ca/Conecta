@@ -9,12 +9,16 @@ import { markMessagesAsRead } from "./enviar.js";
 import { setupVoiceRecorder } from "./grabadora.js";
 import { createMessageBubble } from "./burbuja.js";
 import { getChatSettings, renderChatOptions } from "./opciones-chat.js";
+import { refreshSharedPanel } from "./compartidos.js";
 import { CHAT_PAGE_SIZE, chatState } from "./estado-chat.js";
+import { applyChatBackground } from "./fondo-chat.js";
+import { closeChatPanel } from "./panel-chat.js";
 
 // Chat functions with animations for read messages and read timestamp display
 // Chat functions with animations for read messages and read timestamp display
 export function clearChatMessages() {
   chatState.chatOpenGeneration++;
+  closeChatPanel();
   elements.chatMessages.innerHTML = "";
   if (elements.chatWindow) elements.chatWindow.dataset.chatId = "";
   elements.messagesSection?.classList.remove("messages-chat-open");
@@ -45,6 +49,8 @@ export async function openChat(name, friendId) {
   )
     return;
   chatState.chatReadReceiptsDisabled = chatSettings.readReceiptsDisabledFor === getCurrentUser().uid;
+  closeChatPanel();
+  applyChatBackground(chatSettings);
   elements.chatWithName.textContent = name;
   elements.chatWithName.dataset.profileUserId = friendId;
   elements.chatWithName.title = name;
@@ -131,6 +137,7 @@ export async function openChat(name, friendId) {
         });
       elements.chatMessages.appendChild(chatFragment);
       elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+      refreshSharedPanel();
     },
   );
 
