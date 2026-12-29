@@ -1,5 +1,4 @@
 // Enlaces de los chats: los vuelve pulsables, multicolor y con vista previa.
-import config from "../../../config.js";
 import { supabase } from "../../nucleo/supabase/index.js";
 
 const LINK = /(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
@@ -72,10 +71,6 @@ function loadPreview(url) {
   return previews.get(url);
 }
 
-// La imagen se pide reducida a Cloudinary: así el sitio enlazado no ve a quien abre el chat.
-const smallImage = (url) =>
-  `https://res.cloudinary.com/${config.cloudinaryCloud}/image/fetch/c_fill,w_560,h_292,f_auto,q_auto/${encodeURIComponent(url)}`;
-
 // Añade la tarjeta cuando haya datos; si la página no los ofrece, queda solo el enlace.
 export async function addLinkPreview(container, url, messages) {
   const data = await loadPreview(url);
@@ -89,12 +84,12 @@ export async function addLinkPreview(container, url, messages) {
   const card = document.createElement("a");
   card.className = "group-link-card";
   openIn(card, url);
-  if (data.image) {
+  // La función entrega la imagen ya descargada: así el sitio enlazado no ve a quien abre el chat.
+  if (data.image?.startsWith("data:image/")) {
     const image = document.createElement("img");
     image.alt = "";
-    image.loading = "lazy";
     image.onerror = () => keepScroll(() => image.remove());
-    image.src = smallImage(data.image);
+    image.src = data.image;
     card.append(image);
   }
   const info = document.createElement("span");

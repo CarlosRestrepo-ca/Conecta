@@ -260,17 +260,26 @@ export function openGroupChat(groupId, groupName, container) {
     refreshPrivateBar();
   };
   // Carga los tutores del grupo y si el usuario actual es tutor; después vuelve a pintar los mensajes.
-  const refreshGroupTutors = async () => {
+  // Con internet lento la consulta puede fallar: se repite hasta lograrlo o hasta que se cierre el chat.
+  const thisOpening = messages.messageMenu;
+  const isStillOpen = () => activeGroupChatId === groupId && messages.messageMenu === thisOpening;
+  const refreshGroupTutors = async (attempt = 0) => {
     try {
       const groupSnap = await getDoc(doc(db, "campusGroups", groupId));
       const tutors = await findVerifiedTutorIds(groupSnap.data()?.memberIds || []);
-      if (activeGroupChatId !== groupId) return;
+      if (!isStillOpen()) return;
       groupPrivacy.isTutor = tutors.includes(communityState.activeUser?.uid);
       groupPrivacy.tutorIds = tutors.filter((uid) => uid !== communityState.activeUser?.uid);
       refreshPrivateBar();
       if (lastGroupSnapshot) renderGroupMessages(lastGroupSnapshot);
     } catch (error) {
       console.warn("No se pudo cargar la información de tutores del grupo:", error);
+      setTimeout(
+        () => {
+          if (isStillOpen()) refreshGroupTutors(attempt + 1);
+        },
+        Math.min(2000 * 2 ** attempt, 30000),
+      );
     }
   };
   refreshPrivateBar();

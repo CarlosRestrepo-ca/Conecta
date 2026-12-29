@@ -1,5 +1,5 @@
 // Lee el título, la descripción y la imagen de una página para la vista previa de enlaces.
-// Solo para usuarios con sesión. Nunca abre direcciones internas ni descarga más de 600 KB.
+// Solo para usuarios con sesión. Nunca abre direcciones internas ni descarga más de 600 KB por página o imagen.
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -60,7 +60,7 @@ async function checkAddress(url: URL) {
   if (!ips.length || !ips.every(isPublicAddress)) throw new Error("dirección no admitida");
 }
 
-async function open(start: URL) {
+async function open(start: URL, accept = "text/html,application/xhtml+xml") {
   let url = start;
   for (let step = 0; step < 5; step++) {
     await checkAddress(url);
@@ -69,7 +69,7 @@ async function open(start: URL) {
       signal: AbortSignal.timeout(6000),
       headers: {
         "user-agent": "Mozilla/5.0 (compatible; ConectaVistaPrevia/1.0)",
-        accept: "text/html,application/xhtml+xml",
+        accept,
         "accept-language": "es,en;q=0.7",
       },
     });
@@ -109,6 +109,36 @@ async function readHtml(response: Response) {
     return new TextDecoder(charset).decode(bytes);
   } catch {
     return new TextDecoder().decode(bytes);
+  }
+}
+
+// Devuelve la imagen dentro de la respuesta; "" si pesa demasiado o no es un formato admitido.
+async function readImage(address: string) {
+  if (!address) return "";
+  try {
+    const { response } = await open(new URL(address), "image/webp,image/png,image/jpeg,image/gif");
+    const type = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (
+      !response.ok || !response.body || !/^image\/(jpeg|png|webp|gif)$/.test(type) ||
+      Number(response.headers.get("content-length")) > MAX_BYTES
+    ) {
+      await response.body?.cancel();
+      return "";
+    }
+    const reader = response.body.getReader();
+    let binary = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (binary.length + value.length > MAX_BYTES) {
+        await reader.cancel().catch(() => {});
+        return "";
+      }
+      for (let i = 0; i < value.length; i += 8192) binary += String.fromCharCode(...value.subarray(i, i + 8192));
+    }
+    return binary ? `data:${type};base64,${btoa(binary)}` : "";
+  } catch {
+    return "";
   }
 }
 
@@ -169,11 +199,13 @@ Deno.serve(async (request) => {
     const url = new URL(value);
     if (/^((www|m|music)\.)?youtube\.com$|^youtu\.be$/.test(url.hostname)) {
       const video = await readYoutube(url).catch(() => null);
-      if (video) return reply(video);
+      if (video) return reply({ ...video, image: await readImage(video.image) });
     }
     const { response, url: page } = await open(url);
     const html = await readHtml(response);
-    return reply(html ? readTags(html, page) : {});
+    if (!html) return reply({});
+    const tags = readTags(html, page);
+    return reply({ ...tags, image: tags.title ? await readImage(tags.image) : "" });
   } catch {
     // Sin vista previa: el chat muestra solo el enlace.
     return reply({});

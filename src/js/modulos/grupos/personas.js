@@ -43,7 +43,8 @@ const toMember = (person) => {
 export const findMembers = async (term, max = 12) => (await searchPeople(term, { max })).map(toMember);
 
 // Devuelve los IDs de los integrantes del grupo que son tutores verificados (users.tutorVerified).
+// Si la consulta falla se avisa con un error, para no confundirlo con un grupo sin tutores.
 export async function findVerifiedTutorIds(memberIds) {
-  const people = await getPeople(memberIds).catch(() => new Map());
+  const people = await getPeople(memberIds);
   return memberIds.filter((uid) => people.get(uid)?.data().tutorVerified === true);
 }
